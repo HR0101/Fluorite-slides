@@ -222,14 +222,14 @@
   position: absolute;
   left: 120px;
   right: 120px;
-  top: 150px;
+  top: 144px;
 }
 .arch-cover-data .cd-tag {
   font-family: var(--font-mono);
   font-size: 18px;
   letter-spacing: 0.2em;
   color: var(--mute);
-  margin: 0 0 24px;
+  margin: 0 0 36px;
 }
 .arch-cover-data .cd-big {
   display: flex;
@@ -239,8 +239,8 @@
 }
 .arch-cover-data .cd-val {
   font-family: var(--font-display);
-  font-size: 260px;
-  line-height: 0.9;
+  font-size: 240px;
+  line-height: 1.06;
   font-weight: 900;
   letter-spacing: -0.05em;
   font-variant-numeric: tabular-nums;
