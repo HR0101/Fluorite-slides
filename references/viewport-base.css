@@ -37,7 +37,7 @@
   --glow-cool: #cfdcff;
   --glow-gold: #ffd23f;
   --glow-gold-soft: #ffe48f;
-  --edge-light: 0 0 0 1px #ffffff24, 0 -1px 0 #ffffffa6, 0 -12px 64px -8px #cfdcff4d;
+  --edge-light: 0 0 0 1px #ffffff24, 0 -1px 0 #ffffffa6, 0 -12px 64px -8px color-mix(in srgb, var(--glow-cool) 30%, transparent);
   --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
   /* イージング & デュレーション */

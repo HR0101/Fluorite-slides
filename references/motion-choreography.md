@@ -1091,3 +1091,145 @@ PDF印刷時および OS の視差効果軽減設定時には、すべてのア�
   }
 }
 ```
+
+---
+
+## 7. 光の文法（Light Grammar）
+
+「光を当てる」ことの語彙を 6 つに整理します．デッキ全体が同じ光り方にならないよう，**テーマごとに既定の文法を決め**（`spotlight-themes.md` のクイックガイド），スライドごとに 1〜2 種まで使います．§1〜§5 の既存の部品に，新しい 4 つ（`.lg-rim` `.lg-orbit` `.lg-column` `.lg-underline`）を足しました．
+
+| 文法 | 光り方 | 部品 | 向く場面 |
+| :--- | :--- | :--- | :--- |
+| 点光 | 丸い光が要素の上を移る | `.spot-beam`（コントローラーが自動生成），`.light-pool` | 手動ステップ全般の既定 |
+| 縁光 | 枠の上辺・縁だけが光る | `--edge-light`（`.is-lit` の枠），`.lg-rim` | カード・窓・画像など「枠のある物」 |
+| 斜光 | 斜めの光の帯が 1 回通る | `.spot-sweep`，`.light-dawn` | 導入・転換点・引用 |
+| 地平光 | 下半分に水平の帯が広がる | `.light-horizon` | 章扉・結び・展望 |
+| 走査光 | 細い光の線／粒が走る | `.spot-scan`，工程フローの `.fl-pulse` | 工程・ログ・データの流れ |
+| 軌道光 | 対象の周りを光が 1 周する | `.lg-orbit` | 中心と周辺の関係，注目対象の強調 |
+
+さらに，縦の光の柱（`.lg-column`）と，言葉の下線が伸びる光（`.lg-underline`）を使えます．
+
+### CSS
+
+```css
+/* ===== 7. Light Grammar ===== */
+
+/* 縁光: 枠の上辺に，光の線が左から右へ 1 回走って残る。枠（position: relative の要素）に付ける */
+.lg-rim {
+  position: relative;
+}
+.lg-rim::before {
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  top: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--ink), transparent);
+  transform: scaleX(0);
+  opacity: 0;
+  pointer-events: none;
+}
+.slide.visible .lg-rim::before {
+  animation: lg-rim-kf 1.6s var(--ease-expo) var(--d, 0.4s) 1 forwards;
+}
+@keyframes lg-rim-kf {
+  0% { transform: scaleX(0); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: scaleX(1); opacity: 0.85; }
+}
+
+/* 軌道光: 円形の対象（幅・高さを指定した position: absolute の要素）の周りを，光が 1 周して消える */
+.lg-orbit {
+  position: absolute;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #ffffff1c;
+  pointer-events: none;
+}
+.lg-orbit::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0 78%, var(--glow-cool) 94%, var(--ink) 100%);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+  opacity: 0;
+}
+.slide.visible .lg-orbit::after {
+  animation: lg-orbit-kf 3s cubic-bezier(0.45, 0, 0.2, 1) var(--d, 0.4s) 1 both;
+}
+@keyframes lg-orbit-kf {
+  0% { transform: rotate(-120deg); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: rotate(240deg); opacity: 0; }
+}
+
+/* 柱光: 縦に伸びる細い光の柱（left と幅は各スライドで指定する）。強調したい列・軸の後ろに置く */
+.lg-column {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 240px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, #cfdcff1f 50%, transparent);
+  -webkit-mask: linear-gradient(180deg, transparent, #000 20%, #000 80%, transparent);
+  mask: linear-gradient(180deg, transparent, #000 20%, #000 80%, transparent);
+  opacity: 0;
+}
+.slide.visible .lg-column {
+  opacity: 1;
+  transition: opacity 1.4s ease-out var(--d, 0.4s);
+}
+
+/* 下線光: 言葉（インライン）の下に，金色の線が左から右へ伸びる */
+.lg-underline {
+  background-image: linear-gradient(var(--glow-gold), var(--glow-gold));
+  background-repeat: no-repeat;
+  background-position: 0 96%;
+  background-size: 0 6px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.slide.visible .lg-underline {
+  background-size: 100% 6px;
+  transition: background-size 0.9s var(--ease-expo) var(--d, 0.6s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-rim::before { animation: none; transform: none; opacity: 0.85; }
+  .lg-orbit::after { animation: none; opacity: 0; }
+  .lg-column { transition: none; }
+  .lg-underline { transition: none; }
+}
+@media print {
+  .lg-rim::before { animation: none !important; transform: none !important; opacity: 0.85 !important; }
+  .lg-orbit::after { display: none; }
+  .lg-column { opacity: 0.7 !important; transition: none !important; }
+  .lg-underline { background-size: 100% 6px !important; transition: none !important; }
+}
+```
+
+### HTML
+
+```html
+<!-- 縁光: 枠に付ける。--d で遅らせる -->
+<div class="frame lg-rim" style="--d:0.6s">…</div>
+
+<!-- 軌道光: 中心要素と同じ位置・大きさの円を重ねる（中心 200px の円なら，一回り大きい 260px） -->
+<div class="lg-orbit" style="left:50%; top:50%; width:260px; height:260px; margin:-130px 0 0 -130px; --d:0.8s"></div>
+
+<!-- 柱光: 強調したい列の後ろ。幅 240px，left を列の中心に合わせる -->
+<div class="lg-column" style="left:1100px; --d:0.5s" aria-hidden="true"></div>
+
+<!-- 下線光: 言葉をインラインで包む（時間差演出型。手動ステップ型は 11 宣言 の .st-ph を使う） -->
+<p>確認できたことだけを<span class="lg-underline" style="--d:1s">そのまま</span>報告する。</p>
+```
+
+### 光の文法の使い分けルール
+
+1. **1 スライドに 1〜2 種**．点光（`.spot-beam`）はコントローラーが常に出すので，別の文法を足すのは 1 種まで．
+2. **テーマの既定を守る**．`cyan-terminal` なら走査光，`moss-observatory` なら軌道光のように，デッキ全体の光り方を 1〜2 種に揃える（全部使うとまとまりがなくなる）．
+3. **動く光は 1 回**．`infinite` にしない．最終状態は静止した，読める画面にする．
+4. **光の色は `--glow-cool` と `--glow-gold` だけ**．部品側で色をハードコードしない．
+
