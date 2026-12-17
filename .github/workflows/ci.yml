@@ -24,7 +24,7 @@ jobs:
     #   max-file-size-mb: 10
     #   always-run-builds: false
 
-  # このリポ固有のジョブ: テンプレート・デモの検証と，内包した正本コピーのズレ検出
+  # 静的検証・正本コピー同期・単体テスト
   skill-check:
     runs-on: ubuntu-latest
     steps:
@@ -34,4 +34,35 @@ jobs:
       - name: 内包した正本コピー（基盤CSS・コントローラー）が正本と一致するか確認する
         run: python3 -I scripts/validate-deck.py --sync-check templates/deck-template.html examples/fluorite-spotlight-demo.html examples/fluorite-patterns-showcase.html examples/fluorite-numeric-and-pierce-showcase.html
       - name: Python スクリプトの構文チェック
-        run: python3 -m py_compile scripts/validate-deck.py scripts/visual-check.py scripts/export-pptx.py
+        run: python3 -m py_compile scripts/validate-deck.py scripts/visual-check.py scripts/export-pptx.py tests/test_scripts.py
+      - name: スポットライトコントローラー JS 単体テスト
+        run: node --test tests/test_controller.mjs
+      - name: Python 単体テスト（validate / export / 視覚検証異常系）
+        run: python3 -m unittest discover -s tests -v
+
+  # Headless Chrome による 1920x1080 実レンダリング視覚検査（はみ出し・枠切れ・重なり・リング干渉）
+  visual-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: 日本語フォントとコンタクトシート用 Pillow を導入
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk python3-pil
+      - name: 全デッキの実レンダリング視覚検査を実行
+        id: vcheck
+        run: |
+          mkdir -p visual-artifacts
+          status=0
+          for deck in templates/deck-template.html examples/fluorite-spotlight-demo.html examples/fluorite-patterns-showcase.html examples/fluorite-numeric-and-pierce-showcase.html; do
+            base=$(basename "$deck" .html)
+            python3 scripts/visual-check.py "$deck" --sheet "visual-artifacts/${base}-sheet.png" || status=1
+          done
+          exit $status
+      - name: 視覚検査に失敗したときコンタクトシートをアーティファクト保存
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-check-sheets
+          path: visual-artifacts/*.png
+          if-no-files-found: ignore

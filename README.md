@@ -138,10 +138,16 @@ python3 scripts/validate-deck.py templates/deck-template.html examples/*.html
 python3 scripts/visual-check.py path/to/deck.html
 python3 scripts/visual-check.py examples/fluorite-numeric-and-pierce-showcase.html --sheet review.png
 
+# 単体テスト（Node.js コントローラーテスト ＋ Python スクリプト＆異常系視覚テスト）
+node --test tests/test_controller.mjs
+python3 -m unittest discover -s tests -v
+
 # 正本コピーの一致確認 / 一括同期
 python3 scripts/validate-deck.py --sync-check templates/deck-template.html examples/*.html
 python3 scripts/validate-deck.py --sync-fix   templates/deck-template.html examples/*.html
 ```
+
+GitHub Actions（`.github/workflows/ci.yml`）では Push / PR ごとに静的検証・正本同期・JS/Python 単体テストに加え、**Headless Chrome + 日本語フォントによる全デッキの実レンダリング視覚検査**が自動実行されます（失敗時は赤枠付きコンタクトシートをアーティファクト保存）。
 
 ### 検証項目一覧（12 項目）
 
@@ -166,6 +172,7 @@ python3 scripts/validate-deck.py --sync-fix   templates/deck-template.html examp
 Fluorite-slides/
 ├── SKILL.md                            # スキル本体（設計原則・ワークフロー・スポットライト契約）
 ├── README.md                           # 本ドキュメント
+├── CONTRIBUTING.md                     # コントリビュートガイド（拡張手順・品質チェック・PR 規約）
 ├── LICENSE                             # MIT ライセンス
 ├── docs/
 │   └── previews/                       # README 用プレビュー画像
@@ -173,14 +180,18 @@ Fluorite-slides/
 │   ├── validate-deck.py                # 生成 HTML の自動検証（12 項目）と正本同期（標準ライブラリのみ）
 │   ├── visual-check.py                 # 実レンダリングはみ出し・重なり・リング干渉の自動検査（Chrome CDP）
 │   └── export-pptx.py                  # HTML -> PowerPoint (.pptx) ハイブリッド変換（Chrome CDP + python-pptx）
+├── tests/
+│   ├── test_controller.mjs             # spotlight-controller.js 単体テスト（Node.js 標準テストランナー）
+│   └── test_scripts.py                 # validate / export / visual-check（異常系含む）Python 単体テスト
 ├── references/                         # 正本・参照資料
+│   ├── design-guidelines.md            #   単独デザイン＆品質ガイドライン（数値 7 原則・はみ出し防止 8 鉄則・WCAG 基準）
 │   ├── viewport-base.css               #   基盤 CSS 正本（造形 5・背景 7・ビーム 6・切替 7・リビール 8）
 │   ├── spotlight-engine.md             #   スポットライトエンジン仕様
 │   ├── motion-choreography.md          #   光と動きの CSS パターン集
 │   ├── slide-archetypes.md             #   スライド構図 1〜10
 │   ├── slide-archetypes-2.md           #   スライド構図 11〜22
 │   ├── slide-archetypes-3.md           #   スライド構図 23〜32
-│   ├── numeric-visuals-and-pierce.md   #   数値ユニット可視化・3D 画面貫通（33〜38）・はみ出し防止 8 鉄則
+│   ├── numeric-visuals-and-pierce.md   #   数値ユニット可視化・3D 画面貫通カタログ（33〜38）
 │   ├── spotlight-presets.md            #   16 プリセット・6 軸設計地図・3 案プレビュー手順
 │   └── spotlight-themes.md             #   16 テーマ・造形 5 系統・背景 7 種・書体埋め込み手順
 ├── templates/
@@ -213,6 +224,8 @@ Fluorite-slides/
 
 ---
 
-## ライセンス
+## コントリビュート & ライセンス
+
+新しいテーマ・アーキタイプ・モーション・ツールの追加手順とテスト規約は [CONTRIBUTING.md](CONTRIBUTING.md) および [references/design-guidelines.md](references/design-guidelines.md) を参照してください。
 
 [MIT License](LICENSE)

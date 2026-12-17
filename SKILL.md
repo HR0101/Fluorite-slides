@@ -38,7 +38,8 @@ description: |
 | `references/slide-archetypes.md` | 10種のスライド型カタログ（1〜10：表紙・目次・3カラム・統合・比較・積層・KPI・ロードマップ・デモ・結び） | Phase 2 / Phase 4 |
 | `references/slide-archetypes-2.md` | さらに12種（11〜22：宣言・引用・章扉・比較表・工程フロー・棒グラフ・ギャラリー・コード・関係図・指標の壁・Q&A・体制） | Phase 2 / Phase 4 |
 | `references/slide-archetypes-3.md` | さらに10種（23〜32：エディトリアル表紙・数値表紙・折れ線推移・2×2象限・ファネル・縦タイムライン・構成比リング・因果ツリー・光学スプリット比較・マルチデバイス） | Phase 2 / Phase 4 |
-| `references/numeric-visuals-and-pierce.md` | **数値ストーリーテリング 6 原則・図形内はみ出し防止 8 鉄則・看板アーキタイプ 33〜38**（ユニット縦棒急増・散逸タイル件数表・規模ドット群・対応率＆60マス抽出・数式＋実比例バー・3D 積層画面の光軸貫通）。計 38 種（言葉 7・構造 17・物 14） | Phase 2 / Phase 4（数値・システム紹介時は必読） |
+| `references/design-guidelines.md` | **単独デザイン＆品質ガイドライン**（数字の見せ方 7 原則・図形はみ出し防止 8 鉄則・安全収容サイズ早見表・WCAG AAA 基準・トークン契約） | Phase 2 / Phase 4 / 拡張時（必読） |
+| `references/numeric-visuals-and-pierce.md` | **数値ストーリーテリング＆3D 画面貫通アーキタイプカタログ 33〜38**（ユニット縦棒急増・散逸タイル件数表・規模ドット群・対応率＆60マス抽出・数式＋実比例バー・3D 積層画面の光軸貫通）。計 38 種（言葉 7・構造 17・物 14） | Phase 2 / Phase 4（数値・システム紹介時は必読） |
 | `references/spotlight-presets.md` | **デッキの「世界」を選ぶ地図**。6軸（テーマ16×造形5×背景7×光の文法10×ビーム6×切替7×構図32）を束ねた16プリセット・ムード選定・構図のリズム規則・密度モード・感情と演出の対応・3案プレビュー手順 | Phase 1 / Phase 2 / Phase 3 |
 | `references/spotlight-themes.md` | 厳選16テーマ（基本5＋書体変革5＋深色ステージ＆造形6：`cobalt-blueprint` / `burgundy-salon` / `slate-instrument` / `deep-teal-lab` / `sumi-gold-craft` / `graphite-mono-bold`）、サーフェス造形5系統、背景質感7種、書体埋め込み手順 | Phase 3 / Phase 4 |
 | `templates/deck-template.html` | 単一HTMLスターターテンプレート。**基盤CSSとコントローラーを正本の完全コピーとして内包済み**（マーカー内は手で編集しない） | Phase 4 |
@@ -72,8 +73,8 @@ description: |
    - `-clamp(...)`、`-min(...)`、`-max(...)`、`-var(--x)` のような直接マイナス前置はブラウザ互換性バグやパース失敗を引き起こすため禁止する。
    - 負の値が必要な場合は必ず `calc(-1 * clamp(...))` や `calc(-1 * var(--x))` のように `calc(-1 * ...)` 形式で記述する。
 6. **図形・枠からの文字はみ出し／衝突の厳禁と数値タイポ規律**
-   - 数値を見せるスライドでは「大きい数字だけ」で終わらせず、`references/numeric-visuals-and-pierce.md` に従い **ユニット図形（1 本・1 枚・1 点 ＝ 現実の 1 単位）＋数字と単位の 2.2〜3.5 倍サイズ比＋`tabular-nums`＋`white-space: nowrap`＋単位注釈（`.note`）** で設計する。
-   - ドーナツリング・ピル・カード・バー・象限ボード等の図形内に文字を収めるときは安全収容サイズ表（`numeric-visuals-and-pierce.md` §2）を守り、`overflow: hidden` で文字を隠さない。納品前に `scripts/visual-check.py` で**はみ出し・リング干渉・衝突・数値の途中改行が 0 件**であることを必ず検証する。
+   - 数値を見せるスライドでは「大きい数字だけ」で終わらせず、`references/design-guidelines.md` §2 に従い **ユニット図形（1 本・1 枚・1 点 ＝ 現実の 1 単位）＋数字と単位の 2.2〜3.5 倍サイズ比＋`tabular-nums`＋`white-space: nowrap`＋単位注釈（`.note`）** で設計する。
+   - ドーナツリング・ピル・カード・バー・象限ボード等の図形内に文字を収めるときは安全収容サイズ表（`references/design-guidelines.md` §3）を守り、`overflow: hidden` で文字を隠さない。納品前に `scripts/visual-check.py` で**はみ出し・リング干渉・衝突・数値の途中改行が 0 件**であることを必ず検証する。
 
 ---
 
