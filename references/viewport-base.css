@@ -44,31 +44,121 @@
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-spot: cubic-bezier(0.22, 1, 0.36, 1);
   --spot-duration: 0.65s;
+  --transition-duration: 0.55s;
+
+  /* サーフェス造形 & ビーム追従トークン（data-surface で系統切替） */
+  --radius-card: 18px;
+  --radius-sm: 10px;
+  --radius-pill: 999px;
+  --surface-border: rgba(255, 255, 255, 0.12);
+  --surface-lit-shadow: var(--edge-light);
+  --beam-pad: 16px;
 }
 
-/* radial-gradient 内の位置・半径・不透明度を滑らかに補間するための登録 */
+/* radial-gradient と矩形追従ビーム（::before / ::after）を滑らかに補間するための登録 */
 @property --bx {
   syntax: '<length-percentage>';
-  inherits: false;
-  initial-value: 50%;
+  inherits: true;
+  initial-value: 960px;
 }
 
 @property --by {
   syntax: '<length-percentage>';
-  inherits: false;
-  initial-value: 50%;
+  inherits: true;
+  initial-value: 540px;
 }
 
 @property --br {
   syntax: '<length-percentage>';
-  inherits: false;
+  inherits: true;
   initial-value: 420px;
 }
 
 @property --bo {
   syntax: '<number>';
-  inherits: false;
+  inherits: true;
   initial-value: 0;
+}
+
+@property --bl {
+  syntax: '<length-percentage>';
+  inherits: true;
+  initial-value: 960px;
+}
+
+@property --bt {
+  syntax: '<length-percentage>';
+  inherits: true;
+  initial-value: 540px;
+}
+
+@property --bw {
+  syntax: '<length-percentage>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --bh {
+  syntax: '<length-percentage>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+/* === 0.5 サーフェス造形系統（data-surface: optical / architect / instrument / editorial / monolith） === */
+[data-surface="optical"] {
+  --radius-card: 18px;
+  --radius-sm: 10px;
+  --radius-pill: 999px;
+  --surface: rgba(255, 255, 255, 0.04);
+  --surface-border: rgba(255, 255, 255, 0.12);
+  --edge-light: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 -1px 0 rgba(255, 255, 255, 0.65), 0 -12px 64px -8px color-mix(in srgb, var(--glow-cool) 30%, transparent);
+}
+
+[data-surface="architect"] {
+  --radius-card: 2px;
+  --radius-sm: 2px;
+  --radius-pill: 2px;
+  --surface: rgba(var(--spot-rgb), 0.03);
+  --surface-border: rgba(var(--spot-rgb), 0.18);
+  --edge-light: 0 0 0 1px rgba(var(--spot-rgb), 0.34), inset 3px 0 0 var(--beam-accent), 0 0 42px -14px rgba(var(--spot-rgb), 0.28);
+}
+
+[data-surface="instrument"] {
+  --radius-card: 6px;
+  --radius-sm: 4px;
+  --radius-pill: 4px;
+  --surface: rgba(var(--spot-rgb), 0.045);
+  --surface-border: rgba(var(--spot-rgb), 0.22);
+  --edge-light: 0 0 0 1px rgba(var(--spot-rgb), 0.38), inset 0 1px 0 rgba(var(--spot-rgb), 0.65), 0 0 32px -10px rgba(var(--spot-rgb), 0.32);
+}
+
+[data-surface="editorial"] {
+  --radius-card: 0px;
+  --radius-sm: 0px;
+  --radius-pill: 0px;
+  --surface: transparent;
+  --surface-border: transparent;
+  --edge-light: inset 0 1px 0 rgba(var(--spot-rgb), 0.52), inset 0 -1px 0 var(--hair);
+}
+
+[data-surface="monolith"] {
+  --radius-card: 12px;
+  --radius-sm: 8px;
+  --radius-pill: 999px;
+  --surface: rgba(255, 255, 255, 0.055);
+  --surface-border: rgba(255, 255, 255, 0.16);
+  --edge-light: 0 0 0 1px rgba(255, 255, 255, 0.26), inset 0 2px 0 var(--beam-accent), 0 24px 64px rgba(0, 0, 0, 0.62);
+}
+
+.surface-card {
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--surface-border);
+  transition: box-shadow var(--spot-duration) var(--ease-spot), transform var(--spot-duration) var(--ease-spot), background var(--spot-duration) var(--ease-spot);
+}
+
+.surface-card.is-lit {
+  box-shadow: var(--edge-light);
 }
 
 /* === 1. リセット & ビューポートロック === */
@@ -162,8 +252,289 @@ button {
   visibility: visible;
   opacity: 1;
   pointer-events: auto;
-  z-index: 1;
+  z-index: 2;
   transition: opacity 0.45s var(--ease-out-expo), visibility 0s linear 0s;
+}
+
+/* === 3.2 スライド切替トランジション（data-transition: fade / zoom / glide / lift / iris / wipe / focus） === */
+.slide.is-prev {
+  z-index: 1;
+}
+
+/* zoom: 光学レンズズーム収束 */
+:where([data-transition="zoom"]) .slide,
+.slide[data-transition="zoom"] {
+  transform: scale(0.965);
+  transition:
+    opacity var(--transition-duration) var(--ease-out-expo),
+    transform var(--transition-duration) var(--ease-out-expo),
+    visibility 0s linear var(--transition-duration);
+}
+:where([data-transition="zoom"]) .slide.is-prev,
+.slide[data-transition="zoom"].is-prev {
+  transform: scale(1.025);
+}
+:where([data-transition="zoom"]) .slide.active,
+:where([data-transition="zoom"]) .slide.visible,
+.slide[data-transition="zoom"].active,
+.slide[data-transition="zoom"].visible {
+  transform: scale(1);
+  transition:
+    opacity var(--transition-duration) var(--ease-out-expo),
+    transform var(--transition-duration) var(--ease-out-expo),
+    visibility 0s linear 0s;
+}
+
+/* glide: 進行方向連動の水平グライド */
+:where([data-transition="glide"]) .slide,
+.slide[data-transition="glide"] {
+  transform: translateX(56px);
+  transition:
+    opacity var(--transition-duration) var(--ease-out-expo),
+    transform var(--transition-duration) var(--ease-out-expo),
+    visibility 0s linear var(--transition-duration);
+}
+:where([data-transition="glide"]) [data-nav-dir="backward"] .slide,
+:where([data-transition="glide"][data-nav-dir="backward"]) .slide,
+[data-nav-dir="backward"] .slide[data-transition="glide"] {
+  transform: translateX(-56px);
+}
+:where([data-transition="glide"]) .slide.is-prev,
+.slide[data-transition="glide"].is-prev {
+  transform: translateX(-40px);
+}
+:where([data-transition="glide"]) [data-nav-dir="backward"] .slide.is-prev,
+:where([data-transition="glide"][data-nav-dir="backward"]) .slide.is-prev,
+[data-nav-dir="backward"] .slide[data-transition="glide"].is-prev {
+  transform: translateX(40px);
+}
+:where([data-transition="glide"]) .slide.active,
+:where([data-transition="glide"]) .slide.visible,
+.slide[data-transition="glide"].active,
+.slide[data-transition="glide"].visible {
+  transform: translateX(0);
+  transition:
+    opacity var(--transition-duration) var(--ease-out-expo),
+    transform var(--transition-duration) var(--ease-out-expo),
+    visibility 0s linear 0s;
+}
+
+/* lift: 進行方向連動の垂直リフト */
+:where([data-transition="lift"]) .slide,
+.slide[data-transition="lift"] {
+  transform: translateY(40px);
+  transition:
+    opacity var(--transition-duration) var(--ease-out-expo),
+    transform var(--transition-duration) var(--ease-out-expo),
+    visibility 0s linear var(--transition-duration);
+}
+:where([data-transition="lift"]) [data-nav-dir="backward"] .slide,
+:where([data-transition="lift"][data-nav-dir="backward"]) .slide,
+[data-nav-dir="backward"] .slide[data-transition="lift"] {
+  transform: translateY(-40px);
+}
+:where([data-transition="lift"]) .slide.is-prev,
+.slide[data-transition="lift"].is-prev {
+  transform: translateY(-28px);
+}
+:where([data-transition="lift"]) [data-nav-dir="backward"] .slide.is-prev,
+:where([data-transition="lift"][data-nav-dir="backward"]) .slide.is-prev,
+[data-nav-dir="backward"] .slide[data-transition="lift"].is-prev {
+  transform: translateY(28px);
+}
+:where([data-transition="lift"]) .slide.active,
+:where([data-transition="lift"]) .slide.visible,
+.slide[data-transition="lift"].active,
+.slide[data-transition="lift"].visible {
+  transform: translateY(0);
+  transition:
+    opacity var(--transition-duration) var(--ease-out-expo),
+    transform var(--transition-duration) var(--ease-out-expo),
+    visibility 0s linear 0s;
+}
+
+/* iris: 光学アイリス（中央の絞り展開） */
+:where([data-transition="iris"]) .slide,
+.slide[data-transition="iris"] {
+  clip-path: circle(0% at 50% 50%);
+  transition:
+    opacity 0.55s var(--ease-out-expo),
+    clip-path 0.78s var(--ease-out-expo),
+    visibility 0s linear 0.78s;
+}
+:where([data-transition="iris"]) .slide.is-prev,
+.slide[data-transition="iris"].is-prev {
+  clip-path: circle(112% at 50% 50%);
+}
+:where([data-transition="iris"]) .slide.active,
+:where([data-transition="iris"]) .slide.visible,
+.slide[data-transition="iris"].active,
+.slide[data-transition="iris"].visible {
+  clip-path: circle(112% at 50% 50%);
+  transition:
+    opacity 0.45s var(--ease-out-expo),
+    clip-path 0.78s var(--ease-out-expo),
+    visibility 0s linear 0s;
+}
+
+/* wipe: 建築的スリットワイプ */
+:where([data-transition="wipe"]) .slide,
+.slide[data-transition="wipe"] {
+  clip-path: inset(0 0 0 100%);
+  transition:
+    opacity 0.5s var(--ease-out-expo),
+    clip-path 0.68s var(--ease-out-expo),
+    visibility 0s linear 0.68s;
+}
+:where([data-transition="wipe"]) [data-nav-dir="backward"] .slide,
+:where([data-transition="wipe"][data-nav-dir="backward"]) .slide,
+[data-nav-dir="backward"] .slide[data-transition="wipe"] {
+  clip-path: inset(0 100% 0 0);
+}
+:where([data-transition="wipe"]) .slide.is-prev,
+.slide[data-transition="wipe"].is-prev {
+  clip-path: inset(0 0 0 0);
+}
+:where([data-transition="wipe"]) .slide.active,
+:where([data-transition="wipe"]) .slide.visible,
+.slide[data-transition="wipe"].active,
+.slide[data-transition="wipe"].visible {
+  clip-path: inset(0 0 0 0);
+  transition:
+    opacity 0.45s var(--ease-out-expo),
+    clip-path 0.68s var(--ease-out-expo),
+    visibility 0s linear 0s;
+}
+
+/* focus: レンズピント合わせ */
+:where([data-transition="focus"]) .slide,
+.slide[data-transition="focus"] {
+  filter: blur(12px);
+  transform: scale(1.022);
+  transition:
+    opacity 0.6s var(--ease-out-expo),
+    filter 0.65s var(--ease-out-expo),
+    transform 0.65s var(--ease-out-expo),
+    visibility 0s linear 0.65s;
+}
+:where([data-transition="focus"]) .slide.active,
+:where([data-transition="focus"]) .slide.visible,
+.slide[data-transition="focus"].active,
+.slide[data-transition="focus"].visible {
+  filter: blur(0px);
+  transform: scale(1);
+  transition:
+    opacity 0.55s var(--ease-out-expo),
+    filter 0.65s var(--ease-out-expo),
+    transform 0.65s var(--ease-out-expo),
+    visibility 0s linear 0s;
+}
+
+/* fade: 個別スライドで単純クロスフェードへ戻す場合の上書き */
+.slide[data-transition="fade"] {
+  transform: none;
+  clip-path: none;
+  filter: none;
+  transition: opacity 0.45s var(--ease-out-expo), visibility 0s linear 0.45s;
+}
+.slide[data-transition="fade"].active,
+.slide[data-transition="fade"].visible {
+  transition: opacity 0.45s var(--ease-out-expo), visibility 0s linear 0s;
+}
+
+/* === 3.5 ステージ背景質感（data-backdrop: void / dot-matrix / arch-grid / scanlines / editorial-columns / radial-rings / diagonal-hatch） === */
+/* 祖先指定は :where() で詳細度を下げ、個別 .slide[data-backdrop="..."] の上書きが必ず勝つようにする */
+:where([data-backdrop]:not([data-backdrop="void"])) .slide::before,
+.slide[data-backdrop]:not([data-backdrop="void"])::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+:where([data-backdrop="dot-matrix"]) .slide::before,
+.slide[data-backdrop="dot-matrix"]::before {
+  background-image: radial-gradient(rgba(var(--spot-rgb), 0.16) 1px, transparent 1px);
+  background-size: 28px 28px;
+  -webkit-mask-image: radial-gradient(ellipse 82% 76% at 50% 50%, #000 35%, transparent 100%);
+  mask-image: radial-gradient(ellipse 82% 76% at 50% 50%, #000 35%, transparent 100%);
+}
+
+:where([data-backdrop="arch-grid"]) .slide::before,
+.slide[data-backdrop="arch-grid"]::before {
+  background-image:
+    linear-gradient(to right, rgba(var(--spot-rgb), 0.085) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(var(--spot-rgb), 0.085) 1px, transparent 1px),
+    linear-gradient(to right, rgba(var(--spot-rgb), 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(var(--spot-rgb), 0.03) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  -webkit-mask-image: radial-gradient(ellipse 88% 82% at 50% 48%, #000 42%, transparent 100%);
+  mask-image: radial-gradient(ellipse 88% 82% at 50% 48%, #000 42%, transparent 100%);
+}
+
+:where([data-backdrop="scanlines"]) .slide::before,
+.slide[data-backdrop="scanlines"]::before {
+  background-image: repeating-linear-gradient(
+    180deg,
+    rgba(var(--spot-rgb), 0.035) 0 1px,
+    transparent 1px 5px
+  );
+  background-size: auto;
+  -webkit-mask-image: none;
+  mask-image: none;
+  opacity: 0.9;
+}
+
+:where([data-backdrop="editorial-columns"]) .slide::before,
+.slide[data-backdrop="editorial-columns"]::before {
+  background-image: linear-gradient(
+    90deg,
+    transparent 0 119px,
+    rgba(var(--spot-rgb), 0.08) 119px 120px,
+    transparent 120px 679px,
+    rgba(var(--spot-rgb), 0.045) 679px 680px,
+    transparent 680px 1239px,
+    rgba(var(--spot-rgb), 0.045) 1239px 1240px,
+    transparent 1240px 1799px,
+    rgba(var(--spot-rgb), 0.08) 1799px 1800px,
+    transparent 1800px 1920px
+  );
+  background-size: auto;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+:where([data-backdrop="radial-rings"]) .slide::before,
+.slide[data-backdrop="radial-rings"]::before {
+  background-image:
+    repeating-radial-gradient(
+      circle at 72% 48%,
+      transparent 0 118px,
+      rgba(var(--spot-rgb), 0.065) 118px 119px
+    ),
+    linear-gradient(90deg, transparent calc(72% - 0.5px), rgba(var(--spot-rgb), 0.05) 72%, transparent calc(72% + 0.5px)),
+    linear-gradient(180deg, transparent calc(48% - 0.5px), rgba(var(--spot-rgb), 0.05) 48%, transparent calc(48% + 0.5px));
+  background-size: auto;
+  -webkit-mask-image: radial-gradient(circle 820px at 72% 48%, #000 20%, transparent 100%);
+  mask-image: radial-gradient(circle 820px at 72% 48%, #000 20%, transparent 100%);
+}
+
+:where([data-backdrop="diagonal-hatch"]) .slide::before,
+.slide[data-backdrop="diagonal-hatch"]::before {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(var(--spot-rgb), 0.04) 0 1px,
+    transparent 1px 18px
+  );
+  background-size: auto;
+  -webkit-mask-image: radial-gradient(ellipse 84% 78% at 50% 50%, #000 25%, transparent 100%);
+  mask-image: radial-gradient(ellipse 84% 78% at 50% 50%, #000 25%, transparent 100%);
+}
+
+.slide[data-backdrop="void"]::before {
+  content: none;
+  background: none;
 }
 
 /* スライド内セーフエリア（上部は常設アジェンダバー分の余白を確保） */
@@ -241,7 +612,7 @@ button {
 }
 
 /* === 4. 動的スポットライト基盤 === */
-/* JS から --bx / --by / --br / --bo を更新して対象要素を照らす背景レイヤー */
+/* JS から --bx / --by / --br / --bo および矩形 --bl / --bt / --bw / --bh を更新して対象要素を照らす背景レイヤー */
 .spot-beam {
   position: absolute;
   inset: 0;
@@ -258,9 +629,196 @@ button {
     --bx var(--spot-duration) var(--ease-spot),
     --by var(--spot-duration) var(--ease-spot),
     --br var(--spot-duration) var(--ease-spot),
+    --bl var(--spot-duration) var(--ease-spot),
+    --bt var(--spot-duration) var(--ease-spot),
+    --bw var(--spot-duration) var(--ease-spot),
+    --bh var(--spot-duration) var(--ease-spot),
     --bo 0.45s var(--ease-spot),
     opacity 0.45s var(--ease-spot);
   will-change: opacity;
+}
+
+/* スライド進入時の初期ステップ位置へ瞬時にスナップさせ、ステップ間移動だけ滑らかに補間する */
+.spot-beam.is-instant {
+  transition: --bo 0.45s var(--ease-spot), opacity 0.45s var(--ease-spot) !important;
+}
+
+/* --- 4.2 スポットライトビーム形状モード（data-spot-style: circle / frame / band / column / reticle / spotlight-cone） --- */
+
+/* frame: 対象矩形に吸い付いて変形する光学フレーム＋控えめな背面光 */
+:where([data-spot-style="frame"]) .spot-beam,
+.slide[data-spot-style="frame"] > .spot-beam {
+  background: radial-gradient(
+    circle var(--br) at var(--bx) var(--by),
+    rgba(var(--spot-rgb), 0.10) 0%,
+    rgba(var(--spot-rgb), 0.03) 48%,
+    transparent 74%
+  );
+}
+:where([data-spot-style="frame"]) .spot-beam::before,
+.slide[data-spot-style="frame"] > .spot-beam::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(calc(var(--bl) - var(--beam-pad)), calc(var(--bt) - var(--beam-pad)));
+  width: calc(var(--bw) + var(--beam-pad) * 2);
+  height: calc(var(--bh) + var(--beam-pad) * 2);
+  border-radius: calc(var(--radius-card) + 4px);
+  border: 1px solid rgba(var(--spot-rgb), 0.36);
+  background: radial-gradient(110% 80% at 50% 0%, rgba(var(--spot-rgb), 0.11) 0%, transparent 68%);
+  box-shadow:
+    inset 0 1px 0 rgba(var(--spot-rgb), 0.72),
+    0 0 42px -10px rgba(var(--spot-rgb), 0.30);
+  transition: opacity 0.35s var(--ease-spot);
+}
+:where([data-spot-style="frame"]) .slide.is-overview > .spot-beam::before,
+.slide[data-spot-style="frame"].is-overview > .spot-beam::before {
+  opacity: 0;
+}
+
+/* band: 対象行の Y 帯域を全幅で照らす水平光学バンド */
+:where([data-spot-style="band"]) .spot-beam,
+.slide[data-spot-style="band"] > .spot-beam {
+  background: none;
+}
+:where([data-spot-style="band"]) .spot-beam::before,
+.slide[data-spot-style="band"] > .spot-beam::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: calc(var(--bh) + 28px);
+  transform: translateY(calc(var(--bt) - 14px));
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(var(--spot-rgb), 0.10) 14%,
+    rgba(var(--spot-rgb), 0.15) 50%,
+    rgba(var(--spot-rgb), 0.10) 86%,
+    transparent 100%
+  );
+  border-top: 1px solid rgba(var(--spot-rgb), 0.24);
+  border-bottom: 1px solid rgba(var(--spot-rgb), 0.14);
+  transition: opacity 0.35s var(--ease-spot);
+}
+:where([data-spot-style="band"]) .slide.is-overview > .spot-beam::before,
+.slide[data-spot-style="band"].is-overview > .spot-beam::before {
+  opacity: 0.25;
+}
+
+/* column: 対象列の X 帯域を全高で照らす垂直光柱 */
+:where([data-spot-style="column"]) .spot-beam,
+.slide[data-spot-style="column"] > .spot-beam {
+  background: none;
+}
+:where([data-spot-style="column"]) .spot-beam::before,
+.slide[data-spot-style="column"] > .spot-beam::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--bw) + 32px);
+  height: 1080px;
+  transform: translateX(calc(var(--bl) - 16px));
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(var(--spot-rgb), 0.11) 16%,
+    rgba(var(--spot-rgb), 0.16) 50%,
+    rgba(var(--spot-rgb), 0.11) 84%,
+    transparent 100%
+  );
+  border-left: 1px solid rgba(var(--spot-rgb), 0.22);
+  border-right: 1px solid rgba(var(--spot-rgb), 0.22);
+  transition: opacity 0.35s var(--ease-spot);
+}
+:where([data-spot-style="column"]) .slide.is-overview > .spot-beam::before,
+.slide[data-spot-style="column"].is-overview > .spot-beam::before {
+  opacity: 0.22;
+}
+
+/* reticle: 四隅コーナーブラケット＋極細十字照準線 */
+:where([data-spot-style="reticle"]) .spot-beam,
+.slide[data-spot-style="reticle"] > .spot-beam {
+  background: radial-gradient(
+    circle var(--br) at var(--bx) var(--by),
+    rgba(var(--spot-rgb), 0.11) 0%,
+    rgba(var(--spot-rgb), 0.03) 44%,
+    transparent 70%
+  );
+}
+:where([data-spot-style="reticle"]) .spot-beam::before,
+.slide[data-spot-style="reticle"] > .spot-beam::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(calc(var(--bl) - 14px), calc(var(--bt) - 14px));
+  width: calc(var(--bw) + 28px);
+  height: calc(var(--bh) + 28px);
+  --rk: var(--beam-accent);
+  background:
+    linear-gradient(var(--rk), var(--rk)) top left / 22px 2px no-repeat,
+    linear-gradient(var(--rk), var(--rk)) top left / 2px 22px no-repeat,
+    linear-gradient(var(--rk), var(--rk)) top right / 22px 2px no-repeat,
+    linear-gradient(var(--rk), var(--rk)) top right / 2px 22px no-repeat,
+    linear-gradient(var(--rk), var(--rk)) bottom left / 22px 2px no-repeat,
+    linear-gradient(var(--rk), var(--rk)) bottom left / 2px 22px no-repeat,
+    linear-gradient(var(--rk), var(--rk)) bottom right / 22px 2px no-repeat,
+    linear-gradient(var(--rk), var(--rk)) bottom right / 2px 22px no-repeat;
+  transition: opacity 0.35s var(--ease-spot);
+}
+:where([data-spot-style="reticle"]) .spot-beam::after,
+.slide[data-spot-style="reticle"] > .spot-beam::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, transparent calc(var(--bx) - 0.5px), rgba(var(--spot-rgb), 0.11) var(--bx), transparent calc(var(--bx) + 0.5px)),
+    linear-gradient(180deg, transparent calc(var(--by) - 0.5px), rgba(var(--spot-rgb), 0.11) var(--by), transparent calc(var(--by) + 0.5px));
+  -webkit-mask-image: radial-gradient(circle 420px at var(--bx) var(--by), #000 0%, transparent 100%);
+  mask-image: radial-gradient(circle 420px at var(--bx) var(--by), #000 0%, transparent 100%);
+  transition: opacity 0.35s var(--ease-spot);
+}
+:where([data-spot-style="reticle"]) .slide.is-overview > .spot-beam::before,
+:where([data-spot-style="reticle"]) .slide.is-overview > .spot-beam::after,
+.slide[data-spot-style="reticle"].is-overview > .spot-beam::before,
+.slide[data-spot-style="reticle"].is-overview > .spot-beam::after {
+  opacity: 0;
+}
+
+/* spotlight-cone: 上方光源から対象中心へ落ちる劇場円錐光＋楕円床反射 */
+:where([data-spot-style="spotlight-cone"]) .spot-beam,
+.slide[data-spot-style="spotlight-cone"] > .spot-beam {
+  background:
+    radial-gradient(
+      ellipse var(--br) calc(var(--br) * 0.62) at var(--bx) var(--by),
+      rgba(var(--spot-rgb), 0.24) 0%,
+      rgba(var(--spot-rgb), 0.09) 48%,
+      transparent 78%
+    ),
+    radial-gradient(
+      ellipse calc(var(--br) * 0.72) 760px at var(--bx) 0px,
+      rgba(var(--spot-rgb), 0.14) 0%,
+      rgba(var(--spot-rgb), 0.04) 55%,
+      transparent 82%
+    );
+}
+
+/* circle: 個別スライドで標準円形スポットへ戻す場合の上書き */
+.slide[data-spot-style="circle"] > .spot-beam {
+  background: radial-gradient(
+    circle var(--br) at var(--bx) var(--by),
+    var(--spot-core) 0%,
+    var(--spot-mid) 46%,
+    rgba(var(--spot-rgb), 0) 76%
+  );
+}
+.slide[data-spot-style="circle"] > .spot-beam::before,
+.slide[data-spot-style="circle"] > .spot-beam::after {
+  content: none;
 }
 
 /* スポットライト対象要素の共通トランジション */
@@ -321,6 +879,85 @@ button {
 .slide.visible .lit {
   opacity: 1;
   transition: opacity 0.8s ease-out var(--d, 0s);
+}
+
+/* 拡張リビール文法（.r-mask / .r-wipe / .r-focus / .r-track / .r-scale / .r-slide-x） */
+.r-mask {
+  opacity: 0;
+  transform: translateY(28px);
+  clip-path: inset(0 0 100% 0);
+}
+.slide.visible .r-mask {
+  opacity: 1;
+  transform: none;
+  clip-path: inset(0 0 0 0);
+  transition:
+    opacity 0.55s ease-out var(--d, calc(var(--i, 0) * 0.12s)),
+    transform 0.75s var(--ease-out-expo) var(--d, calc(var(--i, 0) * 0.12s)),
+    clip-path 0.75s var(--ease-out-expo) var(--d, calc(var(--i, 0) * 0.12s));
+}
+
+.r-wipe {
+  opacity: 0;
+  clip-path: inset(0 100% 0 0);
+}
+.slide.visible .r-wipe {
+  opacity: 1;
+  clip-path: inset(0 0 0 0);
+  transition:
+    opacity 0.45s ease-out var(--d, calc(var(--i, 0) * 0.12s)),
+    clip-path 0.8s var(--ease-out-expo) var(--d, calc(var(--i, 0) * 0.12s));
+}
+
+.r-focus {
+  opacity: 0;
+  filter: blur(12px);
+  transform: scale(1.035);
+}
+.slide.visible .r-focus {
+  opacity: 1;
+  filter: blur(0px);
+  transform: none;
+  transition:
+    opacity 0.75s ease-out var(--d, calc(var(--i, 0) * 0.12s)),
+    filter 0.85s var(--ease-out-expo) var(--d, calc(var(--i, 0) * 0.12s)),
+    transform 0.85s var(--ease-out-expo) var(--d, calc(var(--i, 0) * 0.12s));
+}
+
+.r-track {
+  opacity: 0;
+  letter-spacing: 0.24em;
+}
+.slide.visible .r-track {
+  opacity: 1;
+  letter-spacing: var(--track-end, inherit);
+  transition:
+    opacity 0.7s ease-out var(--d, calc(var(--i, 0) * 0.12s)),
+    letter-spacing 0.95s var(--ease-out-expo) var(--d, calc(var(--i, 0) * 0.12s));
+}
+
+.r-scale {
+  opacity: 0;
+  transform: scale(0.92);
+}
+.slide.visible .r-scale {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.6s ease-out var(--d, calc(var(--i, 0) * 0.12s)),
+    transform 0.75s var(--ease-out-expo) var(--d, calc(var(--i, 0) * 0.12s));
+}
+
+.r-slide-x {
+  opacity: 0;
+  transform: translateX(var(--dx, -32px));
+}
+.slide.visible .r-slide-x {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.6s ease-out var(--d, calc(var(--i, 0) * 0.12s)),
+    transform 0.7s var(--ease-out-expo) var(--d, calc(var(--i, 0) * 0.12s));
 }
 
 /* スライド番号（コントローラーが表紙以外の右下へ自動付与。data-no="false" で非表示） */
@@ -405,7 +1042,7 @@ button {
   bottom: -15px;
   height: 2px;
   background: var(--beam-accent);
-  box-shadow: 0 0 12px rgba(255, 210, 63, 0.45);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--beam-accent) 45%, transparent);
 }
 
 /* === 6. デッキコントロールHUD === */
@@ -542,28 +1179,33 @@ button {
 }
 
 .edit-toggle.show,
-.edit-toggle.active {
+.edit-toggle.is-visible,
+.edit-toggle.active,
+.edit-toggle[aria-pressed="true"] {
   opacity: 1;
   pointer-events: auto;
   transform: translateY(0);
 }
 
-.edit-toggle.active {
+.edit-toggle.active,
+.edit-toggle[aria-pressed="true"] {
   border-color: var(--beam-accent);
-  background: rgba(255, 210, 63, 0.16);
+  background: color-mix(in srgb, var(--beam-accent) 16%, transparent);
   color: var(--beam-accent);
 }
 
-body.editing [contenteditable="true"] {
-  outline: 1px dashed rgba(255, 210, 63, 0.72);
+body.editing [contenteditable="true"],
+body.is-editing [contenteditable="true"] {
+  outline: 1px dashed color-mix(in srgb, var(--beam-accent) 72%, transparent);
   outline-offset: 4px;
   border-radius: 4px;
   cursor: text;
 }
 
-body.editing [contenteditable="true"]:focus {
+body.editing [contenteditable="true"]:focus,
+body.is-editing [contenteditable="true"]:focus {
   outline: 2px solid var(--beam-accent);
-  background: rgba(255, 210, 63, 0.08);
+  background: color-mix(in srgb, var(--beam-accent) 8%, transparent);
 }
 
 /* === 8. 印刷・PDF書き出し（@media print） === */
@@ -607,6 +1249,9 @@ body.editing [contenteditable="true"]:focus {
     visibility: visible !important;
     opacity: 1 !important;
     pointer-events: auto !important;
+    transform: none !important;
+    clip-path: none !important;
+    filter: none !important;
     width: var(--stage-w);
     height: var(--stage-h);
     overflow: hidden;
@@ -621,19 +1266,32 @@ body.editing [contenteditable="true"]:focus {
     page-break-after: auto;
   }
 
-  /* 全ステップ要素・スポットライト要素を明転状態で出力 */
+  /* 全ステップ要素・スポットライト要素・拡張リビールを明転状態で出力 */
   .spot-item,
   .spot-item.is-dim,
   .spot-item.is-lit,
   .spot-item.is-past,
   .r,
+  .r-mask,
+  .r-wipe,
+  .r-focus,
+  .r-track,
+  .r-scale,
+  .r-slide-x,
   .lit {
     opacity: 1 !important;
     filter: none !important;
     transform: none !important;
+    clip-path: none !important;
   }
 
-  .spot-beam {
+  .r-track {
+    letter-spacing: var(--track-end, inherit) !important;
+  }
+
+  .spot-beam,
+  .spot-beam::before,
+  .spot-beam::after {
     opacity: 0 !important;
   }
 
@@ -662,9 +1320,40 @@ body.editing [contenteditable="true"]:focus {
   }
 
   .spot-beam,
+  .spot-beam::before,
+  .spot-beam::after,
   .spot-item,
   .slide,
-  .r {
+  .r,
+  .r-mask,
+  .r-wipe,
+  .r-focus,
+  .r-track,
+  .r-scale,
+  .r-slide-x {
     transition: none !important;
+  }
+
+  .slide.active,
+  .slide.visible {
+    transform: none !important;
+    clip-path: none !important;
+    filter: none !important;
+  }
+
+  .slide.visible .r-mask,
+  .slide.visible .r-wipe,
+  .slide.visible .r-focus,
+  .slide.visible .r-track,
+  .slide.visible .r-scale,
+  .slide.visible .r-slide-x {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    filter: none !important;
+  }
+
+  .slide.visible .r-track {
+    letter-spacing: var(--track-end, inherit) !important;
   }
 }

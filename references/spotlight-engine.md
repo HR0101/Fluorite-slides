@@ -8,8 +8,8 @@
 
 1. **ステージスケーリング管理**: `#deckViewport` のサイズ変化に応じて `#deckStage`（1920×1080）を中央配置・等倍スケーリングし、`currentScale` を常に保持する。
 2. **スポットライト状態機械**: 各スライドの `data-spot-*` 属性と `.spot-item` の `data-spot-step` を解析し、`step === 0`（全消灯）・個別照射・通過済み保持（`.is-past`）・全体明転（`.is-overview`）を管理する。
-3. **動的ビーム座標計算**: スケーリング後のDOM矩形を 1920×1080 基準座標へ逆変換し、単一または複数要素の和集合バウンディングボックスを包む `.spot-beam` の CSS カスタムプロパティ（`--bx`, `--by`, `--br`, `--bo`）を算出する。
-4. **ナビゲーション & ライフサイクル**: キーボード・マウスホイール（700msデバウンス）・タッチスワイプ・URLハッシュ（`#1`〜`#N`）・印刷時状態復元（`beforeprint` / `afterprint`）・スライド内 `<video>` の再生同期を制御する。
+3. **動的ビーム座標計算**: スケーリング後のDOM矩形を 1920×1080 基準座標へ逆変換し、単一または複数要素の和集合バウンディングボックスを包む `.spot-beam` の CSS カスタムプロパティ（円中心・半径 `--bx`, `--by`, `--br`, `--bo` および和集合矩形 `--bl`, `--bt`, `--bw`, `--bh`）を算出する。これにより円形点光だけでなく、矩形フレーム追従（`frame`）・水平/垂直バンド（`band`/`column`）・照準レティクル（`reticle`）・円錐スポット（`spotlight-cone`）を同一エンジンで切り替える。
+4. **ナビゲーション & ライフサイクル**: キーボード・マウスホイール（700msデバウンス）・タッチスワイプ・URLハッシュ（`#1`〜`#N`）・進行方向連動スライド遷移（`data-nav-dir` / `.is-prev` / `data-transition`）・宣言的数値カウントアップ（`data-count-to`）・印刷時状態復元（`beforeprint` / `afterprint`）・スライド内 `<video>` の再生同期を制御する。
 5. **ライブ編集 & クリーンHTML保存**: 400ms JSホバーホットゾーン制御、`contenteditable` によるインライン編集と `localStorage` 自動保存、およびランタイム状態を完全除去したクリーンHTML保存（`Ctrl+S` / `Cmd+S`）を提供する。
 
 ---
@@ -43,13 +43,22 @@
 | `data-chapter` | 章ID（任意文字列） | なし | 上部 `.agenda` バーを自動生成し、現在章を `.is-current` でハイライト |
 | `data-chapter-label` | 表示ラベル | `data-chapter` と同値 | `.agenda` バーに表示する日本語/英語ラベル |
 | `data-no` | `"false"` | （付与する） | 表紙以外の右下に自動付与されるスライド番号 `.no` を，このスライドだけ付けない |
+| `data-spot-style` | `"circle"` / `"frame"` / `"band"` / `"column"` / `"reticle"` / `"spotlight-cone"` | `"circle"` | スポットライトビームの形状（`<html>` / `#deckStage` に書けばデッキ全体、`<section>` に書けば個別スライドに適用） |
+| `data-transition` | `"fade"` / `"zoom"` / `"glide"` / `"lift"` / `"iris"` / `"wipe"` / `"focus"` | `"fade"` | スライド切替の演出（`<html>` / `#deckStage` / `<section>` のいずれにも指定可。`glide` / `lift` / `wipe` は `#deckStage[data-nav-dir]` で前後方向へ自動反転） |
+| `data-surface` | `"optical"` / `"architect"` / `"instrument"` / `"editorial"` / `"monolith"` | `"optical"` | カードや枠の造形系統（角丸・枠線・上辺反射・影トークンを一括切替） |
+| `data-backdrop` | `"void"` / `"dot-matrix"` / `"arch-grid"` / `"scanlines"` / `"editorial-columns"` / `"radial-rings"` / `"diagonal-hatch"` | `"void"` | ステージ背景の極薄テクスチャ（純 CSS・`.slide::before` に描画、`--spot-rgb` に自動追従） |
 
-### 要素側 `data-*` 属性（`.spot-item`）
+### 要素側 `data-*` 属性（`.spot-item` / カウントアップ数値）
 
 | 属性 | 指定形式 | 例 | 動作 |
 |---|---|---|---|
 | `data-spot-step` | 単一 / カンマ区切り / 開区間 / 閉区間 | `"1"`, `"1,3"`, `"2+"`, `"2-4"` | 現在ステップが条件を満たすとき `.is-lit` になる |
 | `data-spot-radius` | ピクセル数値または `px` 付き | `"420"`, `"520px"` | 自動計算の代わりにビーム半径を明示指定（複数同時点灯時は和集合半径と大きい方を採用） |
+| `data-count-to` | 目標数値（整数・小数） | `"94"`, `"1.2"`, `"12480"` | スライド表示時、または内包する `.spot-item` が `.is-lit` になった瞬間に Expo-Out でカウントアップ。初期テキストには最終値を入れておく |
+| `data-count-from` | 開始数値 | `"0"`, `"12"` | カウント開始値（省略時 `0`）。カウントダウン表現（`12` → `1.2`）にも使える |
+| `data-count-decimals` | 小数点以下桁数 | `"1"` | 省略時は `data-count-to` の小数桁数を自動推定 |
+| `data-count-duration` / `data-count-delay` | ミリ秒整数 | `"900"` / `"120"` | 変化時間（最小 `120ms`）と開始遅延 |
+| `data-count-sep` / `data-count-prefix` / `data-count-suffix` | 文字列 | `","` / `"+"` / `"%"` | 3桁区切り・接頭辞・接尾辞の付与 |
 
 ---
 
@@ -200,11 +209,13 @@ $$
 
 ### 特殊状態のビームパラメータ
 
-| 状態 | `--bx` | `--by` | `--br` | `--bo` |
-|---|---|---|---|---|
-| 通常照射（`step >= 1`） | 算出値 `px` | 算出値 `px` | 算出値 `px` | `1` |
-| 全消灯（`step === 0`） | `960px` | `540px` | `220px` | `0` |
-| 全体明転（`.is-overview`） | `960px` | `540px` | `1100px` | `0.45` |
+コントローラーは円形スポット用の `--bx`, `--by`, `--br`, `--bo` に加え、和集合バウンディングボックスを表す `--bl`（左端）, `--bt`（上端）, `--bw`（幅）, `--bh`（高さ）を同時に更新する。また、`zoom` / `glide` / `lift` などのスライド遷移 transform が掛かっている最中でも座標がズレないよう、基準矩形には `slideEl.getBoundingClientRect()` とその実効スケールを用いる。
+
+| 状態 | `--bx` | `--by` | `--br` | `--bo` | `--bl` / `--bt` / `--bw` / `--bh` |
+|---|---|---|---|---|---|
+| 通常照射（`step >= 1`） | 算出値 `px` | 算出値 `px` | 算出値 `px` | `1` | 和集合矩形の `minX`, `minY`, `W`, `H` |
+| 全消灯（`step === 0`） | `960px` | `540px` | `220px` | `0` | `960px`, `540px`, `0px`, `0px` |
+| 全体明転（`.is-overview`） | `960px` | `540px` | `1100px` | `0.45` | `120px`, `96px`, `1680px`, `896px` |
 
 ---
 
@@ -232,9 +243,10 @@ $$
 
 - **ホバーホットゾーン制御**: CSS の兄弟セレクタ（`~`）ではなく、`#editHotzone` と `#editToggle` の `mouseenter` / `mouseleave` と `400ms` のタイマーで表示を維持する。これによりカーソルがホットゾーンからボタンへ移動する間にボタンが消える問題を防ぐ。
 - **クリーンHTML保存**: `document.documentElement.cloneNode(true)` を複製したうえで、以下を除去してから保存する。
-  - `.active`, `.is-active`, `.visible`, `.is-lit`, `.is-dim`, `.is-past`, `.is-overview`
+  - `.active`, `.is-active`, `.visible`, `.is-prev`, `.is-lit`, `.is-dim`, `.is-past`, `.is-overview`
   - 自動挿入した `.agenda` ・`.spot-beam` ・`.no`（いずれも `data-auto-generated="true"`）
-  - `#deckStage`・`.spot-beam`・`#progressFill` のインライン `style`
+  - `#deckStage` のインライン `style` および `data-nav-dir`、`.spot-beam`・`#progressFill` のインライン `style`
+  - カウントアップ実行中（`data-count-animating="true"`）だった `[data-count-to]` 要素の途中値（最終目標値へ確定）
   - `contenteditable` 属性および `body.is-editing`
 - **保存API**: File System Access API（`window.showSaveFilePicker`）を優先し、非対応ブラウザや制約環境では `Blob` + `<a download>` へ自動フォールバックする（ユーザーキャンセル時の `AbortError` は正常終了として扱う）。
 

@@ -32,17 +32,23 @@ description: |
 
 | ファイルパス | 役割・内容 | 主な読み込みタイミング |
 |---|---|---|
-| `references/viewport-base.css` | **基盤CSSの正本**。1920×1080固定ステージ・黒背景トークン・`.r` / `.lit`・アジェンダ・操作バー・スライド番号 `.no`・印刷・`prefers-reduced-motion` | Phase 4（テンプレートに内包済み。直したら `--sync-fix`） |
-| `references/spotlight-engine.md` | 同一スライド順次スポットライトエンジン仕様（`data-spot-step`, `data-spot-mode`, `.spot-beam`） | Phase 2 / Phase 4 |
-| `references/motion-choreography.md` | 光と動きのCSSパターン集（`.spot-sweep`, `.spot-scan`, `.spot-ebb`, `.spot-drift`, `.mv`, `.fly`, `.rods`, `.melt`, `.cal`, `.tick`, `.stack`）と，§7 光の文法6種（点光・縁光・斜光・地平光・走査光・軌道光） | Phase 2 / Phase 4 |
+| `references/viewport-base.css` | **基盤CSSの正本**。1920×1080固定ステージ・深暗トークン・サーフェス造形5系統（`data-surface`）・背景質感7種（`data-backdrop`）・ビーム形状6種（`data-spot-style`）・スライド切替7種（`data-transition`）・リビール8種（`.r`, `.r-mask`, `.r-wipe`, `.r-focus`, `.r-track`, `.r-scale`, `.r-slide-x`, `.lit`）・アジェンダ・操作バー・`.no`・印刷・`prefers-reduced-motion` | Phase 4（テンプレートに内包済み。直したら `--sync-fix`） |
+| `references/spotlight-engine.md` | 同一スライド順次スポットライトエンジン仕様（`data-spot-step`, `data-spot-mode`, `data-spot-style`, `data-transition`, `data-surface`, `data-backdrop`, `data-count-to`, `.spot-beam`） | Phase 2 / Phase 4 |
+| `references/motion-choreography.md` | 光と動きのCSSパターン集（リビール8種、自動走査4種、図形・データモーション13種：`.mv`, `.fly`, `.rods`, `.melt`, `.cal`, `.tick`, `.trace`, `.ring-fill`, `.fan`, `.signal`, `.sift`, `.radar`, `.curtain-split`, `.stack`）、§7 光の文法10種、§8 エンジン連動モーション（切替7種・ビーム6種・カウントアップ） | Phase 2 / Phase 4 |
 | `references/slide-archetypes.md` | 10種のスライド型カタログ（1〜10：表紙・目次・3カラム・統合・比較・積層・KPI・ロードマップ・デモ・結び） | Phase 2 / Phase 4 |
-| `references/slide-archetypes-2.md` | さらに12種（11〜22：宣言・引用・章扉・比較表・工程フロー・グラフ・ギャラリー・コード・関係図・指標の壁・Q&A・体制）。言葉・構造・物の3系統 | Phase 2 / Phase 4 |
-| `references/spotlight-presets.md` | **デッキの「世界」を選ぶ地図**。10プリセット（テーマ＋光の文法＋構図の流れ）・ムードからの選び方・構図のリズム規則・密度モード・感情と演出の対応・3案プレビューの手順 | Phase 1 / Phase 2 / Phase 3 |
-| `references/spotlight-themes.md` | 厳選10テーマ（Fluorite Ice / Amber Stage / Emerald Optical / Crimson Keynote / Monochrome Editorial / Noir Editorial / Cyan Terminal / Copper Forge / Moss Observatory / Silver Fog）。色・書体の声・既定の光の文法と，書体の埋め込み手順 | Phase 3 / Phase 4 |
+| `references/slide-archetypes-2.md` | さらに12種（11〜22：宣言・引用・章扉・比較表・工程フロー・棒グラフ・ギャラリー・コード・関係図・指標の壁・Q&A・体制） | Phase 2 / Phase 4 |
+| `references/slide-archetypes-3.md` | さらに10種（23〜32：エディトリアル表紙・数値表紙・折れ線推移・2×2象限・ファネル・縦タイムライン・構成比リング・因果ツリー・光学スプリット比較・マルチデバイス） | Phase 2 / Phase 4 |
+| `references/numeric-visuals-and-pierce.md` | **数値ストーリーテリング 6 原則・図形内はみ出し防止 8 鉄則・看板アーキタイプ 33〜38**（ユニット縦棒急増・散逸タイル件数表・規模ドット群・対応率＆60マス抽出・数式＋実比例バー・3D 積層画面の光軸貫通）。計 38 種（言葉 7・構造 17・物 14） | Phase 2 / Phase 4（数値・システム紹介時は必読） |
+| `references/spotlight-presets.md` | **デッキの「世界」を選ぶ地図**。6軸（テーマ16×造形5×背景7×光の文法10×ビーム6×切替7×構図32）を束ねた16プリセット・ムード選定・構図のリズム規則・密度モード・感情と演出の対応・3案プレビュー手順 | Phase 1 / Phase 2 / Phase 3 |
+| `references/spotlight-themes.md` | 厳選16テーマ（基本5＋書体変革5＋深色ステージ＆造形6：`cobalt-blueprint` / `burgundy-salon` / `slate-instrument` / `deep-teal-lab` / `sumi-gold-craft` / `graphite-mono-bold`）、サーフェス造形5系統、背景質感7種、書体埋め込み手順 | Phase 3 / Phase 4 |
 | `templates/deck-template.html` | 単一HTMLスターターテンプレート。**基盤CSSとコントローラーを正本の完全コピーとして内包済み**（マーカー内は手で編集しない） | Phase 4 |
-| `templates/spotlight-controller.js` | **コントローラーの正本**（唯一の実装）。ステップ連動スポットライト・アジェンダ・スライド番号・動画・編集・クリーン保存 | Phase 4（テンプレートに内包済み） |
-| `examples/fluorite-spotlight-demo.html` | 動作確認用フルデモデッキ | 構造・演出の基準確認時 |
-| `scripts/validate-deck.py` | HTMLデッキの自動検証（12項目）と，テンプレート／デモの正本コピーの同期確認（`--sync-check` / `--sync-fix`） | Phase 5（納品前の必須検証） |
+| `templates/spotlight-controller.js` | **コントローラーの正本**（唯一の実装）。ステップ連動スポットライト（円中心＋矩形ボックス座標）・方向連動スライド遷移・宣言的数値カウントアップ・アジェンダ・スライド番号・動画・編集・クリーン保存 | Phase 4（テンプレートに内包済み） |
+| `examples/fluorite-spotlight-demo.html` | 動作確認用フルデモデッキ（基本路線・9枚） | 構造・演出の基準確認時 |
+| `examples/fluorite-patterns-showcase.html` | 拡張デザイン＆モーション・ショーケース（新テーマ・造形・背景質感・ビーム形状・切替・新アーキタイプ23〜32の10枚デモ） | 拡張パターンの実動作確認時 |
+| `examples/fluorite-numeric-and-pierce-showcase.html` | 数値ストーリーテリング＆3D 画面貫通ショーケース（アーキタイプ 33〜38・貫通／分断／統合分岐の 8 枚デモ） | 数値可視化・貫通演出の基準確認時 |
+| `scripts/validate-deck.py` | HTMLデッキの自動検証（12項目・全38アーキタイプ対応）と，テンプレート／デモの正本コピーの同期確認（`--sync-check` / `--sync-fix`） | Phase 5（納品前の必須検証） |
+| `scripts/visual-check.py` | Headless Chrome (CDP) による**実レンダリングはみ出し・枠切れ・リング内径干渉・テキスト重なり・数値改行の自動検査**＋レビューシート生成（`--sheet`） | Phase 5（納品前の視覚品質ゲート） |
+| `scripts/export-pptx.py` | 生成した Fluorite HTML デッキを PowerPoint（`.pptx`）へ書き出すハイブリッド変換ツール（Chrome CDP + `python-pptx`、`--mode hybrid|image` / `--steps` 対応） | 納品・共有時の任意書き出し |
 
 ---
 
@@ -65,6 +71,9 @@ description: |
 5. **CSS 関数の直接マイナス否定の禁止**
    - `-clamp(...)`、`-min(...)`、`-max(...)`、`-var(--x)` のような直接マイナス前置はブラウザ互換性バグやパース失敗を引き起こすため禁止する。
    - 負の値が必要な場合は必ず `calc(-1 * clamp(...))` や `calc(-1 * var(--x))` のように `calc(-1 * ...)` 形式で記述する。
+6. **図形・枠からの文字はみ出し／衝突の厳禁と数値タイポ規律**
+   - 数値を見せるスライドでは「大きい数字だけ」で終わらせず、`references/numeric-visuals-and-pierce.md` に従い **ユニット図形（1 本・1 枚・1 点 ＝ 現実の 1 単位）＋数字と単位の 2.2〜3.5 倍サイズ比＋`tabular-nums`＋`white-space: nowrap`＋単位注釈（`.note`）** で設計する。
+   - ドーナツリング・ピル・カード・バー・象限ボード等の図形内に文字を収めるときは安全収容サイズ表（`numeric-visuals-and-pierce.md` §2）を守り、`overflow: hidden` で文字を隠さない。納品前に `scripts/visual-check.py` で**はみ出し・リング干渉・衝突・数値の途中改行が 0 件**であることを必ず検証する。
 
 ---
 
@@ -84,7 +93,7 @@ description: |
 3. **発表スタイル**（登壇者が手動でステップ送り / 展示・動画向けの自動再生 / 導入自動＋本編手動のハイブリッド / **時間差演出型＝1キー1枚で，光と動きが時間で順に進む**。`spotlight-engine.md` §7 参照。成果報告のように動きを見せたいときの既定）
 4. **密度**（話す用＝1枚1主張で大きく / 読む用＝1枚で完結し情報を詰める。`spotlight-presets.md` §4）
 5. **ムードと聞き手**（信頼・端正／驚き・熱量／静けさ・思索／精密・安心。`spotlight-presets.md` §2）。これと用途から**プリセット候補を3つ**選ぶ
-6. **カラーテーマ**（10種。未指定時は成果報告プリセット＝`fluorite-ice` を基準に，**3案のプレビューで選んでもらう**。`spotlight-presets.md` §6）
+6. **カラーテーマ・造形**（16種＋サーフェス5系統＋背景質感7種。未指定時は成果報告プリセット＝`fluorite-ice` を基準に，**3案のプレビューで選んでもらう**。`spotlight-presets.md` §6）
 
 ---
 
@@ -92,7 +101,7 @@ description: |
 
 `references/spotlight-engine.md`、`references/slide-archetypes.md`、`references/motion-choreography.md` を参照し、全スライドの設計図（アウトライン＋スポットライト割り当て表）を固める。
 
-1. **アーキタイプ選定**: 各スライドの役割に応じて `references/slide-archetypes.md`（1〜10）と `references/slide-archetypes-2.md`（11〜22）の計22種から最適な型を選ぶ。**言葉・構造・物の3系統を交互に挟み**、同じ型の連続・同じ系統の4枚連続・6枚以上で4種類未満を避ける（`spotlight-presets.md` §3。検証の12項目目が警告する）。選んだプリセットの「構図の流れ」を出発点にする。
+1. **アーキタイプ選定**: 各スライドの役割に応じて `references/slide-archetypes.md`（1〜10）、`references/slide-archetypes-2.md`（11〜22）、`references/slide-archetypes-3.md`（23〜32）、`references/numeric-visuals-and-pierce.md`（33〜38：数値ユニット可視化＆3D 画面貫通）の計 **38種** から最適な型を選ぶ。数字のインパクトを見せる場面は `33〜37`、複数画面・複数業務が 1 つの軸でつながる全体像は **`38. arch-stack-pierce`** を優先採用する。**言葉・構造・物の3系統を交互に挟み**、同じ型の連続・同じ系統の4枚連続・6枚以上で4種類未満を避ける（`spotlight-presets.md` §3。検証の12項目目が警告する）。選んだプリセットの「構図の流れ」を出発点にする。
 2. **進行スタイルと `data-spot-mode` の選定（スライド単位）**。`.spot-item` を置かないスライドは「時間差演出型」（1キー1枚。`.r` / `.lit` の `--d`・`--i` と `.spot-*` の自動走査で視線を導く）になる。ステップ送りが要るスライドだけ次を使う:
    - `data-spot-mode="manual"`: 発表者の `Arrow` / `Space` 操作に合わせて1ステップずつスポットライトを進める（通常のプレゼン・質疑応答の標準）。
    - `data-spot-mode="auto"`: スライド表示後に一定間隔で自動的にステップを巡回・進行する（タイトル導入、展示ループ、データ推移の自動デモ向け）。
@@ -101,8 +110,9 @@ description: |
    - **1スライドあたり最大 3〜5 ステップ**を厳守する（6ステップ以上になる場合はスライドを分割する）。
    - 視線は **左→右（Z型）**、**上→下（時系列・階層）**、または **全体俯瞰→核心ズーム（結論先行）** のいずれか一貫した動線に揃える。
    - 非フォーカス要素は完全に消すのではなく低輝度（例：`opacity: 0.22〜0.35`）で文脈を残し、アクティブな `data-spot-step` のみ高輝度＋`.spot-beam` で浮き上がらせる。
-4. **モーション演出の配分**:
-   - すべての要素を同時に動かさない。1スライドにつき主役となるモーション（`.spot-sweep`, `.spot-scan`, `.spot-ebb`, `.spot-drift`, `.mv`, `.fly`, `.rods`, `.melt`, `.cal`, `.tick`, `.stack` 等）は **1〜2系統まで** に絞る。
+4. **モーション・切替・ビームの配分**:
+   - すべての要素を同時に動かさない。1スライドにつき主役となるモーション（リビール8種、自動走査4種、図形・データモーション13種：`.mv`, `.fly`, `.rods`, `.melt`, `.cal`, `.tick`, `.trace`, `.ring-fill`, `.fan`, `.signal`, `.sift`, `.radar`, `.curtain-split`, `.stack`、および `data-count-to` 等）は **1〜2系統まで** に絞る。
+   - スポットライトビーム形状（`data-spot-style`: `circle` / `frame` / `band` / `column` / `reticle` / `spotlight-cone`）とスライド切替（`data-transition`: `fade` / `zoom` / `glide` / `lift` / `iris` / `wipe` / `focus`）はデッキ全体で基本 1 系統に揃え、山場（章扉・比較・クライマックス）のみ個別スライドで切り替える。
 
 ---
 
@@ -110,12 +120,15 @@ description: |
 
 `references/spotlight-presets.md` と `references/spotlight-themes.md` を参照し、デッキ全体の「世界」を確定する。
 
-1. **3案のプレビューで選んでもらう**（`spotlight-presets.md` §6）。Phase 1 のムード・聞き手・密度から、テーマと光の文法が互いに違うプリセットを3つ（安全案1・表現案2）選び、各案の**表紙1枚**の単一HTML（`previews/preview-a.html` など）を作って見せる。画面にテーマ名・「プレビュー」・要件メモを出さない。ユーザーが明示的にテーマを指定したときは、それを1案に入れて残りを周りに作る。
-2. **テーマ（10種）**を確定する。色だけでなく**書体の声**と**既定の光の文法**もテーマごとに違う（一覧は `spotlight-themes.md` のクイックガイド）。
-   - ゴシック系（書体は Noto Sans JP）: `fluorite-ice`（既定）/ `amber-stage` / `emerald-optical` / `crimson-keynote` / `monochrome-editorial`
+1. **3案のプレビューで選んでもらう**（`spotlight-presets.md` §6）。Phase 1 のムード・聞き手・密度から、テーマ・造形（`data-surface`）・表紙の型（1 / 23 / 24）・光の文法が互いに違うプリセットを3つ（安全案1・表現案2）選び、各案の**表紙1枚**の単一HTML（`previews/preview-a.html` など）を作って見せる。画面にテーマ名・「プレビュー」・要件メモを出さない。ユーザーが明示的にテーマを指定したときは、それを1案に入れて残りを周りに作る。
+2. **テーマ（16種）・造形（5系統）・背景質感（7種）**を確定する（一覧は `spotlight-themes.md`）。
+   - ゴシック系（Noto Sans JP）: `fluorite-ice`（既定）/ `amber-stage` / `emerald-optical` / `crimson-keynote` / `monochrome-editorial`
    - 書体の声を変えるもの: `noir-editorial`（明朝）/ `cyan-terminal`（日本語等幅）/ `copper-forge`（極太ゴシック）/ `moss-observatory`（明朝＋ゴシック）/ `silver-fog`（細ゴシック）
-3. **光の文法を決める**（`motion-choreography.md` §7）。テーマの既定を使い、1スライドに追加で足すのは1種まで。
-4. **ベースキャンバス**: `#08090a` 前後の、わずかな色味を持つ深暗背景（完全な純黒 `#000` にしない）。テーマごとに黒の色味が違う。
+   - 深色ステージ＆造形一体型: `cobalt-blueprint`（濃紺設計図）/ `burgundy-salon`（深臙脂サロン）/ `slate-instrument`（スレート計器）/ `deep-teal-lab`（深海ラボ）/ `sumi-gold-craft`（墨と金箔）/ `graphite-mono-bold`（グラファイト極太）
+   - 造形 (`data-surface`): `optical` / `architect` / `instrument` / `editorial` / `monolith`
+   - 背景質感 (`data-backdrop`): `void` / `dot-matrix` / `arch-grid` / `scanlines` / `editorial-columns` / `radial-rings` / `diagonal-hatch`
+3. **光の文法（10種）・ビーム形状（6種）・スライド切替（7種）を決める**（`motion-choreography.md` §7・§8）。テーマの既定を使い、1スライドに追加で足す光の文法は1種まで。
+4. **ベースキャンバス**: `#050505`〜`#0e0f10` の、わずかな色味（漆黒・濃紺・深緑・深臙脂・墨・スレート）を持つ深暗背景（完全な純黒 `#000` にしない）。テーマごとに黒の色味が違う。
 5. **厳格なアンチパターン（禁止事項）**:
    - 汎用AIスライドにありがちな紫〜青のグラデーション背景・虹色アクセント・過剰なネオン発光（`box-shadow` の乱発）。
    - 情報を囲うだけの無意味な実線ボーダーやカード枠の乱用（必要な場合も極細ヘアライン `--hair` に留める）。
@@ -135,6 +148,8 @@ description: |
 4. **基盤・コントローラーを直す必要があるとき**は，`references/viewport-base.css` / `templates/spotlight-controller.js`（正本）を直し，`python3 scripts/validate-deck.py --sync-fix templates/deck-template.html examples/*.html` でコピーを更新する。デッキ側のコピーを手で直さない。
 5. **コントローラーが提供するもの**（自前で書かない）:
    - ステージの 1920×1080 等倍スケーリング，ステップ送り / スライドスキップ / リプレイ / 全体表示
+   - ビーム形状切替（`data-spot-style`: 円点光・矩形フレーム追従・水平/垂直バンド・照準レティクル・円錐光）と方向連動スライド切替（`data-transition`）
+   - 宣言的数値カウントアップ（`data-count-to`、`R` キーリプレイ・印刷時確定・クリーン保存対応）
    - `data-chapter` からの上部アジェンダ，表紙以外の右下のスライド番号 `.no`（不要なら `data-no="false"`）
    - `<video>` の再生同期と，読み込めたときの `.ready` 付与（親要素）
    - 400ms JSタイマー制御の編集ホットゾーンとライブ編集（`contenteditable`），`Ctrl+S` クリーン保存
@@ -148,11 +163,13 @@ description: |
 
 生成した単一HTMLファイルに対して、必ず自動検証と納品案内を行う。
 
-1. **自動検証スクリプトの実行**:
+1. **自動検証スクリプト＋実レンダリング視覚検査の実行**:
    ```bash
    python3 scripts/validate-deck.py <出力HTMLファイルパス>
+   python3 scripts/visual-check.py <出力HTMLファイルパス>
    ```
-   - 1920×1080 固定ステージ定義、`display: none` 非使用、`prefers-reduced-motion` / `@media print` 対応、`data-spot-step` 連番整合、単一HTML完結（外部書体・外部素材は WARN）、JS 400ms ホットゾーン、`.is-active` の付与整合、`-clamp()` 等の禁止構文、構図のリズム（同じ型・同じ系統の連続、型の種類の少なさは WARN）の 12 項目に FAIL が無いことを確認する。
+   - `validate-deck.py` で 12 項目（1920×1080 固定ステージ、`display: none` 非使用、`prefers-reduced-motion` / `@media print`、`data-spot-step` 連番整合、単一HTML完結、JS 400ms ホットゾーン、`.is-active` 整合、禁止構文、構図のリズム）に FAIL が無いことを確認する。
+   - `visual-check.py` で Headless Chrome 上の実レンダリング検査（ステージ外はみ出し・枠外逸脱・`overflow: hidden` 切り欠き・円リング内径への文字干渉・テキスト同士の衝突・数値塊の途中改行）が **FAIL 0 件** であることを確認する（Chrome 利用可能環境で必須。`--sheet review.png` で一覧目視も可能）。
    - 外部書体の WARN は「書体を埋め込む」で解消する。動画の外部ファイル参照の WARN は，同梱が前提なので意図どおりなら残してよい。
    - エラー・警告が出た場合は原因を修正し、再検証でグリーンになるまで繰り返す。
    - テンプレートやデモを触ったときは `python3 scripts/validate-deck.py --sync-check templates/deck-template.html examples/*.html` も実行する。
@@ -182,4 +199,6 @@ description: |
 - [ ] 編集ホットゾーンが CSS `~` ではなく JS 400ms タイマーで実装されているか
 - [ ] CSS 関数の直接マイナス否定（`-clamp()` 等）が 0 件か
 - [ ] `scripts/validate-deck.py` の実行結果がすべて PASS しているか（構図のリズムの WARN は、意図的でなければ型を入れ替えて解消したか）
+- [ ] `scripts/visual-check.py` でステージはみ出し・枠切り欠き・リング干渉・テキスト衝突・数値改行が 0 件か
+- [ ] 数値スライドに適切なユニット図形・数字/単位のサイズ比（2.2〜3.5倍）・`tabular-nums`・`white-space: nowrap`・単位注釈（`.note`）が備わっているか
 - [ ] テーマが1デッキ1つで、書体（テーマの書体の声）が埋め込み済みか。3案のプレビューでユーザーが選んだ世界になっているか

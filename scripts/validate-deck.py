@@ -50,9 +50,9 @@ GENERIC_PURPLE_HEXES: Tuple[str, ...] = (
     "#764ba2",
 )
 
-SPOT_TOKEN_RE = re.compile(r"^(\d+)(\+)?$")
+SPOT_TOKEN_RE = re.compile(r"^(\d+)(?:(\+)|-(\d+))?$")
 CSS_NEGATED_FUNC_RE = re.compile(
-    r"(?<![a-zA-Z0-9_-])-(clamp|min|max)\s*\(",
+    r"(?<![a-zA-Z0-9_-])-(clamp|min|max|var)\s*\(",
     re.IGNORECASE,
 )
 SLIDE_SELECTOR_RE = re.compile(r"(?:^|[\s,>+~])\.slide(?![a-zA-Z0-9_-])")
@@ -316,7 +316,7 @@ def check_no_display_none_on_slide(all_css: str) -> CheckResult:
 
 
 def parse_spot_step_expression(expr: str) -> Tuple[bool, List[int]]:
-    """Parse data-spot-step expression (integer, comma-separated, or N+).
+    """Parse data-spot-step expression (integer, comma-separated, N+, or N-M).
 
     Returns (is_valid, list_of_step_numbers).
     """
@@ -332,7 +332,14 @@ def parse_spot_step_expression(expr: str) -> Tuple[bool, List[int]]:
         match = SPOT_TOKEN_RE.match(token)
         if not match:
             return False, []
-        steps.append(int(match.group(1)))
+        start = int(match.group(1))
+        end_str = match.group(3)
+        if end_str is not None:
+            end = int(end_str)
+            lo, hi = min(start, end), max(start, end)
+            steps.extend(range(lo, hi + 1))
+        else:
+            steps.append(start)
     return True, steps
 
 
@@ -480,7 +487,7 @@ def check_no_negated_css_functions(all_css: str, inline_styles: List[str]) -> Ch
         7,
         "CSS関数の直接マイナス否定禁止",
         "PASS",
-        "-clamp( / -min( / -max( の直接使用なし",
+        "-clamp( / -min( / -max( / -var( の直接使用なし",
     )
 
 
@@ -562,11 +569,24 @@ def check_active_alias(parser: DeckHTMLParser, all_css: str) -> CheckResult:
     return CheckResult(11, name, "FAIL", "CSS は .is-active で演出を発火させるが JS が付与しない（表紙・統合・積層・結びの演出が始まらない）。.visible に統一するか，正本のコントローラーを使う")
 
 
-# アーキタイプの系統（slide-archetypes-2.md の分類）。同じ系統が続くとデッキが単調になる
+# アーキタイプの系統（slide-archetypes.md / -2.md / -3.md / numeric-visuals-and-pierce.md の全 38 種）。同じ系統が続くとデッキが単調になる
 ARCH_FAMILY: Dict[str, str] = {
-    **{k: "words" for k in ("arch-cover", "arch-closing", "arch-statement", "arch-quote", "arch-divider")},
-    **{k: "structure" for k in ("arch-toc", "arch-3col", "arch-melt", "arch-kpi", "arch-roadmap", "arch-matrix", "arch-flow", "arch-chart", "arch-wall", "arch-faq")},
-    **{k: "things" for k in ("arch-gather", "arch-stack", "arch-demo", "arch-gallery", "arch-code", "arch-orbit", "arch-team")},
+    **{k: "words" for k in (
+        "arch-cover", "arch-closing", "arch-statement", "arch-quote", "arch-divider",
+        "arch-cover-editorial", "arch-cover-data",
+    )},
+    **{k: "structure" for k in (
+        "arch-toc", "arch-3col", "arch-melt", "arch-kpi", "arch-roadmap",
+        "arch-matrix", "arch-flow", "arch-chart", "arch-wall", "arch-faq",
+        "arch-linechart", "arch-quadrant", "arch-funnel", "arch-vtimeline",
+        "arch-unit-surge", "arch-tile-tally", "arch-equation-bar",
+    )},
+    **{k: "things" for k in (
+        "arch-gather", "arch-stack", "arch-demo", "arch-gallery", "arch-code",
+        "arch-orbit", "arch-team",
+        "arch-donut", "arch-tree", "arch-compare-curtain", "arch-devices",
+        "arch-scale-crowd", "arch-dual-units", "arch-stack-pierce",
+    )},
 }
 MAX_SAME_FAMILY_RUN = 3  # 同じ系統がこれより長く続いたら警告
 MIN_DISTINCT_ARCH = 4    # 6 枚以上のデッキで，使っている型の種類がこれ未満なら警告

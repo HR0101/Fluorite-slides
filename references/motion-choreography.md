@@ -315,8 +315,14 @@ function replayCurrentSlide(slideEl) {
 
 ## 3. 段階的リビール & 発光（Reveal & Illumination）
 
-### 役割分担
-- **`.r`**: 画面に「新しく登場する」見出し・本文・カード。`--i`（整数インデックス）で 0.12s 刻み，または `--d`（秒数を直接指定。`--d: 0.55s`）のスタッガー上昇フェードイン。`viewport-base.css` と同一定義。
+### 役割分担（リビール 8 種）
+- **`.r`**（既定）: 画面に「新しく登場する」見出し・本文・カード。`--i`（整数インデックス）で 0.12s 刻み，または `--d`（秒数を直接指定。`--d: 0.55s`）のスタッガー上昇フェードイン。`viewport-base.css` に定義済み。
+- **`.r-mask`**: 透明な境界から下から上へせり出すマスク出現（Keynote 風の主見出し向け。`viewport-base.css` 内包済み）。
+- **`.r-wipe`**: 左から右へスリットで開く水平ワイプ（横帯・見出しライン・図表の展開。`viewport-base.css` 内包済み）。
+- **`.r-focus`**: 光学レンズのピントが合うように `blur(12px) + scale(1.035)` から鮮明に収束（結論の一文・象徴ビジュアル向け。`viewport-base.css` 内包済み）。
+- **`.r-track`**: 広がった字間（`0.24em`）が静かに引き締まるキネティック・トラッキング（章扉・アイブロウ向け。`--track-end` で着地字間を指定可。`viewport-base.css` 内包済み）。
+- **`.r-scale`**: 中心から静かに等倍へ浮き上がるスケールイン（`0.92 → 1`。カード・デバイス枠向け。`viewport-base.css` 内包済み）。
+- **`.r-slide-x`**: 横方向（`--dx`、既定 `-32px`）からの方向付きスライドイン（左右対比・サイド注釈向け。`viewport-base.css` 内包済み）。
 - **`.lit`**: 最初から配置は見えており（`opacity: var(--dim-opacity, 0.14)`）、スポットライトや説明順に連動して `--d` 秒後に `opacity: 1` へ点灯する要素。
 - **`.spot-glow-border`**: カードやパネルに付与。照射中（`.is-lit`）に輪郭と上端ハイライトだけが光学的に微発光するエッジライト。
 
@@ -378,8 +384,8 @@ function replayCurrentSlide(slideEl) {
 ### HTML
 ```html
 <header>
-  <p class="eyebrow r" style="--i: 0">ARCHITECTURE</p>
-  <h2 class="r" style="--i: 1">光と順序で視線を導く</h2>
+  <p class="eyebrow r-track" style="--i: 0; --track-end: 0.16em">ARCHITECTURE</p>
+  <h2 class="r-mask" style="--i: 1">光と順序で視線を導く</h2>
 </header>
 
 <div class="grid-3">
@@ -393,6 +399,8 @@ function replayCurrentSlide(slideEl) {
   </div>
 </div>
 ```
+
+> **使い分けの目安**: 1 スライドに混ぜるリビールは **2 系統まで**（例：アイブロウは `.r-track`＋見出しは `.r-mask`、本文群は `.r` または `.lit`）。すべての要素を別々の動きにしない。
 
 ---
 
@@ -629,6 +637,214 @@ function replayCurrentSlide(slideEl) {
 <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
   <path class="tick" pathLength="1" d="M4.5 12.5 L9.5 17.5 L19.5 6.5" style="--d: 0.9s" />
 </svg>
+```
+
+### 4-7. `.trace`（SVG パス光跡トレース）
+折れ線グラフ・アーキテクチャ接続線・因果ツリーの枝を、`pathLength="1"` で左から右（または始点→終点）へ光の線として描く演出。
+
+```css
+.trace {
+  fill: none;
+  stroke: var(--beam-accent, #ffd23f);
+  stroke-width: var(--sw, 3);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  filter: drop-shadow(0 0 12px color-mix(in srgb, var(--beam-accent, #ffd23f) 55%, transparent));
+}
+.slide.visible .trace {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset var(--dur, 1.3s) var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)) var(--d, 0.35s);
+}
+.trace-area {
+  opacity: 0;
+  clip-path: inset(0 100% 0 0);
+}
+.slide.visible .trace-area {
+  opacity: 1;
+  clip-path: inset(0 0 0 0);
+  transition:
+    opacity 0.6s ease-out var(--d, 0.45s),
+    clip-path var(--dur, 1.3s) var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)) var(--d, 0.45s);
+}
+```
+
+```html
+<svg viewBox="0 0 1000 380" aria-hidden="true">
+  <path class="trace-area" d="M 40 310 L 280 260 L 560 190 L 940 70 L 940 340 L 40 340 Z" fill="url(#areaGrad)" />
+  <path class="trace" pathLength="1" d="M 40 310 L 280 260 L 560 190 L 940 70" style="--d: 0.35s; --dur: 1.4s" />
+</svg>
+```
+
+### 4-8. `.ring-fill`（SVG ドーナツ／ゲージ弧充填）
+構成比・達成率・カバー率を円弧ゲージとして充填する演出。`<circle pathLength="1">` に目標比率 `--p`（`0`〜`1`、例 `0.82`）を指定する。
+
+```css
+.ring-track {
+  fill: none;
+  stroke: rgba(var(--spot-rgb, 223, 232, 255), 0.14);
+  stroke-width: var(--sw, 12);
+}
+.ring-fill {
+  fill: none;
+  stroke: var(--beam-accent, #ffd23f);
+  stroke-width: var(--sw, 12);
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transform: rotate(-90deg);
+  transform-origin: center;
+  filter: drop-shadow(0 0 14px color-mix(in srgb, var(--beam-accent, #ffd23f) 42%, transparent));
+}
+.slide.visible .ring-fill,
+.spot-item.is-lit .ring-fill {
+  stroke-dashoffset: calc(1 - var(--p, 0.75));
+  transition: stroke-dashoffset 1.15s var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)) var(--d, 0.25s);
+}
+```
+
+```html
+<svg viewBox="0 0 220 220" width="220" height="220" aria-hidden="true">
+  <circle class="ring-track" cx="110" cy="110" r="88" />
+  <circle class="ring-fill" pathLength="1" cx="110" cy="110" r="88" style="--p: 0.84; --d: 0.3s" />
+</svg>
+```
+
+### 4-9. `.fan`（カード／レイヤーの扇形・カスケード展開）
+中央に重なっていた複数枚のカードや比較案が、スライド表示とともにそれぞれの角度・座標へ扇状に展開する演出。各要素に初期オフセット `--fx`, `--fy`, 初期回転 `--fa`, 遅延 `--i` を指定する。
+
+```css
+.fan {
+  transform: translate(var(--fx, 0px), var(--fy, 40px)) rotate(var(--fa, 0deg)) scale(0.92);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.slide.visible .fan {
+  transform: none;
+  opacity: 1;
+  transition:
+    opacity 0.55s ease-out calc(0.2s + var(--i, 0) * 0.12s),
+    transform 0.95s var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)) calc(0.2s + var(--i, 0) * 0.12s);
+}
+```
+
+### 4-10. `.signal`（接続線上を走るデータパケット光弾）
+構成図や因果ツリーの接続線（`position: relative; overflow: hidden`）の上を、光の粒が 1 回だけ伝播する演出。複数経路に `--d` をずらして配置すると、データの伝播順序が言葉なしで伝わる。
+
+```css
+.signal-rail {
+  position: relative;
+  height: 2px;
+  background: var(--hair, rgba(255, 255, 255, 0.14));
+  overflow: hidden;
+}
+.signal {
+  position: absolute;
+  left: 0;
+  top: -1px;
+  width: 110px;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--glow-cool, #cfdcff) 65%, var(--ink, #f7f8f8));
+  transform: translateX(-120px);
+  opacity: 0;
+}
+.slide.visible .signal {
+  animation: signal-run 1.5s var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)) var(--d, 0.4s) 1 both;
+}
+@keyframes signal-run {
+  0%   { transform: translateX(-120px); opacity: 0; }
+  18%  { opacity: 1; }
+  85%  { opacity: 1; }
+  100% { transform: translateX(var(--dist, 420px)); opacity: 0; }
+}
+```
+
+### 4-11. `.sift`（大量ノードからの抽出・フィルタリング）
+2×2 象限・候補群・異常検知のように多数が並ぶ状態から、対象（`.is-pick`）だけが鮮明に浮かび上がり、非該当（`.is-noise`）が背景へ静かに沈む演出。
+
+```css
+.sift-item {
+  transition:
+    opacity 0.75s var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)) var(--d, 0.55s),
+    transform 0.75s var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)) var(--d, 0.55s),
+    filter 0.75s ease var(--d, 0.55s);
+}
+.slide.visible .sift-item.is-noise {
+  opacity: 0.18;
+  transform: scale(0.92);
+  filter: saturate(0.35);
+}
+.slide.visible .sift-item.is-pick {
+  opacity: 1;
+  transform: scale(1.06);
+  box-shadow: 0 0 28px color-mix(in srgb, var(--beam-accent, #ffd23f) 38%, transparent);
+}
+```
+
+### 4-12. `.radar`（同心円スキャン・座標プロット照射）
+2×2 象限や観測マップ上で、1 回転だけスイープ光が走査して消える演出（無限ループにせず、1 周で計測完了を着地させる）。
+
+```css
+.radar {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 295deg,
+    rgba(var(--spot-rgb, 223, 232, 255), 0.16) 352deg,
+    rgba(var(--spot-rgb, 223, 232, 255), 0.42) 360deg
+  );
+  opacity: 0;
+  transform: rotate(-90deg);
+}
+.slide.visible .radar {
+  animation: radar-sweep 2.2s cubic-bezier(0.35, 0, 0.2, 1) var(--d, 0.25s) 1 both;
+}
+@keyframes radar-sweep {
+  0%   { opacity: 0; transform: rotate(-90deg); }
+  12%  { opacity: 0.9; }
+  85%  { opacity: 0.85; }
+  100% { opacity: 0; transform: rotate(270deg); }
+}
+```
+
+### 4-13. `.curtain-split`（Before / After 光学カーテン比較）
+1 枚のフレーム内で Before 面と After 面を重ね、垂直の光スリット（`.cs-bar`）が左端から `--split`（例 `50%` または `100%`）まで走査して改善後を露わにする演出。
+
+```css
+.curtain-split {
+  position: relative;
+  overflow: hidden;
+  --split: 52%;
+}
+.curtain-split .cs-after {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 1.15s var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)) var(--d, 0.25s);
+}
+.curtain-split .cs-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  background: var(--beam-accent, #ffd23f);
+  box-shadow: 0 0 24px 4px color-mix(in srgb, var(--beam-accent, #ffd23f) 55%, transparent);
+  transition: left 1.15s var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)) var(--d, 0.25s);
+}
+.slide.visible .curtain-split.is-open .cs-after,
+.slide.visible .curtain-split.is-lit .cs-after {
+  clip-path: inset(0 calc(100% - var(--split)) 0 0);
+}
+.slide.visible .curtain-split.is-open .cs-bar,
+.slide.visible .curtain-split.is-lit .cs-bar {
+  left: var(--split);
+}
 ```
 
 ---
@@ -1055,8 +1271,35 @@ PDF印刷時および OS の視差効果軽減設定時には、すべてのア�
     background: var(--ink, #f7f8f8) !important;
   }
 
-  .tick {
+  .tick,
+  .trace {
     stroke-dashoffset: 0 !important;
+  }
+
+  .trace-area {
+    opacity: 1 !important;
+    clip-path: none !important;
+  }
+
+  .ring-fill {
+    stroke-dashoffset: calc(1 - var(--p, 0.75)) !important;
+  }
+
+  .fan {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .signal,
+  .radar {
+    display: none !important;
+  }
+
+  .curtain-split .cs-after {
+    clip-path: inset(0 calc(100% - var(--split, 52%)) 0 0) !important;
+  }
+  .curtain-split .cs-bar {
+    left: var(--split, 52%) !important;
   }
 
   .stack .ax {
@@ -1094,20 +1337,24 @@ PDF印刷時および OS の視差効果軽減設定時には、すべてのア�
 
 ---
 
-## 7. 光の文法（Light Grammar）
+## 7. 光の文法（Light Grammar：全 10 種）
 
-「光を当てる」ことの語彙を 6 つに整理します．デッキ全体が同じ光り方にならないよう，**テーマごとに既定の文法を決め**（`spotlight-themes.md` のクイックガイド），スライドごとに 1〜2 種まで使います．§1〜§5 の既存の部品に，新しい 4 つ（`.lg-rim` `.lg-orbit` `.lg-column` `.lg-underline`）を足しました．
+「光を当てる」ことの語彙を **10 種類**に整理します．デッキ全体が同じ光り方にならないよう，**テーマごとに既定の文法を決め**（`spotlight-themes.md` のクイックガイド），スライドごとに 1〜2 種まで使います．
 
-| 文法 | 光り方 | 部品 | 向く場面 |
-| :--- | :--- | :--- | :--- |
-| 点光 | 丸い光が要素の上を移る | `.spot-beam`（コントローラーが自動生成），`.light-pool` | 手動ステップ全般の既定 |
-| 縁光 | 枠の上辺・縁だけが光る | `--edge-light`（`.is-lit` の枠），`.lg-rim` | カード・窓・画像など「枠のある物」 |
-| 斜光 | 斜めの光の帯が 1 回通る | `.spot-sweep`，`.light-dawn` | 導入・転換点・引用 |
-| 地平光 | 下半分に水平の帯が広がる | `.light-horizon` | 章扉・結び・展望 |
-| 走査光 | 細い光の線／粒が走る | `.spot-scan`，工程フローの `.fl-pulse` | 工程・ログ・データの流れ |
-| 軌道光 | 対象の周りを光が 1 周する | `.lg-orbit` | 中心と周辺の関係，注目対象の強調 |
+| # | 文法 | 光り方 | 部品 / 指定 | 向く場面 |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | 点光 | 丸い光が要素の上を移る | `.spot-beam`（既定 `circle`），`.light-pool` | 手動ステップ全般の既定 |
+| 2 | 縁光 | 枠の上辺・縁だけが光る | `--edge-light`（`.is-lit` の枠），`.lg-rim` | カード・窓・画像など「枠のある物」 |
+| 3 | 斜光 | 斜めの光の帯が 1 回通る | `.spot-sweep`，`.light-dawn`，`.lg-crossbeam` | 導入・転換点・引用・対比 |
+| 4 | 地平光 | 下半分に水平の帯が広がる | `.light-horizon` | 章扉・結び・展望 |
+| 5 | 走査光 | 細い光の線／帯／粒が走る | `.spot-scan`，`data-spot-style="band"`，`.fl-pulse` | 工程・ログ・データの流れ・比較表 |
+| 6 | 軌道光 | 対象の周りを光が 1 周する | `.lg-orbit` | 中心と周辺の関係，注目対象の強調 |
+| 7 | **枠追従光** | 光学フレームが対象矩形へ変形吸着する | `data-spot-style="frame"`（コントローラー連動） | KPI カード・コード群・構成ブロック |
+| 8 | **照準光** | 四隅コーナーブラケット＋極細十字軸が追従 | `data-spot-style="reticle"`，`.lg-corner-brackets` | 設計図・2×2 象限・SRE 監視・計器 |
+| 9 | **プリズム光** | 極細の光学屈折スペクトル線が境界を 1 回なぞる | `.lg-prism` | 刷新ピッチ・重要フレーム・クライマックス |
+| 10 | **波紋光** | 注目点から同心円リング光が 1 回だけ拡散する | `.lg-ripple` | 指標達成・イベント発火・観測コア |
 
-さらに，縦の光の柱（`.lg-column`）と，言葉の下線が伸びる光（`.lg-underline`）を使えます．
+さらに，縦の光の柱（`.lg-column` / `data-spot-style="column"`），劇場円錐スポット（`data-spot-style="spotlight-cone"`），言葉の下線が伸びる光（`.lg-underline`）を使えます．
 
 ### CSS
 
@@ -1196,16 +1443,119 @@ PDF印刷時および OS の視差効果軽減設定時には、すべてのア�
   transition: background-size 0.9s var(--ease-expo) var(--d, 0.6s);
 }
 
+/* プリズム光: 枠の上辺または境界に，低彩度の光学屈折ハイライト（寒光→白→暖光）が 1 回だけ走る */
+.lg-prism {
+  position: relative;
+}
+.lg-prism::after {
+  content: "";
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: -1px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(130, 224, 255, 0.72) 28%,
+    var(--ink) 50%,
+    color-mix(in srgb, var(--beam-accent, #ffd23f) 78%, transparent) 72%,
+    transparent 100%
+  );
+  transform: scaleX(0);
+  transform-origin: left center;
+  opacity: 0;
+  pointer-events: none;
+}
+.slide.visible .lg-prism::after {
+  animation: lg-prism-kf 1.5s var(--ease-expo) var(--d, 0.45s) 1 forwards;
+}
+@keyframes lg-prism-kf {
+  0%   { transform: scaleX(0); opacity: 0; }
+  35%  { opacity: 1; }
+  100% { transform: scaleX(1); opacity: 0.9; }
+}
+
+/* 波紋光: 注目点・中心円の周囲に同心円リング光が 1 回だけ静かに波紋拡散して消える */
+.lg-ripple {
+  position: absolute;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--beam-accent, #ffd23f) 65%, transparent);
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.45);
+}
+.slide.visible .lg-ripple {
+  animation: lg-ripple-kf 1.9s var(--ease-expo) var(--d, 0.55s) 1 both;
+}
+@keyframes lg-ripple-kf {
+  0%   { opacity: 0; transform: scale(0.45); }
+  20%  { opacity: 0.85; }
+  100% { opacity: 0; transform: scale(1.65); }
+}
+
+/* 四隅光ノッチ: 建築・計器パネルの四隅に極細 L 字ブラケットを描く（静的光） */
+.lg-corner-brackets {
+  position: relative;
+}
+.lg-corner-brackets::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  --cb: color-mix(in srgb, var(--beam-accent, #ffd23f) 72%, transparent);
+  background:
+    linear-gradient(var(--cb), var(--cb)) top left / 18px 1.5px no-repeat,
+    linear-gradient(var(--cb), var(--cb)) top left / 1.5px 18px no-repeat,
+    linear-gradient(var(--cb), var(--cb)) top right / 18px 1.5px no-repeat,
+    linear-gradient(var(--cb), var(--cb)) top right / 1.5px 18px no-repeat,
+    linear-gradient(var(--cb), var(--cb)) bottom left / 18px 1.5px no-repeat,
+    linear-gradient(var(--cb), var(--cb)) bottom left / 1.5px 18px no-repeat,
+    linear-gradient(var(--cb), var(--cb)) bottom right / 18px 1.5px no-repeat,
+    linear-gradient(var(--cb), var(--cb)) bottom right / 1.5px 18px no-repeat;
+  opacity: 0.45;
+  transition: opacity 0.5s var(--ease-expo);
+}
+.lg-corner-brackets.is-lit::before,
+.slide.visible .lg-corner-brackets.is-active::before {
+  opacity: 1;
+}
+
+/* 交差斜光: 左右から 2 本の極薄斜光が中央付近で交わる対比・統合演出 */
+.lg-crossbeam {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  background:
+    linear-gradient(128deg, transparent 34%, rgba(var(--spot-rgb, 223, 232, 255), 0.08) 48%, transparent 62%),
+    linear-gradient(52deg, transparent 36%, rgba(var(--spot-rgb, 223, 232, 255), 0.07) 50%, transparent 64%);
+  transform: scale(0.96);
+}
+.slide.visible .lg-crossbeam {
+  opacity: 1;
+  transform: none;
+  transition: opacity 1.3s ease-out var(--d, 0.35s), transform 1.6s var(--ease-expo) var(--d, 0.35s);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .lg-rim::before { animation: none; transform: none; opacity: 0.85; }
-  .lg-orbit::after { animation: none; opacity: 0; }
-  .lg-column { transition: none; }
-  .lg-underline { transition: none; }
+  .lg-rim::before,
+  .lg-prism::after { animation: none; transform: none; opacity: 0.85; }
+  .lg-orbit::after,
+  .lg-ripple { animation: none; opacity: 0; }
+  .lg-column,
+  .lg-underline,
+  .lg-crossbeam { transition: none; opacity: 1; transform: none; }
 }
 @media print {
-  .lg-rim::before { animation: none !important; transform: none !important; opacity: 0.85 !important; }
-  .lg-orbit::after { display: none; }
-  .lg-column { opacity: 0.7 !important; transition: none !important; }
+  .lg-rim::before,
+  .lg-prism::after { animation: none !important; transform: none !important; opacity: 0.85 !important; }
+  .lg-orbit::after,
+  .lg-ripple { display: none; }
+  .lg-column,
+  .lg-crossbeam { opacity: 0.7 !important; transition: none !important; transform: none !important; }
   .lg-underline { background-size: 100% 6px !important; transition: none !important; }
 }
 ```
@@ -1231,5 +1581,50 @@ PDF印刷時および OS の視差効果軽減設定時には、すべてのア�
 1. **1 スライドに 1〜2 種**．点光（`.spot-beam`）はコントローラーが常に出すので，別の文法を足すのは 1 種まで．
 2. **テーマの既定を守る**．`cyan-terminal` なら走査光，`moss-observatory` なら軌道光のように，デッキ全体の光り方を 1〜2 種に揃える（全部使うとまとまりがなくなる）．
 3. **動く光は 1 回**．`infinite` にしない．最終状態は静止した，読める画面にする．
-4. **光の色は `--glow-cool` と `--glow-gold` だけ**．部品側で色をハードコードしない．
+4. **光の色は `--glow-cool` と `--glow-gold`（または `--beam-accent`）だけ**．部品側で色をハードコードしない．
+
+---
+
+## 8. エンジン連動モーション（スライド切替・ビーム形状・数値カウントアップ）
+
+以下 3 つは `viewport-base.css` と `spotlight-controller.js` に**標準組み込み済み**。追加 CSS/JS なしで属性指定だけで利用できる。
+
+### 8-1. スライド切替トランジション（`data-transition` — 7 種）
+
+`<html data-transition="glide">` でデッキ全体に適用するか、章扉・クライマックスの `<section class="slide" data-transition="iris">` に個別指定する。`glide` / `lift` / `wipe` は進む・戻る操作に応じて方向が自動反転する。
+
+| 指定値 | 演出の特徴 | 向く場面 |
+| :--- | :--- | :--- |
+| `fade`（既定） | 静かなクロスフェード（0.45s） | 論文・正式報告・迷ったときの標準 |
+| `zoom` | 0.965 → 1.0 の微細な光学ズーム収束 | ピッチ・プロダクトデモ・重要転換 |
+| `glide` | 左右 56px の方向連動グライド | タイムライン・連続ステップ・事業レビュー |
+| `lift` | 上下 40px の方向連動リフト | エディトリアル・物語展開・縦年表 |
+| `iris` | 中央から円形絞りが開く `clip-path` 展開 | 章扉・表紙→本編の幕開け・クライマックス |
+| `wipe` | 左右へ切る建築的スリットワイプ | 設計図・Before/After・技術共有 |
+| `focus` | `blur(12px)` から鮮明にピントが結ばれる | 講演・引用・宣言・余韻の結び |
+
+### 8-2. スポットライトビーム形状（`data-spot-style` — 6 種）
+
+| 指定値 | 形状・動き | 向く型・テーマ |
+| :--- | :--- | :--- |
+| `circle`（既定） | 対象中心を包む円形放射スポットライト | 全般（`fluorite-ice` 等） |
+| `frame` | 対象要素の矩形サイズに変形吸着する光学フレーム | 3カラム・KPI・デバイス・コード（`slate-instrument`, `graphite-mono-bold`） |
+| `band` | 対象行の縦幅を全幅 1920px で照らす水平光学バンド | 比較表・目次・ファネル・Q&A（`silver-fog`, `sumi-gold-craft`） |
+| `column` | 対象列の横幅を全高 1080px で照らす垂直光柱 | 3カラム・工程フロー・ロードマップ（`copper-forge`, `crimson-keynote`） |
+| `reticle` | 四隅コーナーブラケット＋極細十字照準線が吸着 | 2×2 象限・折れ線・コード・因果ツリー（`cobalt-blueprint`, `cyan-terminal`） |
+| `spotlight-cone` | 上部光源から対象へ落ちる円錐光＋楕円床反射 | 講演・ブランドストーリー・縦年表（`burgundy-salon`, `amber-stage`） |
+
+### 8-3. 宣言的数値カウントアップ（`data-count-to`）
+
+KPI 数字やリング中央値に `data-count-to` を付けるだけで、スライド表示または `.spot-item.is-lit` 点灯時に Expo-Out で滑らかにカウントアップする。初期 HTML には必ず最終値を入れておく（印刷・`prefers-reduced-motion`・クリーン保存時の安全保証）。
+
+```html
+<!-- 整数カウントアップ（0 → 94） -->
+<div class="kpi-num"><span data-count-to="94" data-count-duration="950">94</span><small>%</small></div>
+
+<!-- 小数・3桁区切り・カウントダウン（12.0 → 1.2） -->
+<div class="kpi-num"><span data-count-from="12.0" data-count-to="1.2" data-count-decimals="1">1.2</span><small>秒</small></div>
+<div class="kpi-num"><span data-count-to="12480" data-count-sep="," data-count-prefix="+">+12,480</span></div>
+```
+
 
