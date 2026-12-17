@@ -34,13 +34,15 @@ description: |
 |---|---|---|
 | `references/viewport-base.css` | **基盤CSSの正本**。1920×1080固定ステージ・黒背景トークン・`.r` / `.lit`・アジェンダ・操作バー・スライド番号 `.no`・印刷・`prefers-reduced-motion` | Phase 4（テンプレートに内包済み。直したら `--sync-fix`） |
 | `references/spotlight-engine.md` | 同一スライド順次スポットライトエンジン仕様（`data-spot-step`, `data-spot-mode`, `.spot-beam`） | Phase 2 / Phase 4 |
-| `references/motion-choreography.md` | 光と動きのCSSパターン集（`.spot-sweep`, `.spot-scan`, `.spot-ebb`, `.spot-drift`, `.mv`, `.fly`, `.rods`, `.melt`, `.cal`, `.tick`, `.stack`） | Phase 2 / Phase 4 |
-| `references/slide-archetypes.md` | 10種の黒背景スポットライト向けスライド型カタログ | Phase 2 / Phase 4 |
-| `references/spotlight-themes.md` | 厳選ダークスポットライトテーマ（Fluorite Ice / Amber Beam / Emerald Optical / Crimson Stage / Monochrome Editorial）とフォント設計 | Phase 3 / Phase 4 |
+| `references/motion-choreography.md` | 光と動きのCSSパターン集（`.spot-sweep`, `.spot-scan`, `.spot-ebb`, `.spot-drift`, `.mv`, `.fly`, `.rods`, `.melt`, `.cal`, `.tick`, `.stack`）と，§7 光の文法6種（点光・縁光・斜光・地平光・走査光・軌道光） | Phase 2 / Phase 4 |
+| `references/slide-archetypes.md` | 10種のスライド型カタログ（1〜10：表紙・目次・3カラム・統合・比較・積層・KPI・ロードマップ・デモ・結び） | Phase 2 / Phase 4 |
+| `references/slide-archetypes-2.md` | さらに12種（11〜22：宣言・引用・章扉・比較表・工程フロー・グラフ・ギャラリー・コード・関係図・指標の壁・Q&A・体制）。言葉・構造・物の3系統 | Phase 2 / Phase 4 |
+| `references/spotlight-presets.md` | **デッキの「世界」を選ぶ地図**。10プリセット（テーマ＋光の文法＋構図の流れ）・ムードからの選び方・構図のリズム規則・密度モード・感情と演出の対応・3案プレビューの手順 | Phase 1 / Phase 2 / Phase 3 |
+| `references/spotlight-themes.md` | 厳選10テーマ（Fluorite Ice / Amber Stage / Emerald Optical / Crimson Keynote / Monochrome Editorial / Noir Editorial / Cyan Terminal / Copper Forge / Moss Observatory / Silver Fog）。色・書体の声・既定の光の文法と，書体の埋め込み手順 | Phase 3 / Phase 4 |
 | `templates/deck-template.html` | 単一HTMLスターターテンプレート。**基盤CSSとコントローラーを正本の完全コピーとして内包済み**（マーカー内は手で編集しない） | Phase 4 |
 | `templates/spotlight-controller.js` | **コントローラーの正本**（唯一の実装）。ステップ連動スポットライト・アジェンダ・スライド番号・動画・編集・クリーン保存 | Phase 4（テンプレートに内包済み） |
 | `examples/fluorite-spotlight-demo.html` | 動作確認用フルデモデッキ | 構造・演出の基準確認時 |
-| `scripts/validate-deck.py` | HTMLデッキの自動検証（11項目）と，テンプレート／デモの正本コピーの同期確認（`--sync-check` / `--sync-fix`） | Phase 5（納品前の必須検証） |
+| `scripts/validate-deck.py` | HTMLデッキの自動検証（12項目）と，テンプレート／デモの正本コピーの同期確認（`--sync-check` / `--sync-fix`） | Phase 5（納品前の必須検証） |
 
 ---
 
@@ -80,7 +82,9 @@ description: |
 1. **目的・想定聴衆**（成果報告、技術LT、ピッチ、研究発表、プロダクトデモなど）
 2. **想定枚数・発表時間**（例：10〜15枚 / 5〜10分）
 3. **発表スタイル**（登壇者が手動でステップ送り / 展示・動画向けの自動再生 / 導入自動＋本編手動のハイブリッド / **時間差演出型＝1キー1枚で，光と動きが時間で順に進む**。`spotlight-engine.md` §7 参照。成果報告のように動きを見せたいときの既定）
-4. **カラーテーマ**（`Fluorite Ice` / `Amber Beam` / `Emerald Optical` / `Crimson Stage` / `Monochrome Editorial`、未指定時は `Fluorite Ice` を基準提案）
+4. **密度**（話す用＝1枚1主張で大きく / 読む用＝1枚で完結し情報を詰める。`spotlight-presets.md` §4）
+5. **ムードと聞き手**（信頼・端正／驚き・熱量／静けさ・思索／精密・安心。`spotlight-presets.md` §2）。これと用途から**プリセット候補を3つ**選ぶ
+6. **カラーテーマ**（10種。未指定時は成果報告プリセット＝`fluorite-ice` を基準に，**3案のプレビューで選んでもらう**。`spotlight-presets.md` §6）
 
 ---
 
@@ -88,7 +92,7 @@ description: |
 
 `references/spotlight-engine.md`、`references/slide-archetypes.md`、`references/motion-choreography.md` を参照し、全スライドの設計図（アウトライン＋スポットライト割り当て表）を固める。
 
-1. **アーキタイプ選定**: 各スライドの役割に応じて `references/slide-archetypes.md` の10種から最適な型を選び、連続するスライドで同じ構図が続かないようにリズムを作る。
+1. **アーキタイプ選定**: 各スライドの役割に応じて `references/slide-archetypes.md`（1〜10）と `references/slide-archetypes-2.md`（11〜22）の計22種から最適な型を選ぶ。**言葉・構造・物の3系統を交互に挟み**、同じ型の連続・同じ系統の4枚連続・6枚以上で4種類未満を避ける（`spotlight-presets.md` §3。検証の12項目目が警告する）。選んだプリセットの「構図の流れ」を出発点にする。
 2. **進行スタイルと `data-spot-mode` の選定（スライド単位）**。`.spot-item` を置かないスライドは「時間差演出型」（1キー1枚。`.r` / `.lit` の `--d`・`--i` と `.spot-*` の自動走査で視線を導く）になる。ステップ送りが要るスライドだけ次を使う:
    - `data-spot-mode="manual"`: 発表者の `Arrow` / `Space` 操作に合わせて1ステップずつスポットライトを進める（通常のプレゼン・質疑応答の標準）。
    - `data-spot-mode="auto"`: スライド表示後に一定間隔で自動的にステップを巡回・進行する（タイトル導入、展示ループ、データ推移の自動デモ向け）。
@@ -104,19 +108,19 @@ description: |
 
 ### Phase 3: デザインシステム確定
 
-`references/spotlight-themes.md` を参照し、デッキ全体のトークンを確定する。
+`references/spotlight-presets.md` と `references/spotlight-themes.md` を参照し、デッキ全体の「世界」を確定する。
 
-- **ベースキャンバス**: `#08090a`（完全な純黒 `#000` ではなく、わずかな奥行きを持つダークスレート黒）。
-- **テーマ選択（5種の厳選パレット）**:
-  1. **Fluorite Ice**（既定）: 冷却感のある白〜氷青の光束。技術発表・研究報告・プロダクト紹介に最適。
-  2. **Amber Beam**: 暖色のアンバー光束。経営報告・戦略提案・ストーリーテリング向け。
-  3. **Emerald Optical**: 精密なエメラルド光束。データ分析・メトリクス・サステナビリティ・インフラ向け。
-  4. **Crimson Stage**: 緊張感のある深紅スポット。課題提起・セキュリティ・クリティカルな意思決定向け。
-  5. **Monochrome Editorial**: 無彩色の純白光と明度階調のみ。デザイン発表・建築・編集的プレゼン向け。
-- **厳格なアンチパターン（禁止事項）**:
-  - 汎用AIスライドにありがちな紫〜青のグラデーション背景・虹色アクセント・過剰なネオン発光（`box-shadow` の乱発）。
-  - 情報を囲うだけの無意味な実線ボーダーやカード枠の乱用（必要な場合も極細ヘアライン `--hair` に留める）。
-  - 長文の箇条書き（1項目は簡潔なフレーズに抑え、数値は `font-variant-numeric: tabular-nums`、日本語は `word-break: auto-phrase; line-break: strict;` を適用）。
+1. **3案のプレビューで選んでもらう**（`spotlight-presets.md` §6）。Phase 1 のムード・聞き手・密度から、テーマと光の文法が互いに違うプリセットを3つ（安全案1・表現案2）選び、各案の**表紙1枚**の単一HTML（`previews/preview-a.html` など）を作って見せる。画面にテーマ名・「プレビュー」・要件メモを出さない。ユーザーが明示的にテーマを指定したときは、それを1案に入れて残りを周りに作る。
+2. **テーマ（10種）**を確定する。色だけでなく**書体の声**と**既定の光の文法**もテーマごとに違う（一覧は `spotlight-themes.md` のクイックガイド）。
+   - ゴシック系（書体は Noto Sans JP）: `fluorite-ice`（既定）/ `amber-stage` / `emerald-optical` / `crimson-keynote` / `monochrome-editorial`
+   - 書体の声を変えるもの: `noir-editorial`（明朝）/ `cyan-terminal`（日本語等幅）/ `copper-forge`（極太ゴシック）/ `moss-observatory`（明朝＋ゴシック）/ `silver-fog`（細ゴシック）
+3. **光の文法を決める**（`motion-choreography.md` §7）。テーマの既定を使い、1スライドに追加で足すのは1種まで。
+4. **ベースキャンバス**: `#08090a` 前後の、わずかな色味を持つ深暗背景（完全な純黒 `#000` にしない）。テーマごとに黒の色味が違う。
+5. **厳格なアンチパターン（禁止事項）**:
+   - 汎用AIスライドにありがちな紫〜青のグラデーション背景・虹色アクセント・過剰なネオン発光（`box-shadow` の乱発）。
+   - 情報を囲うだけの無意味な実線ボーダーやカード枠の乱用（必要な場合も極細ヘアライン `--hair` に留める）。
+   - 長文の箇条書き（1項目は簡潔なフレーズに抑え、数値は `font-variant-numeric: tabular-nums`、日本語は `word-break: auto-phrase; line-break: strict;` を適用）。
+   - 1デッキの中でテーマを混ぜる（テーマは1デッキ1つ。混ぜたいときは色と書体を別々に選ぶ）。
 
 ---
 
@@ -148,7 +152,7 @@ description: |
    ```bash
    python3 scripts/validate-deck.py <出力HTMLファイルパス>
    ```
-   - 1920×1080 固定ステージ定義、`display: none` 非使用、`prefers-reduced-motion` / `@media print` 対応、`data-spot-step` 連番整合、単一HTML完結（外部書体・外部素材は WARN）、JS 400ms ホットゾーン、`.is-active` の付与整合、`-clamp()` 等の禁止構文チェックの 11 項目に FAIL が無いことを確認する。
+   - 1920×1080 固定ステージ定義、`display: none` 非使用、`prefers-reduced-motion` / `@media print` 対応、`data-spot-step` 連番整合、単一HTML完結（外部書体・外部素材は WARN）、JS 400ms ホットゾーン、`.is-active` の付与整合、`-clamp()` 等の禁止構文、構図のリズム（同じ型・同じ系統の連続、型の種類の少なさは WARN）の 12 項目に FAIL が無いことを確認する。
    - 外部書体の WARN は「書体を埋め込む」で解消する。動画の外部ファイル参照の WARN は，同梱が前提なので意図どおりなら残してよい。
    - エラー・警告が出た場合は原因を修正し、再検証でグリーンになるまで繰り返す。
    - テンプレートやデモを触ったときは `python3 scripts/validate-deck.py --sync-check templates/deck-template.html examples/*.html` も実行する。
@@ -177,4 +181,5 @@ description: |
 - [ ] `@media print` で全 `[data-spot-step]` が明転表示され、`prefers-reduced-motion` にも対応しているか
 - [ ] 編集ホットゾーンが CSS `~` ではなく JS 400ms タイマーで実装されているか
 - [ ] CSS 関数の直接マイナス否定（`-clamp()` 等）が 0 件か
-- [ ] `scripts/validate-deck.py` の実行結果がすべて PASS しているか
+- [ ] `scripts/validate-deck.py` の実行結果がすべて PASS しているか（構図のリズムの WARN は、意図的でなければ型を入れ替えて解消したか）
+- [ ] テーマが1デッキ1つで、書体（テーマの書体の声）が埋め込み済みか。3案のプレビューでユーザーが選んだ世界になっているか

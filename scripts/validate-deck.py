@@ -80,6 +80,7 @@ class CheckResult:
 @dataclass
 class SlideInfo:
     index: int
+    arch: Optional[str] = None  # section の class にある arch-xxx（アーキタイプ名）。無ければ None
     spot_steps: List[Tuple[str, Optional[str]]] = field(default_factory=list)
     # Each entry: (tag_summary, data_spot_step value or None if .spot-item lacked attribute)
 
@@ -148,6 +149,7 @@ class DeckHTMLParser(HTMLParser):
         if tag_lower == "section":
             if "slide" in class_tokens and self._slide_depth == 0:
                 slide = SlideInfo(index=len(self.slides) + 1)
+                slide.arch = next((c for c in class_tokens if c.startswith("arch-")), None)
                 self.slides.append(slide)
                 self._current_slide = slide
                 self._slide_depth = 1
@@ -560,8 +562,50 @@ def check_active_alias(parser: DeckHTMLParser, all_css: str) -> CheckResult:
     return CheckResult(11, name, "FAIL", "CSS は .is-active で演出を発火させるが JS が付与しない（表紙・統合・積層・結びの演出が始まらない）。.visible に統一するか，正本のコントローラーを使う")
 
 
+# アーキタイプの系統（slide-archetypes-2.md の分類）。同じ系統が続くとデッキが単調になる
+ARCH_FAMILY: Dict[str, str] = {
+    **{k: "words" for k in ("arch-cover", "arch-closing", "arch-statement", "arch-quote", "arch-divider")},
+    **{k: "structure" for k in ("arch-toc", "arch-3col", "arch-melt", "arch-kpi", "arch-roadmap", "arch-matrix", "arch-flow", "arch-chart", "arch-wall", "arch-faq")},
+    **{k: "things" for k in ("arch-gather", "arch-stack", "arch-demo", "arch-gallery", "arch-code", "arch-orbit", "arch-team")},
+}
+MAX_SAME_FAMILY_RUN = 3  # 同じ系統がこれより長く続いたら警告
+MIN_DISTINCT_ARCH = 4    # 6 枚以上のデッキで，使っている型の種類がこれ未満なら警告
+MIN_SLIDES_FOR_VARIETY = 6
+
+
+def check_archetype_rhythm(parser: DeckHTMLParser) -> CheckResult:
+    """Check 12: 構図のリズム。同じ型の連続・同じ系統の長い連続・型の種類の少なさを警告する（アーキタイプを使っていないデッキは対象外）。"""
+    name = "構図のリズム"
+    archs = [(sl.index, sl.arch) for sl in parser.slides if sl.arch]
+    if not archs:
+        return CheckResult(12, name, "PASS", "arch-* を使っていないため対象外")
+
+    problems: List[str] = []
+    for (i1, a1), (i2, a2) in zip(archs, archs[1:]):
+        if a1 == a2 and i2 == i1 + 1:
+            problems.append(f"{i1}→{i2} 枚目が同じ型（{a1}）")
+
+    run_start, run_family, run_len = 0, None, 0
+    for idx, (slide_no, arch) in enumerate(archs):
+        family = ARCH_FAMILY.get(arch)
+        if family is not None and family == run_family:
+            run_len += 1
+        else:
+            run_start, run_family, run_len = slide_no, family, 1
+        if run_family is not None and run_len == MAX_SAME_FAMILY_RUN + 1:
+            problems.append(f"{run_start} 枚目から同じ系統（{run_family}）が 4 枚以上続く")
+
+    distinct = {a for _, a in archs}
+    if len(parser.slides) >= MIN_SLIDES_FOR_VARIETY and len(distinct) < MIN_DISTINCT_ARCH:
+        problems.append(f"{len(parser.slides)} 枚中，使っている型は {len(distinct)} 種類だけ")
+
+    if problems:
+        return CheckResult(12, name, "WARN", "；".join(problems) + "（言葉・構造・物の系統を交互に挟む。spotlight-presets.md §3）")
+    return CheckResult(12, name, "PASS", f"{len(archs)} 枚・{len(distinct)} 種類の型で，連続や偏りなし")
+
+
 def validate_file(path: Path) -> Tuple[bool, List[CheckResult]]:
-    """Run all 11 checks against a single HTML file."""
+    """Run all 12 checks against a single HTML file."""
     if not path.is_file():
         return False, [
             CheckResult(0, "ファイル読み込み", "FAIL", f"ファイルが見つかりません: {path}")
@@ -592,6 +636,7 @@ def validate_file(path: Path) -> Tuple[bool, List[CheckResult]]:
         check_generic_purple_gradient(all_css, parser.inline_styles),
         check_hotzone_timer(parser),
         check_active_alias(parser, all_css),
+        check_archetype_rhythm(parser),
     ]
 
     passed = all(r.status != "FAIL" for r in results)
