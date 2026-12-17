@@ -1,0 +1,670 @@
+/* ==========================================================================
+   Fluorite Slides — 1920x1080 固定ステージ & 動的スポットライト ベースCSS
+   新しいHTMLスライド生成時に <style> の先頭へそのまま組み込む土台ファイル
+   ========================================================================== */
+
+/* === 0. デザイン・トークン & 動的カスタムプロパティ === */
+:root {
+  /* 固定ステージ寸法 */
+  --stage-w: 1920px;
+  --stage-h: 1080px;
+
+  /* サーフェス & タイポグラフィカラー */
+  --bg-void: #040507;
+  --slide-bg: #08090a;
+  --ink: #f7f8f8;
+  --mute: #9a9fa8;
+
+  /* スポットライト明暗・境界線・パネル */
+  --dim-opacity: 0.14;
+  --past-opacity: 0.42;
+  --hair: #ffffff1c;
+  --surface: #ffffff0a;
+
+  /* スポットライト光彩 */
+  --spot-rgb: 223, 232, 255;
+  --spot-core: rgba(var(--spot-rgb), 0.24);
+  --spot-mid: rgba(var(--spot-rgb), 0.10);
+  --spot-edge: rgba(var(--spot-rgb), 0.42);
+  --beam-accent: #ffd23f;
+
+  /* フォントファミリー */
+  --font-display: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Inter', system-ui, sans-serif;
+  --font-body: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* アーキタイプ（slide-archetypes.md）が参照する共通トークン。未宣言だと box-shadow や transition が無効になる */
+  --glow-cool: #cfdcff;
+  --glow-gold: #ffd23f;
+  --glow-gold-soft: #ffe48f;
+  --edge-light: 0 0 0 1px #ffffff24, 0 -1px 0 #ffffffa6, 0 -12px 64px -8px #cfdcff4d;
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* イージング & デュレーション */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spot: cubic-bezier(0.22, 1, 0.36, 1);
+  --spot-duration: 0.65s;
+}
+
+/* radial-gradient 内の位置・半径・不透明度を滑らかに補間するための登録 */
+@property --bx {
+  syntax: '<length-percentage>';
+  inherits: false;
+  initial-value: 50%;
+}
+
+@property --by {
+  syntax: '<length-percentage>';
+  inherits: false;
+  initial-value: 50%;
+}
+
+@property --br {
+  syntax: '<length-percentage>';
+  inherits: false;
+  initial-value: 420px;
+}
+
+@property --bo {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+/* === 1. リセット & ビューポートロック === */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--bg-void);
+  color: var(--ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+figure,
+blockquote {
+  margin: 0;
+  padding: 0;
+}
+
+img,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+/* === 2. 1920x1080 固定ステージ === */
+.deck-viewport {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--bg-void);
+}
+
+/* JS が transform: translate(...) scale(...) を設定してウィンドウへフィットさせる */
+.deck-stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--stage-w);
+  height: var(--stage-h);
+  overflow: hidden;
+  transform-origin: 0 0;
+  background: var(--slide-bg);
+}
+
+/* === 3. スライド基本レイアウト === */
+/* display: none は座標計測（getBoundingClientRect 等）を壊すため禁止 */
+.slide {
+  position: absolute;
+  inset: 0;
+  width: var(--stage-w);
+  height: var(--stage-h);
+  overflow: hidden;
+  display: block;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  background: var(--slide-bg);
+  color: var(--ink);
+  transition: opacity 0.45s var(--ease-out-expo), visibility 0s linear 0.45s;
+}
+
+.slide.active,
+.slide.visible {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  z-index: 1;
+  transition: opacity 0.45s var(--ease-out-expo), visibility 0s linear 0s;
+}
+
+/* スライド内セーフエリア（上部は常設アジェンダバー分の余白を確保） */
+.slide-inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  padding: 96px 120px 88px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* タイポグラフィ階層（:where() で詳細度を下げ、.cover-title などクラス指定のサイズ・色が必ず勝つようにする） */
+:where(.slide) h1 {
+  font-family: var(--font-display);
+  font-size: 72px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+
+:where(.slide) h2 {
+  font-family: var(--font-display);
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+:where(.slide) h3 {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+:where(.slide) p {
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+:where(.slide) .eyebrow {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mute);
+  margin-bottom: 14px;
+}
+
+:where(.slide) .lead {
+  font-size: 28px;
+  line-height: 1.55;
+  color: var(--mute);
+}
+
+:where(.slide) .caption {
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--mute);
+}
+
+.slide code,
+.slide .mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* === 4. 動的スポットライト基盤 === */
+/* JS から --bx / --by / --br / --bo を更新して対象要素を照らす背景レイヤー */
+.spot-beam {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: var(--bo);
+  background: radial-gradient(
+    circle var(--br) at var(--bx) var(--by),
+    var(--spot-core) 0%,
+    var(--spot-mid) 46%,
+    rgba(var(--spot-rgb), 0) 76%
+  );
+  transition:
+    --bx var(--spot-duration) var(--ease-spot),
+    --by var(--spot-duration) var(--ease-spot),
+    --br var(--spot-duration) var(--ease-spot),
+    --bo 0.45s var(--ease-spot),
+    opacity 0.45s var(--ease-spot);
+  will-change: opacity;
+}
+
+/* スポットライト対象要素の共通トランジション */
+.spot-item {
+  position: relative;
+  transition:
+    opacity var(--spot-duration) var(--ease-spot),
+    transform var(--spot-duration) var(--ease-spot),
+    border-color var(--spot-duration) var(--ease-spot),
+    box-shadow var(--spot-duration) var(--ease-spot),
+    filter var(--spot-duration) var(--ease-spot);
+}
+
+/* 未照射・背景へ退避した要素 */
+.spot-item.is-dim {
+  opacity: var(--dim-opacity);
+  filter: saturate(0.55);
+}
+
+/* 現在スポットライトが当たっている要素（明るさだけ戻す。枠線・影は付けず、光は .spot-beam が担う。
+   縁取りが要るときは各アーキタイプ／スライド側で .is-lit に --edge-light などを足す） */
+.spot-item.is-lit {
+  opacity: 1;
+  filter: saturate(1);
+}
+
+/* 説明済みの要素（控えめな輝度で文脈を残す） */
+.spot-item.is-past {
+  opacity: var(--past-opacity);
+  filter: saturate(0.8);
+}
+
+/* 全体俯瞰モード（全ステップ完了後やオーバービュー時）は全要素を明転 */
+.slide.is-overview .spot-item {
+  opacity: 1;
+  filter: none;
+}
+
+/* リビール(.r)と点灯待機(.lit)。motion-choreography.md §3 と同一定義で、.slide.visible の付与で発火する。
+   遅延は --d（秒指定。アーキタイプ資料の書き方）か --i（整数。0.12s 刻み）のどちらでも指定できる */
+.r {
+  opacity: 0;
+  transform: translateY(22px);
+}
+
+.slide.visible .r {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.6s ease-out var(--d, calc(var(--i, 0) * 0.12s)),
+    transform 0.6s var(--ease-out-expo) var(--d, calc(var(--i, 0) * 0.12s));
+}
+
+.lit {
+  opacity: var(--dim-opacity);
+}
+
+.slide.visible .lit {
+  opacity: 1;
+  transition: opacity 0.8s ease-out var(--d, 0s);
+}
+
+/* スライド番号（コントローラーが表紙以外の右下へ自動付与。data-no="false" で非表示） */
+.slide .no {
+  position: absolute;
+  right: 56px;
+  bottom: 36px;
+  z-index: 3;
+  font-family: var(--font-mono);
+  font-size: 22px;
+  line-height: 1;
+  color: var(--mute);
+  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+/* SVG チェックマーク（<path class="tick" pathLength="1">）。点灯した .spot-item の中か .is-done の中で描画される */
+.slide .tick {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.7s var(--ease-expo) 0.15s;
+}
+.slide.is-active .spot-item.is-lit .tick,
+.slide.is-active .is-done .tick {
+  stroke-dashoffset: 0;
+}
+
+/* === 5. 常設チャプターアジェンダバー === */
+.agenda {
+  position: absolute;
+  top: 28px;
+  left: 120px;
+  right: 120px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--hair);
+  pointer-events: auto;
+}
+
+.agenda-item {
+  position: relative;
+  appearance: none;
+  -webkit-appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--mute);
+  opacity: 0.55;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.3s var(--ease-out-expo), opacity 0.3s var(--ease-out-expo);
+}
+
+.agenda-item:hover {
+  opacity: 0.9;
+  color: var(--ink);
+}
+
+.agenda-item.is-current {
+  color: var(--ink);
+  opacity: 1;
+}
+
+.agenda-item.is-current::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -15px;
+  height: 2px;
+  background: var(--beam-accent);
+  box-shadow: 0 0 12px rgba(255, 210, 63, 0.45);
+}
+
+/* === 6. デッキコントロールHUD === */
+.deck-controls {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  z-index: 1000;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(8, 9, 10, 0.78);
+  border: 1px solid var(--hair);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--mute);
+  user-select: none;
+}
+
+#slideCounter,
+#stepCounter {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+#slideCounter {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+#stepCounter {
+  color: var(--mute);
+}
+
+/* プログレスバー外枠（内側の #progressFill を幅で制御） */
+.deck-controls .progress-track {
+  position: relative;
+  width: 120px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+#progressFill {
+  display: block;
+  width: 0%;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--beam-accent);
+  transition: width 0.35s var(--ease-out-expo);
+}
+
+.nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--hair);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background 0.2s var(--ease-out-expo),
+    border-color 0.2s var(--ease-out-expo),
+    transform 0.2s var(--ease-out-expo);
+}
+
+.nav-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: var(--spot-edge);
+}
+
+.nav-btn:active {
+  transform: scale(0.95);
+}
+
+.nav-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+  pointer-events: none;
+}
+
+/* === 7. インライン編集ホットゾーン === */
+/* CSS ~ 兄弟結合子は使わず、JS による .show / .active クラス付与のみで表示制御する */
+.edit-hotzone {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 88px;
+  height: 88px;
+  z-index: 10000;
+  cursor: pointer;
+}
+
+.edit-toggle {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 10001;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--hair);
+  background: rgba(8, 9, 10, 0.88);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-4px);
+  transition:
+    opacity 0.25s var(--ease-out-expo),
+    transform 0.25s var(--ease-out-expo),
+    border-color 0.25s var(--ease-out-expo),
+    background 0.25s var(--ease-out-expo);
+}
+
+.edit-toggle.show,
+.edit-toggle.active {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.edit-toggle.active {
+  border-color: var(--beam-accent);
+  background: rgba(255, 210, 63, 0.16);
+  color: var(--beam-accent);
+}
+
+body.editing [contenteditable="true"] {
+  outline: 1px dashed rgba(255, 210, 63, 0.72);
+  outline-offset: 4px;
+  border-radius: 4px;
+  cursor: text;
+}
+
+body.editing [contenteditable="true"]:focus {
+  outline: 2px solid var(--beam-accent);
+  background: rgba(255, 210, 63, 0.08);
+}
+
+/* === 8. 印刷・PDF書き出し（@media print） === */
+@page {
+  size: 1920px 1080px;
+  margin: 0;
+}
+
+@media print {
+  * {
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+  }
+
+  html,
+  body {
+    width: var(--stage-w);
+    height: auto;
+    overflow: visible;
+    background: var(--slide-bg);
+  }
+
+  .deck-viewport {
+    position: static;
+    overflow: visible;
+    background: var(--slide-bg);
+  }
+
+  .deck-stage {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    transform: none !important;
+    background: none;
+  }
+
+  .slide {
+    position: relative;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    width: var(--stage-w);
+    height: var(--stage-h);
+    overflow: hidden;
+    background: var(--slide-bg);
+    break-after: page;
+    page-break-after: always;
+    transition: none !important;
+  }
+
+  .slide:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  /* 全ステップ要素・スポットライト要素を明転状態で出力 */
+  .spot-item,
+  .spot-item.is-dim,
+  .spot-item.is-lit,
+  .spot-item.is-past,
+  .r,
+  .lit {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+  }
+
+  .spot-beam {
+    opacity: 0 !important;
+  }
+
+  /* 発表用HUD・編集UIは印刷から除外 */
+  .deck-controls,
+  .edit-hotzone,
+  .edit-toggle {
+    display: none !important;
+  }
+}
+
+/* === 9. モーション低減設定（@media prefers-reduced-motion） === */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --spot-duration: 0.01ms;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+
+  .spot-beam,
+  .spot-item,
+  .slide,
+  .r {
+    transition: none !important;
+  }
+}

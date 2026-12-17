@@ -1,0 +1,4152 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="fluorite-ice">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fluorite Slides — 光で視線を導く次世代プレゼンテーション設計</title>
+  <style>
+    /* ▼ references/viewport-base.css の完全コピー（手で編集せず，正本を直して再コピーする） ▼ */
+    /* ==========================================================================
+       Fluorite Slides — 1920x1080 固定ステージ & 動的スポットライト ベースCSS
+       新しいHTMLスライド生成時に <style> の先頭へそのまま組み込む土台ファイル
+       ========================================================================== */
+
+    /* === 0. デザイン・トークン & 動的カスタムプロパティ === */
+    :root {
+      /* 固定ステージ寸法 */
+      --stage-w: 1920px;
+      --stage-h: 1080px;
+
+      /* サーフェス & タイポグラフィカラー */
+      --bg-void: #040507;
+      --slide-bg: #08090a;
+      --ink: #f7f8f8;
+      --mute: #9a9fa8;
+
+      /* スポットライト明暗・境界線・パネル */
+      --dim-opacity: 0.14;
+      --past-opacity: 0.42;
+      --hair: #ffffff1c;
+      --surface: #ffffff0a;
+
+      /* スポットライト光彩 */
+      --spot-rgb: 223, 232, 255;
+      --spot-core: rgba(var(--spot-rgb), 0.24);
+      --spot-mid: rgba(var(--spot-rgb), 0.10);
+      --spot-edge: rgba(var(--spot-rgb), 0.42);
+      --beam-accent: #ffd23f;
+
+      /* フォントファミリー */
+      --font-display: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Inter', system-ui, sans-serif;
+      --font-body: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Inter', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+      /* アーキタイプ（slide-archetypes.md）が参照する共通トークン。未宣言だと box-shadow や transition が無効になる */
+      --glow-cool: #cfdcff;
+      --glow-gold: #ffd23f;
+      --glow-gold-soft: #ffe48f;
+      --edge-light: 0 0 0 1px #ffffff24, 0 -1px 0 #ffffffa6, 0 -12px 64px -8px #cfdcff4d;
+      --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+      /* イージング & デュレーション */
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-spot: cubic-bezier(0.22, 1, 0.36, 1);
+      --spot-duration: 0.65s;
+    }
+
+    /* radial-gradient 内の位置・半径・不透明度を滑らかに補間するための登録 */
+    @property --bx {
+      syntax: '<length-percentage>';
+      inherits: false;
+      initial-value: 50%;
+    }
+
+    @property --by {
+      syntax: '<length-percentage>';
+      inherits: false;
+      initial-value: 50%;
+    }
+
+    @property --br {
+      syntax: '<length-percentage>';
+      inherits: false;
+      initial-value: 420px;
+    }
+
+    @property --bo {
+      syntax: '<number>';
+      inherits: false;
+      initial-value: 0;
+    }
+
+    /* === 1. リセット & ビューポートロック === */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: var(--bg-void);
+      color: var(--ink);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    p,
+    ul,
+    ol,
+    figure,
+    blockquote {
+      margin: 0;
+      padding: 0;
+    }
+
+    img,
+    video,
+    canvas,
+    svg {
+      display: block;
+      max-width: 100%;
+      max-height: 100%;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+    }
+
+    /* === 2. 1920x1080 固定ステージ === */
+    .deck-viewport {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      background: var(--bg-void);
+    }
+
+    /* JS が transform: translate(...) scale(...) を設定してウィンドウへフィットさせる */
+    .deck-stage {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: var(--stage-w);
+      height: var(--stage-h);
+      overflow: hidden;
+      transform-origin: 0 0;
+      background: var(--slide-bg);
+    }
+
+    /* === 3. スライド基本レイアウト === */
+    /* display: none は座標計測（getBoundingClientRect 等）を壊すため禁止 */
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: var(--stage-w);
+      height: var(--stage-h);
+      overflow: hidden;
+      display: block;
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+      background: var(--slide-bg);
+      color: var(--ink);
+      transition: opacity 0.45s var(--ease-out-expo), visibility 0s linear 0.45s;
+    }
+
+    .slide.active,
+    .slide.visible {
+      visibility: visible;
+      opacity: 1;
+      pointer-events: auto;
+      z-index: 1;
+      transition: opacity 0.45s var(--ease-out-expo), visibility 0s linear 0s;
+    }
+
+    /* スライド内セーフエリア（上部は常設アジェンダバー分の余白を確保） */
+    .slide-inner {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      padding: 96px 120px 88px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* タイポグラフィ階層（:where() で詳細度を下げ、.cover-title などクラス指定のサイズ・色が必ず勝つようにする） */
+    :where(.slide) h1 {
+      font-family: var(--font-display);
+      font-size: 72px;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+
+    :where(.slide) h2 {
+      font-family: var(--font-display);
+      font-size: 48px;
+      font-weight: 700;
+      line-height: 1.22;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    :where(.slide) h3 {
+      font-family: var(--font-display);
+      font-size: 30px;
+      font-weight: 600;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+
+    :where(.slide) p {
+      font-size: 24px;
+      font-weight: 400;
+      line-height: 1.65;
+      color: var(--ink);
+    }
+
+    :where(.slide) .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--mute);
+      margin-bottom: 14px;
+    }
+
+    :where(.slide) .lead {
+      font-size: 28px;
+      line-height: 1.55;
+      color: var(--mute);
+    }
+
+    :where(.slide) .caption {
+      font-size: 18px;
+      line-height: 1.5;
+      color: var(--mute);
+    }
+
+    .slide code,
+    .slide .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* === 4. 動的スポットライト基盤 === */
+    /* JS から --bx / --by / --br / --bo を更新して対象要素を照らす背景レイヤー */
+    .spot-beam {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: var(--bo);
+      background: radial-gradient(
+        circle var(--br) at var(--bx) var(--by),
+        var(--spot-core) 0%,
+        var(--spot-mid) 46%,
+        rgba(var(--spot-rgb), 0) 76%
+      );
+      transition:
+        --bx var(--spot-duration) var(--ease-spot),
+        --by var(--spot-duration) var(--ease-spot),
+        --br var(--spot-duration) var(--ease-spot),
+        --bo 0.45s var(--ease-spot),
+        opacity 0.45s var(--ease-spot);
+      will-change: opacity;
+    }
+
+    /* スポットライト対象要素の共通トランジション */
+    .spot-item {
+      position: relative;
+      transition:
+        opacity var(--spot-duration) var(--ease-spot),
+        transform var(--spot-duration) var(--ease-spot),
+        border-color var(--spot-duration) var(--ease-spot),
+        box-shadow var(--spot-duration) var(--ease-spot),
+        filter var(--spot-duration) var(--ease-spot);
+    }
+
+    /* 未照射・背景へ退避した要素 */
+    .spot-item.is-dim {
+      opacity: var(--dim-opacity);
+      filter: saturate(0.55);
+    }
+
+    /* 現在スポットライトが当たっている要素（明るさだけ戻す。枠線・影は付けず、光は .spot-beam が担う。
+       縁取りが要るときは各アーキタイプ／スライド側で .is-lit に --edge-light などを足す） */
+    .spot-item.is-lit {
+      opacity: 1;
+      filter: saturate(1);
+    }
+
+    /* 説明済みの要素（控えめな輝度で文脈を残す） */
+    .spot-item.is-past {
+      opacity: var(--past-opacity);
+      filter: saturate(0.8);
+    }
+
+    /* 全体俯瞰モード（全ステップ完了後やオーバービュー時）は全要素を明転 */
+    .slide.is-overview .spot-item {
+      opacity: 1;
+      filter: none;
+    }
+
+    /* リビール(.r)と点灯待機(.lit)。motion-choreography.md §3 と同一定義で、.slide.visible の付与で発火する。
+       遅延は --d（秒指定。アーキタイプ資料の書き方）か --i（整数。0.12s 刻み）のどちらでも指定できる */
+    .r {
+      opacity: 0;
+      transform: translateY(22px);
+    }
+
+    .slide.visible .r {
+      opacity: 1;
+      transform: none;
+      transition:
+        opacity 0.6s ease-out var(--d, calc(var(--i, 0) * 0.12s)),
+        transform 0.6s var(--ease-out-expo) var(--d, calc(var(--i, 0) * 0.12s));
+    }
+
+    .lit {
+      opacity: var(--dim-opacity);
+    }
+
+    .slide.visible .lit {
+      opacity: 1;
+      transition: opacity 0.8s ease-out var(--d, 0s);
+    }
+
+    /* スライド番号（コントローラーが表紙以外の右下へ自動付与。data-no="false" で非表示） */
+    .slide .no {
+      position: absolute;
+      right: 56px;
+      bottom: 36px;
+      z-index: 3;
+      font-family: var(--font-mono);
+      font-size: 22px;
+      line-height: 1;
+      color: var(--mute);
+      opacity: 0.7;
+      font-variant-numeric: tabular-nums;
+      pointer-events: none;
+    }
+
+    /* SVG チェックマーク（<path class="tick" pathLength="1">）。点灯した .spot-item の中か .is-done の中で描画される */
+    .slide .tick {
+      fill: none;
+      stroke: var(--ink);
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      transition: stroke-dashoffset 0.7s var(--ease-expo) 0.15s;
+    }
+    .slide.is-active .spot-item.is-lit .tick,
+    .slide.is-active .is-done .tick {
+      stroke-dashoffset: 0;
+    }
+
+    /* === 5. 常設チャプターアジェンダバー === */
+    .agenda {
+      position: absolute;
+      top: 28px;
+      left: 120px;
+      right: 120px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--hair);
+      pointer-events: auto;
+    }
+
+    .agenda-item {
+      position: relative;
+      appearance: none;
+      -webkit-appearance: none;
+      background: none;
+      border: 0;
+      padding: 0;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      color: var(--mute);
+      opacity: 0.55;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: color 0.3s var(--ease-out-expo), opacity 0.3s var(--ease-out-expo);
+    }
+
+    .agenda-item:hover {
+      opacity: 0.9;
+      color: var(--ink);
+    }
+
+    .agenda-item.is-current {
+      color: var(--ink);
+      opacity: 1;
+    }
+
+    .agenda-item.is-current::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -15px;
+      height: 2px;
+      background: var(--beam-accent);
+      box-shadow: 0 0 12px rgba(255, 210, 63, 0.45);
+    }
+
+    /* === 6. デッキコントロールHUD === */
+    .deck-controls {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%);
+      z-index: 1000;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(8, 9, 10, 0.78);
+      border: 1px solid var(--hair);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--mute);
+      user-select: none;
+    }
+
+    #slideCounter,
+    #stepCounter {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    #slideCounter {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    #stepCounter {
+      color: var(--mute);
+    }
+
+    /* プログレスバー外枠（内側の #progressFill を幅で制御） */
+    .deck-controls .progress-track {
+      position: relative;
+      width: 120px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+
+    #progressFill {
+      display: block;
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: var(--beam-accent);
+      transition: width 0.35s var(--ease-out-expo);
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 30px;
+      height: 30px;
+      padding: 0 8px;
+      border: 1px solid var(--hair);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      line-height: 1;
+      cursor: pointer;
+      transition:
+        background 0.2s var(--ease-out-expo),
+        border-color 0.2s var(--ease-out-expo),
+        transform 0.2s var(--ease-out-expo);
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: var(--spot-edge);
+    }
+
+    .nav-btn:active {
+      transform: scale(0.95);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.3;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    /* === 7. インライン編集ホットゾーン === */
+    /* CSS ~ 兄弟結合子は使わず、JS による .show / .active クラス付与のみで表示制御する */
+    .edit-hotzone {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 88px;
+      height: 88px;
+      z-index: 10000;
+      cursor: pointer;
+    }
+
+    .edit-toggle {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 10001;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--hair);
+      background: rgba(8, 9, 10, 0.88);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-4px);
+      transition:
+        opacity 0.25s var(--ease-out-expo),
+        transform 0.25s var(--ease-out-expo),
+        border-color 0.25s var(--ease-out-expo),
+        background 0.25s var(--ease-out-expo);
+    }
+
+    .edit-toggle.show,
+    .edit-toggle.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .edit-toggle.active {
+      border-color: var(--beam-accent);
+      background: rgba(255, 210, 63, 0.16);
+      color: var(--beam-accent);
+    }
+
+    body.editing [contenteditable="true"] {
+      outline: 1px dashed rgba(255, 210, 63, 0.72);
+      outline-offset: 4px;
+      border-radius: 4px;
+      cursor: text;
+    }
+
+    body.editing [contenteditable="true"]:focus {
+      outline: 2px solid var(--beam-accent);
+      background: rgba(255, 210, 63, 0.08);
+    }
+
+    /* === 8. 印刷・PDF書き出し（@media print） === */
+    @page {
+      size: 1920px 1080px;
+      margin: 0;
+    }
+
+    @media print {
+      * {
+        print-color-adjust: exact !important;
+        -webkit-print-color-adjust: exact !important;
+      }
+
+      html,
+      body {
+        width: var(--stage-w);
+        height: auto;
+        overflow: visible;
+        background: var(--slide-bg);
+      }
+
+      .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: var(--slide-bg);
+      }
+
+      .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        overflow: visible;
+        transform: none !important;
+        background: none;
+      }
+
+      .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: var(--stage-w);
+        height: var(--stage-h);
+        overflow: hidden;
+        background: var(--slide-bg);
+        break-after: page;
+        page-break-after: always;
+        transition: none !important;
+      }
+
+      .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+      }
+
+      /* 全ステップ要素・スポットライト要素を明転状態で出力 */
+      .spot-item,
+      .spot-item.is-dim,
+      .spot-item.is-lit,
+      .spot-item.is-past,
+      .r,
+      .lit {
+        opacity: 1 !important;
+        filter: none !important;
+        transform: none !important;
+      }
+
+      .spot-beam {
+        opacity: 0 !important;
+      }
+
+      /* 発表用HUD・編集UIは印刷から除外 */
+      .deck-controls,
+      .edit-hotzone,
+      .edit-toggle {
+        display: none !important;
+      }
+    }
+
+    /* === 9. モーション低減設定（@media prefers-reduced-motion） === */
+    @media (prefers-reduced-motion: reduce) {
+      :root {
+        --spot-duration: 0.01ms;
+      }
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        transition-delay: 0s !important;
+        scroll-behavior: auto !important;
+      }
+
+      .spot-beam,
+      .spot-item,
+      .slide,
+      .r {
+        transition: none !important;
+      }
+    }
+    /* ▲ viewport-base.css ここまで ▲ */
+
+    /* =========================================================================
+       1. テーマ変数 & カスタムプロパティ (fluorite-ice)
+       漆黒 (#08090a) + 光学アイスホワイト (223, 232, 255) + 3D光軸専用ゴールド (#ffd23f)
+       ========================================================================= */
+    @property --r {
+      syntax: '<length>';
+      inherits: true;
+      initial-value: 0px;
+    }
+
+    :root,
+    [data-theme="fluorite-ice"] {
+      --stage-bg: #040506;
+      --slide-bg: #08090a;
+      --surface: #0d0f12;
+      --surface-elevated: #12151a;
+      --ink: #f7f8f8;
+      --ink-soft: #cfd5df;
+      --mute: #8a919e;
+      --dim: #4c525e;
+      --hair: rgba(255, 255, 255, 0.11);
+      --hair-strong: rgba(255, 255, 255, 0.22);
+
+      /* 光学アイスホワイト光 */
+      --spot-rgb: 223, 232, 255;
+      --ice: #dfe8ff;
+      --ice-bright: #f2f6ff;
+
+      /* スライド6 3D光軸専用ゴールド */
+      --axis-gold: #ffd23f;
+      --axis-core: #ffe999;
+
+      /* タイポグラフィ（ゼロ依存システム最適フォントスタック） */
+      --font-sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "BIZ UDPGothic", "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "SFMono-Regular", "JetBrains Mono", "Cascadia Mono", ui-monospace, Menlo, Consolas, monospace;
+
+      /* イージング */
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spot: cubic-bezier(0.25, 0.9, 0.3, 1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+
+    /* =========================================================================
+       3. 共通レイアウト・ヘッダー・タイポグラフィ
+       ========================================================================= */
+    .slide-inner {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      padding: 120px 128px 104px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .slide-kicker {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(var(--spot-rgb), 0.72);
+      margin-bottom: 18px;
+    }
+
+    .slide-title {
+      font-size: 64px;
+      font-weight: 700;
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+
+    .slide-lead {
+      margin-top: 18px;
+      font-size: 26px;
+      line-height: 1.55;
+      color: var(--mute);
+      max-width: 1120px;
+      font-weight: 400;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+
+    /* =========================================================================
+       5. スライド 1: Cover（表紙・フレーム収束 + .light-dawn）
+       ========================================================================= */
+    .slide-cover {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .light-dawn {
+      position: absolute;
+      left: 50%;
+      top: -160px;
+      width: 1580px;
+      height: 920px;
+      transform: translateX(-50%) scale(0.86);
+      background: radial-gradient(
+        ellipse 62% 58% at 50% 24%,
+        rgba(var(--spot-rgb), 0.26) 0%,
+        rgba(var(--spot-rgb), 0.1) 36%,
+        rgba(var(--spot-rgb), 0.02) 64%,
+        transparent 78%
+      );
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1.4s var(--ease-out-expo) 0.55s, transform 1.6s var(--ease-out-expo) 0.55s;
+    }
+
+    .slide.visible .light-dawn {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+
+    .cover-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 収束する3枚の輪郭フレーム */
+    .cv {
+      position: absolute;
+      width: 680px;
+      height: 440px;
+      border-radius: 18px;
+      border: 1.5px solid rgba(var(--spot-rgb), 0.42);
+      background: rgba(var(--spot-rgb), 0.015);
+      opacity: 0;
+      transform: translate(var(--x, 0px), var(--y, 0px)) scale(var(--s, 0.92));
+      pointer-events: none;
+    }
+
+    .slide.visible .cv {
+      animation: cv-converge 1.35s var(--ease-out-expo) var(--d, 0.1s) forwards;
+    }
+
+    @keyframes cv-converge {
+      0% {
+        opacity: 0;
+        transform: translate(var(--x, 0px), var(--y, 0px)) scale(var(--s, 0.9));
+      }
+      28% {
+        opacity: 0.72;
+      }
+      76% {
+        opacity: 0.55;
+        transform: translate(0, 0) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(0, 0) scale(1.03);
+      }
+    }
+
+    /* 収束後に浮かび上がる光学ウィンドウ */
+    .cvw {
+      position: relative;
+      z-index: 3;
+      width: 1120px;
+      padding: 84px 92px 76px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(16, 19, 25, 0.9) 0%, rgba(10, 11, 14, 0.92) 100%);
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.14),
+        0 -1px 0 1px rgba(var(--spot-rgb), 0.72),
+        0 -24px 96px -12px rgba(var(--spot-rgb), 0.32),
+        0 32px 80px rgba(0, 0, 0, 0.7);
+      text-align: center;
+      opacity: 0;
+      transform: translateY(18px) scale(0.96);
+      transition:
+        opacity 0.95s var(--ease-out-expo) 0.78s,
+        transform 1.05s var(--ease-out-expo) 0.78s;
+    }
+
+    .slide.visible .cvw {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .cover-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 16px;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--ice);
+      margin-bottom: 28px;
+    }
+
+    .cover-badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ice-bright);
+      box-shadow: 0 0 14px 3px rgba(var(--spot-rgb), 0.85);
+    }
+
+    .cover-title {
+      font-size: 112px;
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      line-height: 1.05;
+      color: var(--ink);
+      text-shadow: 0 0 48px rgba(var(--spot-rgb), 0.25);
+    }
+
+    .cover-sub {
+      margin-top: 26px;
+      font-size: 32px;
+      font-weight: 400;
+      line-height: 1.5;
+      color: var(--ink-soft);
+      letter-spacing: 0.02em;
+    }
+
+    .cover-meta {
+      margin-top: 52px;
+      padding-top: 28px;
+      border-top: 1px solid var(--hair);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 44px;
+      font-family: var(--font-mono);
+      font-size: 17px;
+      color: var(--mute);
+      letter-spacing: 0.08em;
+    }
+
+    .cover-meta span strong {
+      color: var(--ice);
+      font-weight: 600;
+    }
+
+    /* =========================================================================
+       6. スライド 2: Agenda（目次・順次ハイライト）
+       ========================================================================= */
+    .agenda-list {
+      margin-top: 68px;
+      display: flex;
+      flex-direction: column;
+      border-top: 1px solid var(--hair);
+    }
+
+    .agenda-row {
+      display: grid;
+      grid-template-columns: 150px 1fr 480px;
+      align-items: center;
+      padding: 46px 28px;
+      border-bottom: 1px solid var(--hair);
+      position: relative;
+    }
+
+    .agenda-row::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: var(--ice-bright);
+      box-shadow: 0 0 18px 2px rgba(var(--spot-rgb), 0.85);
+      opacity: 0;
+      transform: scaleY(0.3);
+      transition: opacity 0.45s ease, transform 0.55s var(--ease-out-expo);
+    }
+
+    .agenda-row.is-lit::before {
+      opacity: 1;
+      transform: scaleY(1);
+    }
+
+    .agenda-num {
+      font-family: var(--font-mono);
+      font-size: 46px;
+      font-weight: 600;
+      color: var(--ice);
+      letter-spacing: -0.02em;
+    }
+
+    .agenda-heading {
+      font-size: 42px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.015em;
+    }
+
+    .agenda-desc {
+      font-size: 22px;
+      line-height: 1.55;
+      color: var(--mute);
+    }
+
+    .agenda-row.is-lit .agenda-desc {
+      color: var(--ink-soft);
+    }
+
+    /* =========================================================================
+       7. スライド 3: 3-Column Sequential Spotlight（なぜ黒背景＋スポットライトなのか）
+       ========================================================================= */
+    .pillars-grid {
+      margin-top: 76px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 64px;
+      flex: 1;
+      align-items: stretch;
+    }
+
+    .pillar {
+      padding: 44px 12px 32px;
+      border-top: 1px solid var(--hair);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .pillar::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -1px;
+      height: 2px;
+      background: linear-gradient(90deg, rgba(var(--spot-rgb), 0.95), rgba(var(--spot-rgb), 0.15));
+      box-shadow: 0 0 24px 2px rgba(var(--spot-rgb), 0.65);
+      opacity: 0;
+      transform: scaleX(0.25);
+      transform-origin: left center;
+      transition: opacity 0.5s ease, transform 0.7s var(--ease-out-expo);
+    }
+
+    .pillar.is-lit::before,
+    .slide.is-overview .pillar::before {
+      opacity: 1;
+      transform: scaleX(1);
+    }
+
+    .pillar-index {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      letter-spacing: 0.16em;
+      color: rgba(var(--spot-rgb), 0.75);
+      margin-bottom: 24px;
+    }
+
+    .pillar-title {
+      font-size: 40px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--ink);
+      margin-bottom: 24px;
+    }
+
+    .pillar-body {
+      font-size: 23px;
+      line-height: 1.68;
+      color: var(--ink-soft);
+      flex: 1;
+    }
+
+    .pillar-metric {
+      margin-top: 40px;
+      padding-top: 22px;
+      border-top: 1px solid var(--hair);
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+    }
+
+    .pillar-metric .val {
+      font-family: var(--font-mono);
+      font-size: 44px;
+      font-weight: 700;
+      color: var(--ice-bright);
+    }
+
+    .pillar-metric .lbl {
+      font-size: 19px;
+      color: var(--mute);
+    }
+
+    /* =========================================================================
+       8. スライド 4: Scattered-to-Aligned（.mv 収束 + ハイブリッドスポットライト）
+       ========================================================================= */
+    .mv {
+      transform: translate(var(--x, 0px), var(--y, 0px)) rotate(var(--a, 0deg));
+      opacity: var(--o, 0);
+      transition:
+        transform 1.15s var(--ease-out-expo) var(--d, 0.15s),
+        opacity 0.9s ease var(--d, 0.15s);
+    }
+
+    .slide.visible .mv {
+      transform: none;
+      opacity: 1;
+    }
+
+    .gather-layout {
+      margin-top: 56px;
+      display: grid;
+      grid-template-columns: 700px 1fr;
+      gap: 88px;
+      flex: 1;
+      align-items: center;
+    }
+
+    .gather-canvas {
+      position: relative;
+      height: 540px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 24px;
+      padding-left: 36px;
+    }
+
+    /* 収束先の垂直ガイドライン */
+    .gather-rail {
+      position: absolute;
+      left: 0;
+      top: 42px;
+      bottom: 42px;
+      width: 2px;
+      background: linear-gradient(180deg, transparent, rgba(var(--spot-rgb), 0.75) 20%, rgba(var(--spot-rgb), 0.75) 80%, transparent);
+      box-shadow: 0 0 18px rgba(var(--spot-rgb), 0.55);
+      opacity: 0;
+      transition: opacity 0.9s ease 0.8s;
+    }
+
+    .slide.visible .gather-rail {
+      opacity: 1;
+    }
+
+    .frag-node {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      padding: 24px 30px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      box-shadow: 0 0 0 1px var(--hair);
+    }
+
+    .frag-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--ice);
+      box-shadow: 0 0 14px rgba(var(--spot-rgb), 0.8);
+      flex-shrink: 0;
+    }
+
+    .frag-tag {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      color: rgba(var(--spot-rgb), 0.7);
+      width: 96px;
+      flex-shrink: 0;
+    }
+
+    .frag-text {
+      font-size: 23px;
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .gather-points {
+      display: flex;
+      flex-direction: column;
+      gap: 34px;
+    }
+
+    .gather-point {
+      padding: 26px 0 26px 32px;
+      border-left: 2px solid var(--hair);
+    }
+
+    .gather-point.is-lit {
+      border-left-color: var(--ice-bright);
+    }
+
+    .gather-point h3 {
+      font-size: 34px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+
+    .gather-point p {
+      font-size: 22px;
+      line-height: 1.6;
+      color: var(--ink-soft);
+    }
+
+    /* =========================================================================
+       9. スライド 5: Before / After Melt（時間・工数圧縮の可視化）
+       ========================================================================= */
+    .melt-grid {
+      margin-top: 64px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 96px;
+      align-items: start;
+    }
+
+    .melt-col {
+      padding-top: 28px;
+      border-top: 1px solid var(--hair);
+    }
+
+    .melt-label {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--mute);
+      margin-bottom: 12px;
+    }
+
+    .melt-col.is-after .melt-label {
+      color: var(--ice);
+    }
+
+    .melt-total {
+      display: flex;
+      align-items: baseline;
+      gap: 18px;
+      margin-bottom: 42px;
+    }
+
+    .melt-total .big {
+      font-family: var(--font-mono);
+      font-size: 82px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.04em;
+    }
+
+    .melt-total .unit {
+      font-size: 26px;
+      color: var(--mute);
+    }
+
+    .melt-total .delta {
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--ice-bright);
+      text-shadow: 0 0 24px rgba(var(--spot-rgb), 0.7);
+    }
+
+    .bar-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bar-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 21px;
+      color: var(--ink-soft);
+    }
+
+    .bar-head .mono {
+      color: var(--mute);
+    }
+
+    .shr {
+      position: relative;
+      height: 22px;
+      width: 100%;
+    }
+
+    .gh {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 22px;
+      width: var(--w, 100%);
+      border-radius: 4px;
+      border: 1.5px dashed rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .fl {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 22px;
+      width: var(--w, 100%);
+      border-radius: 4px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.14));
+    }
+
+    /* メルト対象バー：.is-lit または .is-past で圧縮アニメーション発火 */
+    .melt-col.is-after .fl.melt {
+      background: linear-gradient(90deg, #ffffff 0%, #aeb9ce 100%);
+      width: var(--w, 100%);
+      box-shadow: 0 0 18px rgba(var(--spot-rgb), 0.28);
+    }
+
+    .melt-col.is-after.is-lit .fl.melt,
+    .melt-col.is-after.is-past .fl.melt,
+    .slide.is-overview .melt-col.is-after .fl.melt {
+      animation: melt-shrink 1.25s var(--ease-out-expo) var(--md, 0.15s) forwards;
+    }
+
+    @keyframes melt-shrink {
+      0% {
+        width: var(--w, 100%);
+        box-shadow: 0 0 12px rgba(var(--spot-rgb), 0.2);
+      }
+      70% {
+        width: var(--to, 14%);
+        box-shadow: 0 0 36px 6px rgba(var(--spot-rgb), 0.72);
+      }
+      100% {
+        width: var(--to, 14%);
+        box-shadow: 0 0 26px 4px rgba(var(--spot-rgb), 0.55);
+      }
+    }
+
+    .melt-takeaway {
+      margin-top: 56px;
+      padding-top: 28px;
+      border-top: 1px solid var(--hair);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 25px;
+      color: var(--ink-soft);
+    }
+
+    .melt-takeaway strong {
+      color: var(--ice-bright);
+      font-weight: 700;
+    }
+
+    /* =========================================================================
+       10. スライド 6: 3D Isometric Stack with Light Axis（3層アーキテクチャと光軸）
+       唯一 #ffd23f ゴールド光軸を使用するシグネチャー演出
+       ========================================================================= */
+    .iso-stage {
+      position: relative;
+      flex: 1;
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stack {
+      position: relative;
+      width: 1580px;
+      height: 760px;
+      perspective: 2200px;
+    }
+
+    /* 3層のアイソメトリック平面 */
+    .ly {
+      position: absolute;
+      left: 190px;
+      top: var(--ty, 0px);
+      width: 820px;
+      height: 440px;
+      transform-style: preserve-3d;
+      transform: rotateX(62deg) rotateZ(-35deg);
+      border-radius: 22px;
+      --r: 0px;
+      transition: --r 1.05s var(--ease-out-expo) var(--hit, 0.6s);
+    }
+
+    .slide.visible .ly {
+      --r: 720px;
+    }
+
+    .ly-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 22px;
+      overflow: hidden;
+      padding: 34px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* 未照射（暗部）レイヤー */
+    .ly .dim {
+      background: linear-gradient(145deg, #101319 0%, #090b0f 100%);
+      box-shadow:
+        inset 0 0 0 1.5px rgba(255, 255, 255, 0.1),
+        0 26px 50px rgba(0, 0, 0, 0.72);
+      color: rgba(255, 255, 255, 0.25);
+    }
+
+    /* 照射（明部）レイヤー：@property --r による同心円マスク展開 */
+    .ly .lit {
+      background: linear-gradient(145deg, #1a2130 0%, #0f131b 100%);
+      box-shadow:
+        inset 0 0 0 2px rgba(255, 210, 63, 0.62),
+        inset 0 0 42px rgba(255, 210, 63, 0.16);
+      color: var(--ink);
+      -webkit-mask-image: radial-gradient(
+        circle at 50% 50%,
+        #000 calc(var(--r) * 0.34),
+        rgba(0, 0, 0, 0.6) calc(var(--r) * 0.65),
+        transparent var(--r)
+      );
+      mask-image: radial-gradient(
+        circle at 50% 50%,
+        #000 calc(var(--r) * 0.34),
+        rgba(0, 0, 0, 0.6) calc(var(--r) * 0.65),
+        transparent var(--r)
+      );
+    }
+
+    .ly-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 20px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .ly-title {
+      font-size: 40px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .ly-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-top: 16px;
+    }
+
+    .ly-chip {
+      padding: 16px 18px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.03);
+      font-family: var(--font-mono);
+      font-size: 18px;
+    }
+
+    .ly .lit .ly-chip {
+      border-color: rgba(255, 210, 63, 0.4);
+      background: rgba(255, 210, 63, 0.08);
+      color: var(--ice-bright);
+    }
+
+    /* 垂直光軸 .ax（上から下へ貫通） */
+    .ax {
+      position: absolute;
+      left: 597px;
+      top: -12px;
+      width: 6px;
+      height: 640px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, rgba(255, 233, 153, 0.15) 0%, var(--axis-core) 18%, var(--axis-gold) 88%, rgba(255, 210, 63, 0.1) 100%);
+      box-shadow:
+        0 0 0 1.5px rgba(8, 9, 13, 0.45),
+        0 0 24px 5px rgba(255, 210, 63, 0.68);
+      z-index: 12;
+      clip-path: inset(0 -48px 100% -48px);
+      transition: clip-path 1.45s cubic-bezier(0.22, 0.85, 0.25, 1) 0.25s;
+    }
+
+    .slide.visible .ax {
+      clip-path: inset(0 -48px 0 -48px);
+    }
+
+    /* 命中リング .ring */
+    .ring {
+      position: absolute;
+      left: 538px;
+      top: var(--ry, 180px);
+      width: 124px;
+      height: 58px;
+      border-radius: 50%;
+      border: 4.5px solid var(--axis-gold);
+      background: rgba(255, 210, 63, 0.2);
+      box-shadow: 0 0 20px 3px rgba(255, 210, 63, 0.65);
+      z-index: 13;
+      opacity: 0;
+      transform: scale(0.45);
+      transition:
+        opacity 0.45s ease var(--hit, 0.6s),
+        transform 0.65s var(--ease-out-expo) var(--hit, 0.6s);
+    }
+
+    .slide.visible .ring {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* 引き出し線 .lead と 右側ラベル .lb */
+    .lead {
+      position: absolute;
+      left: 662px;
+      top: var(--ly-line, 208px);
+      width: 318px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--axis-gold), rgba(255, 210, 63, 0.25));
+      z-index: 11;
+      transform-origin: left center;
+      transform: scaleX(0);
+      opacity: 0;
+      transition:
+        transform 0.65s var(--ease-out-expo) calc(var(--hit, 0.6s) + 0.1s),
+        opacity 0.4s ease calc(var(--hit, 0.6s) + 0.1s);
+    }
+
+    .slide.visible .lead {
+      transform: scaleX(1);
+      opacity: 1;
+    }
+
+    .lb {
+      position: absolute;
+      left: 1004px;
+      top: var(--lb-top, 168px);
+      width: 550px;
+      z-index: 14;
+      opacity: 0;
+      transform: translateX(22px);
+      transition:
+        opacity 0.65s var(--ease-out-expo) calc(var(--hit, 0.6s) + 0.18s),
+        transform 0.65s var(--ease-out-expo) calc(var(--hit, 0.6s) + 0.18s);
+    }
+
+    .slide.visible .lb {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .lb-tag {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      letter-spacing: 0.18em;
+      color: var(--axis-gold);
+      margin-bottom: 6px;
+    }
+
+    .lb-name {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .lb-desc {
+      font-size: 20px;
+      line-height: 1.5;
+      color: var(--mute);
+    }
+
+    /* =========================================================================
+       11. スライド 7: Unit-Data & Big KPI（定量的インパクトの段階照射）
+       ========================================================================= */
+    .kpi-grid {
+      margin-top: 66px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 68px;
+      flex: 1;
+      align-items: start;
+    }
+
+    .kpi-col {
+      padding-top: 34px;
+      border-top: 1px solid var(--hair);
+    }
+
+    .kpi-num {
+      font-family: var(--font-mono);
+      font-size: 92px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      color: var(--ink);
+    }
+
+    .kpi-col.is-lit .kpi-num {
+      color: var(--ice-bright);
+      text-shadow: 0 0 36px rgba(var(--spot-rgb), 0.42);
+    }
+
+    .kpi-unit {
+      font-size: 34px;
+      font-weight: 600;
+      color: var(--ice);
+      margin-left: 6px;
+    }
+
+    .kpi-title {
+      margin-top: 18px;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .kpi-desc {
+      margin-top: 10px;
+      font-size: 21px;
+      line-height: 1.55;
+      color: var(--mute);
+    }
+
+    /* 単位データ可視化：10x6 ドットマトリクス */
+    .dot-matrix-wrap {
+      margin-top: 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .dot-matrix {
+      position: relative;
+      width: 260px;
+      height: 156px;
+      background-image: radial-gradient(circle, rgba(255, 255, 255, 0.14) 4.5px, transparent 5px);
+      background-size: 26px 26px;
+    }
+
+    .dot-matrix-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 100%;
+      width: 0;
+      background-image: radial-gradient(circle, var(--ice-bright) 4.5px, transparent 5px);
+      background-size: 26px 26px;
+      filter: drop-shadow(0 0 8px rgba(var(--spot-rgb), 0.7));
+      transition: width 1.1s var(--ease-out-expo) 0.15s;
+    }
+
+    .kpi-col.is-lit .dot-matrix-fill,
+    .kpi-col.is-past .dot-matrix-fill,
+    .slide.is-overview .kpi-col .dot-matrix-fill {
+      width: var(--fill, 100%);
+    }
+
+    .dot-caption {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      color: var(--mute);
+      letter-spacing: 0.06em;
+    }
+
+    /* =========================================================================
+       12. スライド 8: Interactive Controls & Demo Frame（エッジライト画面モック）
+       ========================================================================= */
+    .demo-layout {
+      margin-top: 48px;
+      display: grid;
+      grid-template-columns: 380px 1fr 380px;
+      gap: 48px;
+      flex: 1;
+      align-items: center;
+    }
+
+    .callout-col {
+      display: flex;
+      flex-direction: column;
+      gap: 48px;
+    }
+
+    .callout {
+      padding: 20px 0;
+      border-top: 1px solid var(--hair);
+    }
+
+    .callout.is-lit {
+      border-top-color: rgba(var(--spot-rgb), 0.78);
+    }
+
+    .key-cap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--ice-bright);
+      background: rgba(var(--spot-rgb), 0.08);
+      box-shadow: inset 0 0 0 1px rgba(var(--spot-rgb), 0.36);
+      margin-bottom: 14px;
+    }
+
+    .callout h3 {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+
+    .callout p {
+      font-size: 19px;
+      line-height: 1.55;
+      color: var(--mute);
+    }
+
+    .callout.is-lit p {
+      color: var(--ink-soft);
+    }
+
+    /* 中央エッジライト付きデモ画面モック */
+    .demo-frame {
+      position: relative;
+      height: 540px;
+      border-radius: 18px;
+      background: #0c0e12;
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.15),
+        0 -1px 0 1px rgba(var(--spot-rgb), 0.72),
+        0 -16px 72px -10px rgba(var(--spot-rgb), 0.36),
+        0 28px 70px rgba(0, 0, 0, 0.75);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .demo-topbar {
+      height: 46px;
+      padding: 0 22px;
+      border-bottom: 1px solid var(--hair);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      color: var(--mute);
+    }
+
+    .demo-dots {
+      display: flex;
+      gap: 8px;
+    }
+
+    .demo-dots i {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      display: block;
+    }
+
+    .demo-screen {
+      position: relative;
+      flex: 1;
+      padding: 46px 52px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: radial-gradient(circle at 50% 0%, rgba(var(--spot-rgb), 0.12), transparent 62%);
+    }
+
+    .demo-mini-kicker {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      letter-spacing: 0.2em;
+      color: rgba(var(--spot-rgb), 0.75);
+    }
+
+    .demo-mini-title {
+      margin-top: 14px;
+      font-size: 38px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+
+    .demo-mini-bars {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-top: 28px;
+    }
+
+    .demo-mini-bar {
+      height: 112px;
+      border-radius: 10px;
+      padding: 18px;
+      background: rgba(255, 255, 255, 0.025);
+      border-top: 2px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 15px;
+      color: var(--mute);
+    }
+
+    .demo-mini-bar.is-active {
+      background: rgba(var(--spot-rgb), 0.08);
+      border-top-color: var(--ice-bright);
+      color: var(--ink);
+      box-shadow: 0 -10px 28px -8px rgba(var(--spot-rgb), 0.32);
+    }
+
+    .demo-statusbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 18px;
+      border-top: 1px solid var(--hair);
+      font-family: var(--font-mono);
+      font-size: 14px;
+      color: var(--mute);
+    }
+
+    .demo-status-pill {
+      color: var(--ice-bright);
+    }
+
+    /* =========================================================================
+       13. スライド 9: Closing Horizon（結び・.light-horizon + .tick）
+       ========================================================================= */
+    .slide-closing {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .light-horizon {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      width: 1760px;
+      height: 820px;
+      transform: translate(-50%, -50%) scale(0.92);
+      clip-path: inset(0 0 50% 0);
+      background: radial-gradient(
+        ellipse 58% 48% at 50% 50%,
+        rgba(var(--spot-rgb), 0.3) 0%,
+        rgba(var(--spot-rgb), 0.1) 38%,
+        transparent 72%
+      );
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1.4s var(--ease-out-expo) 0.25s, transform 1.6s var(--ease-out-expo) 0.25s;
+    }
+
+    .slide.visible .light-horizon {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .horizon-line {
+      position: absolute;
+      left: 160px;
+      right: 160px;
+      top: 52%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(var(--spot-rgb), 0.65) 50%, transparent);
+      box-shadow: 0 0 24px rgba(var(--spot-rgb), 0.65);
+      opacity: 0;
+      transition: opacity 1.1s ease 0.4s;
+    }
+
+    .slide.visible .horizon-line {
+      opacity: 1;
+    }
+
+    .closing-wrap {
+      position: relative;
+      z-index: 3;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      max-width: 1240px;
+    }
+
+    .tick-ring {
+      width: 108px;
+      height: 108px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 44px;
+      background: rgba(var(--spot-rgb), 0.06);
+      box-shadow:
+        0 0 0 1px rgba(var(--spot-rgb), 0.42),
+        0 0 42px rgba(var(--spot-rgb), 0.28);
+    }
+
+    .tick {
+      fill: none;
+      stroke: var(--ice-bright);
+      stroke-width: 4.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      transition: stroke-dashoffset 0.95s var(--ease-out-expo) 0.55s;
+    }
+
+    .slide.visible .tick {
+      stroke-dashoffset: 0;
+    }
+
+    .closing-title {
+      font-size: 72px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+
+    .closing-sub {
+      margin-top: 24px;
+      font-size: 27px;
+      color: var(--ink-soft);
+      line-height: 1.6;
+    }
+
+    .closing-actions {
+      margin-top: 68px;
+      display: flex;
+      gap: 44px;
+      font-family: var(--font-mono);
+      font-size: 18px;
+      color: var(--mute);
+    }
+
+    .closing-actions strong {
+      color: var(--ice);
+    }
+
+
+    /* スライド固有要素の印刷時最終状態（共通分は viewport-base.css 側） */
+    @media print {
+      /* すべてのアニメーション・スポットライト要素を最終完了状態で印刷 */
+      .spot-item,
+      .mv,
+      .cvw,
+      .light-dawn,
+      .light-horizon,
+      .horizon-line,
+      .gather-rail,
+      .ring,
+      .lead,
+      .lb {
+        opacity: 1 !important;
+        transform: none !important;
+        filter: none !important;
+        transition: none !important;
+        animation: none !important;
+      }
+
+      .cv {
+        display: none !important;
+      }
+
+      .ly {
+        --r: 720px !important;
+        transition: none !important;
+      }
+
+      .ax {
+        clip-path: inset(0 -48px 0 -48px) !important;
+        transition: none !important;
+      }
+
+      .tick {
+        stroke-dashoffset: 0 !important;
+        transition: none !important;
+      }
+
+      .melt-col.is-after .fl.melt {
+        width: var(--to, 14%) !important;
+        animation: none !important;
+      }
+
+      .kpi-col .dot-matrix-fill {
+        width: var(--fill, 100%) !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- インライン編集ホットゾーン（左上ホバーまたは E キーで起動） -->
+  <div class="edit-hotzone" id="editHotzone" aria-hidden="true"></div>
+  <button class="edit-toggle" id="editToggle" type="button" title="インライン編集モード (E)">EDIT (E)</button>
+
+  <!-- 固定 1920x1080 ステージ -->
+  <div class="deck-viewport" id="deckViewport">
+    <main class="deck-stage" id="deckStage" aria-label="Fluorite Slides デモプレゼンテーション">
+
+      <!-- ===================================================================
+           SLIDE 1: Cover（表紙・フレーム収束）
+           =================================================================== -->
+      <section class="slide slide-cover" data-slide="1" data-spot-mode="auto">
+        <div class="light-dawn" aria-hidden="true"></div>
+        <div class="cover-stage">
+          <!-- 収束する3枚の輪郭フレーム -->
+          <div class="cv" style="--x: -440px; --y: -170px; --s: 0.86; --d: 0.05s;" aria-hidden="true"></div>
+          <div class="cv" style="--x: 420px; --y: -110px; --s: 0.9; --d: 0.14s;" aria-hidden="true"></div>
+          <div class="cv" style="--x: 60px; --y: 260px; --s: 0.88; --d: 0.22s;" aria-hidden="true"></div>
+
+          <!-- 収束後の光学タイトルウィンドウ -->
+          <div class="cvw">
+            <div class="cover-badge">
+              <span class="cover-badge-dot"></span>
+              <span>OPTICAL PRESENTATION ENGINE</span>
+            </div>
+            <h1 class="cover-title" data-editable>Fluorite Slides</h1>
+            <p class="cover-sub" data-editable>光で視線を導く次世代プレゼンテーション設計</p>
+            <div class="cover-meta">
+              <span><strong>→ / Space</strong> ステップ送り</span>
+              <span><strong>R</strong> リプレイ</span>
+              <span><strong>O</strong> 全体照射</span>
+              <span><strong>E</strong> 編集</span>
+              <span><strong>Ctrl+S</strong> クリーン保存</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           SLIDE 2: Agenda（目次・順次ハイライト）
+           =================================================================== -->
+      <section class="slide" data-slide="2" data-chapter="01" data-chapter-label="設計思想" data-spot-mode="manual" data-spot-overview="true">
+        <div class="spot-beam" aria-hidden="true"></div>
+        <div class="slide-inner">
+          <div class="slide-kicker r">01 / AGENDA</div>
+          <h2 class="slide-title r" style="--d: 0.08s;" data-editable>光が導く、3つの構成パート</h2>
+          <p class="slide-lead r" style="--d: 0.16s;" data-editable>すべての要素を一度に見せず、語る順にスポットライトを当てて理解の負荷を削ぎ落とす。</p>
+
+          <div class="agenda-list">
+            <div class="agenda-row spot-item" data-spot-step="1">
+              <div class="agenda-num">01</div>
+              <div class="agenda-heading" data-editable>設計思想 — 黒背景と明暗の階層</div>
+              <div class="agenda-desc" data-editable>不要な装飾を排し、光の強弱だけで聴衆の視線を1点に固定する理由。</div>
+            </div>
+            <div class="agenda-row spot-item" data-spot-step="2">
+              <div class="agenda-num">02</div>
+              <div class="agenda-heading" data-editable>動きと演出 — 収束・圧縮・3D光軸</div>
+              <div class="agenda-desc" data-editable>構造化・時間短縮・レイヤー貫通を、言葉より速く伝える光学モーション。</div>
+            </div>
+            <div class="agenda-row spot-item" data-spot-step="3">
+              <div class="agenda-num">03</div>
+              <div class="agenda-heading" data-editable>効果と運用 — 定量価値と発表者体験</div>
+              <div class="agenda-desc" data-editable>ゼロ依存の単一HTML、インライン編集、クリーン保存までを標準装備。</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           SLIDE 3: 3-Column Sequential Spotlight（なぜ黒背景＋スポットライトなのか）
+           =================================================================== -->
+      <section class="slide" data-slide="3" data-chapter="01" data-spot-mode="manual" data-spot-overview="true">
+        <div class="spot-beam" aria-hidden="true"></div>
+        <div class="slide-inner">
+          <div class="slide-kicker r">01 / DESIGN PHILOSOPHY</div>
+          <h2 class="slide-title r" style="--d: 0.08s;" data-editable>なぜ黒背景＋スポットライトなのか</h2>
+          <p class="slide-lead r" style="--d: 0.16s;" data-editable>白い紙の延長ではなく、舞台照明の文法でスライドを再設計する。</p>
+
+          <div class="pillars-grid">
+            <article class="pillar spot-item" data-spot-step="1">
+              <div class="pillar-index">PILLAR 01</div>
+              <h3 class="pillar-title" data-editable>視線集中</h3>
+              <p class="pillar-body" data-editable>漆黒のキャンバスはノイズを吸収し、照らされた1領域へ聴衆の眼球を無意識に引き寄せる。発表者の声と視線が常に同期する。</p>
+              <div class="pillar-metric">
+                <span class="val">1点</span>
+                <span class="lbl">同時フォーカス領域</span>
+              </div>
+            </article>
+
+            <article class="pillar spot-item" data-spot-step="2">
+              <div class="pillar-index">PILLAR 02</div>
+              <h3 class="pillar-title" data-editable>情報階層の明暗化</h3>
+              <p class="pillar-body" data-editable>罫線や色付きカードで区切る代わりに、輝度差で主従を表現する。枠線を消すほど、タイポグラフィと数値の輪郭が際立つ。</p>
+              <div class="pillar-metric">
+                <span class="val">15:1</span>
+                <span class="lbl">明暗コントラスト比</span>
+              </div>
+            </article>
+
+            <article class="pillar spot-item" data-spot-step="3">
+              <div class="pillar-index">PILLAR 03</div>
+              <h3 class="pillar-title" data-editable>1枚で語る密度</h3>
+              <p class="pillar-body" data-editable>全体像を1枚の1920×1080ステージに収めたまま、ステップ送りで論点を順に開く。文脈を失わずに深い議論へ到達できる。</p>
+              <div class="pillar-metric">
+                <span class="val">1/3</span>
+                <span class="lbl">必要なスライド枚数</span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           SLIDE 4: Scattered-to-Aligned（散らばった情報を1つに束ねる）
+           =================================================================== -->
+      <section class="slide" data-slide="4" data-chapter="02" data-chapter-label="動きと演出" data-spot-mode="hybrid">
+        <div class="spot-beam" aria-hidden="true"></div>
+        <div class="slide-inner">
+          <div class="slide-kicker r">02 / MOTION CHOREOGRAPHY</div>
+          <h2 class="slide-title r" style="--d: 0.08s;" data-editable>散らばった情報を1つに束ねる</h2>
+          <p class="slide-lead r" style="--d: 0.16s;" data-editable>自動収束（.mv）で混沌から秩序をつくり、続く手動スポットライトで要点を1つずつ照らすハイブリッド制御。</p>
+
+          <div class="gather-layout">
+            <!-- 左：散逸→整列する要素群 -->
+            <div class="gather-canvas">
+              <div class="gather-rail" aria-hidden="true"></div>
+              <div class="frag-node mv" style="--x: -180px; --y: -90px; --a: -8deg; --d: 0.12s;">
+                <span class="frag-dot"></span>
+                <span class="frag-tag">RAW 01</span>
+                <span class="frag-text" data-editable>議事録に埋もれた意思決定の根拠</span>
+              </div>
+              <div class="frag-node mv" style="--x: 210px; --y: -40px; --a: 6deg; --d: 0.24s;">
+                <span class="frag-dot"></span>
+                <span class="frag-tag">RAW 02</span>
+                <span class="frag-text" data-editable>別ファイルに分散したKPIと検証ログ</span>
+              </div>
+              <div class="frag-node mv" style="--x: -140px; --y: 75px; --a: 5deg; --d: 0.36s;">
+                <span class="frag-dot"></span>
+                <span class="frag-tag">RAW 03</span>
+                <span class="frag-text" data-editable>システム構成図と運用手順の差分</span>
+              </div>
+              <div class="frag-node mv" style="--x: 170px; --y: 120px; --a: -7deg; --d: 0.48s;">
+                <span class="frag-dot"></span>
+                <span class="frag-tag">RAW 04</span>
+                <span class="frag-text" data-editable>発表直前に加わった最新フィードバック</span>
+              </div>
+            </div>
+
+            <!-- 右：収束後に順番照射される3つの要点 -->
+            <div class="gather-points">
+              <div class="gather-point spot-item" data-spot-step="1">
+                <h3 data-editable>1. 構造の収束</h3>
+                <p data-editable>散らばった断片が1本の垂直ガイドへ吸い込まれる動きだけで、「整理された」という納得感を直感的に伝える。</p>
+              </div>
+              <div class="gather-point spot-item" data-spot-step="2">
+                <h3 data-editable>2. 順序の制御</h3>
+                <p data-editable>自動演出が終わった瞬間に手動スポットライトへ移行。発表者の呼吸に合わせて論点を切り替えられる。</p>
+              </div>
+              <div class="gather-point spot-item" data-spot-step="3">
+                <h3 data-editable>3. 余白の設計</h3>
+                <p data-editable>整列後に生まれる黒い余白が、次の意思決定を受け止める静かなステージになる。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           SLIDE 5: Before / After Melt（時間・工数圧縮の可視化）
+           =================================================================== -->
+      <section class="slide" data-slide="5" data-chapter="02" data-spot-mode="manual" data-spot-keep="true">
+        <div class="spot-beam" aria-hidden="true"></div>
+        <div class="slide-inner">
+          <div class="slide-kicker r">02 / TIME COMPRESSION</div>
+          <h2 class="slide-title r" style="--d: 0.08s;" data-editable>時間・工数圧縮の可視化</h2>
+          <p class="slide-lead r" style="--d: 0.16s;" data-editable>従来の手作業レイアウトを破線の残像として残し、光学バーのメルト演出で劇的な短縮を体感させる。</p>
+
+          <div class="melt-grid">
+            <!-- Before -->
+            <div class="melt-col spot-item" data-spot-step="1">
+              <div class="melt-label">BEFORE / 従来のスライド制作</div>
+              <div class="melt-total">
+                <span class="big">180</span>
+                <span class="unit">分 / デッキ</span>
+              </div>
+              <div class="bar-stack">
+                <div class="bar-row">
+                  <div class="bar-head">
+                    <span>構成・情報整理</span>
+                    <span class="mono">45 min</span>
+                  </div>
+                  <div class="shr"><div class="fl" style="--w: 72%;"></div></div>
+                </div>
+                <div class="bar-row">
+                  <div class="bar-head">
+                    <span>レイアウト・図形微調整</span>
+                    <span class="mono">90 min</span>
+                  </div>
+                  <div class="shr"><div class="fl" style="--w: 100%;"></div></div>
+                </div>
+                <div class="bar-row">
+                  <div class="bar-head">
+                    <span>直前修正・PDF崩れ確認</span>
+                    <span class="mono">45 min</span>
+                  </div>
+                  <div class="shr"><div class="fl" style="--w: 72%;"></div></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- After (.melt 圧縮演出) -->
+            <div class="melt-col is-after spot-item" data-spot-step="2">
+              <div class="melt-label">AFTER / FLUORITE SLIDES</div>
+              <div class="melt-total">
+                <span class="big">25</span>
+                <span class="unit">分 / デッキ</span>
+                <span class="delta">−86%</span>
+              </div>
+              <div class="bar-stack">
+                <div class="bar-row">
+                  <div class="bar-head">
+                    <span>構成・ストーリー記述</span>
+                    <span class="mono">15 min</span>
+                  </div>
+                  <div class="shr">
+                    <div class="gh" style="--w: 72%;"></div>
+                    <div class="fl melt" style="--w: 72%; --to: 24%; --md: 0.1s;"></div>
+                  </div>
+                </div>
+                <div class="bar-row">
+                  <div class="bar-head">
+                    <span>光学プリセット自動配置</span>
+                    <span class="mono">6 min</span>
+                  </div>
+                  <div class="shr">
+                    <div class="gh" style="--w: 100%;"></div>
+                    <div class="fl melt" style="--w: 100%; --to: 9%; --md: 0.28s;"></div>
+                  </div>
+                </div>
+                <div class="bar-row">
+                  <div class="bar-head">
+                    <span>インライン編集 &amp; クリーン保存</span>
+                    <span class="mono">4 min</span>
+                  </div>
+                  <div class="shr">
+                    <div class="gh" style="--w: 72%;"></div>
+                    <div class="fl melt" style="--w: 72%; --to: 6%; --md: 0.46s;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="melt-takeaway spot-item" data-spot-step="3">
+            <span data-editable>装飾の微調整に消えていた <strong>155分</strong> を、そのまま議論と検証の質へ還元する。</span>
+            <span class="mono">180m → 25m</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           SLIDE 6: 3D Isometric Stack with Light Axis（3層アーキテクチャと光軸）
+           =================================================================== -->
+      <section class="slide" data-slide="6" data-chapter="02" data-spot-mode="auto">
+        <div class="slide-inner">
+          <div class="slide-kicker r">02 / 3D ARCHITECTURE</div>
+          <h2 class="slide-title r" style="--d: 0.08s;" data-editable>3層アーキテクチャを貫く光軸</h2>
+          <p class="slide-lead r" style="--d: 0.16s;" data-editable>単一HTMLの内部を3つの責務へ分離し、一本の垂直光軸が上から下へ貫通して全レイヤーを起動する。</p>
+
+          <div class="iso-stage">
+            <div class="stack">
+              <!-- 垂直ゴールド光軸（唯一 #ffd23f を使用） -->
+              <div class="ax" aria-hidden="true"></div>
+
+              <!-- Layer 1 (Top): Motion Layer -->
+              <div class="ly" style="--ty: 18px; --hit: 0.52s; z-index: 6;">
+                <div class="ly-face dim">
+                  <div class="ly-head"><span>LAYER 03</span><span>CHOREOGRAPHY</span></div>
+                  <div class="ly-title">Motion Layer</div>
+                  <div class="ly-grid">
+                    <div class="ly-chip">.cv / .mv</div>
+                    <div class="ly-chip">.melt</div>
+                    <div class="ly-chip">@property --r</div>
+                  </div>
+                </div>
+                <div class="ly-face lit">
+                  <div class="ly-head"><span>LAYER 03</span><span>CHOREOGRAPHY</span></div>
+                  <div class="ly-title">Motion Layer</div>
+                  <div class="ly-grid">
+                    <div class="ly-chip">.cv / .mv</div>
+                    <div class="ly-chip">.melt</div>
+                    <div class="ly-chip">@property --r</div>
+                  </div>
+                </div>
+              </div>
+              <div class="ring" style="--ry: 210px; --hit: 0.52s;" aria-hidden="true"></div>
+              <div class="lead" style="--ly-line: 238px; --hit: 0.52s;" aria-hidden="true"></div>
+              <div class="lb" style="--lb-top: 186px; --hit: 0.52s;">
+                <div class="lb-tag">TOP LAYER / 03</div>
+                <div class="lb-name" data-editable>Motion Layer</div>
+                <div class="lb-desc" data-editable>フレーム収束・散逸整列・メルト圧縮・3D光軸を純CSSと最小トリガーで駆動。</div>
+              </div>
+
+              <!-- Layer 2 (Middle): Spotlight Engine -->
+              <div class="ly" style="--ty: 178px; --hit: 0.92s; z-index: 4;">
+                <div class="ly-face dim">
+                  <div class="ly-head"><span>LAYER 02</span><span>FOCUS CONTROL</span></div>
+                  <div class="ly-title">Spotlight Engine</div>
+                  <div class="ly-grid">
+                    <div class="ly-chip">manual / auto</div>
+                    <div class="ly-chip">.spot-beam</div>
+                    <div class="ly-chip">keep / overview</div>
+                  </div>
+                </div>
+                <div class="ly-face lit">
+                  <div class="ly-head"><span>LAYER 02</span><span>FOCUS CONTROL</span></div>
+                  <div class="ly-title">Spotlight Engine</div>
+                  <div class="ly-grid">
+                    <div class="ly-chip">manual / auto</div>
+                    <div class="ly-chip">.spot-beam</div>
+                    <div class="ly-chip">keep / overview</div>
+                  </div>
+                </div>
+              </div>
+              <div class="ring" style="--ry: 370px; --hit: 0.92s;" aria-hidden="true"></div>
+              <div class="lead" style="--ly-line: 398px; --hit: 0.92s;" aria-hidden="true"></div>
+              <div class="lb" style="--lb-top: 346px; --hit: 0.92s;">
+                <div class="lb-tag">MIDDLE LAYER / 02</div>
+                <div class="lb-name" data-editable>Spotlight Engine</div>
+                <div class="lb-desc" data-editable>対象要素の座標を自動計測し、光のビームを滑らかに追従させる状態コントローラー。</div>
+              </div>
+
+              <!-- Layer 3 (Bottom): Stage -->
+              <div class="ly" style="--ty: 338px; --hit: 1.32s; z-index: 2;">
+                <div class="ly-face dim">
+                  <div class="ly-head"><span>LAYER 01</span><span>FOUNDATION</span></div>
+                  <div class="ly-title">Stage (1920 × 1080)</div>
+                  <div class="ly-grid">
+                    <div class="ly-chip">Uniform Scale</div>
+                    <div class="ly-chip">Zero Deps</div>
+                    <div class="ly-chip">@media print</div>
+                  </div>
+                </div>
+                <div class="ly-face lit">
+                  <div class="ly-head"><span>LAYER 01</span><span>FOUNDATION</span></div>
+                  <div class="ly-title">Stage (1920 × 1080)</div>
+                  <div class="ly-grid">
+                    <div class="ly-chip">Uniform Scale</div>
+                    <div class="ly-chip">Zero Deps</div>
+                    <div class="ly-chip">@media print</div>
+                  </div>
+                </div>
+              </div>
+              <div class="ring" style="--ry: 530px; --hit: 1.32s;" aria-hidden="true"></div>
+              <div class="lead" style="--ly-line: 558px; --hit: 1.32s;" aria-hidden="true"></div>
+              <div class="lb" style="--lb-top: 506px; --hit: 1.32s;">
+                <div class="lb-tag">BASE LAYER / 01</div>
+                <div class="lb-name" data-editable>Stage</div>
+                <div class="lb-desc" data-editable>1920×1080固定座標を等倍スケーリング。どの画面でも印刷でも1pxも崩れない基盤。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           SLIDE 7: Unit-Data & Big KPI（定量的インパクトの段階照射）
+           =================================================================== -->
+      <section class="slide" data-slide="7" data-chapter="03" data-chapter-label="効果と運用" data-spot-mode="manual" data-spot-keep="true">
+        <div class="spot-beam" aria-hidden="true"></div>
+        <div class="slide-inner">
+          <div class="slide-kicker r">03 / MEASURED IMPACT</div>
+          <h2 class="slide-title r" style="--d: 0.08s;" data-editable>定量的インパクトの段階照射</h2>
+          <p class="slide-lead r" style="--d: 0.16s;" data-editable>累積点灯（data-spot-keep）と単位ドットマトリクスで、数字の意味を1つずつ積み上げる。</p>
+
+          <div class="kpi-grid">
+            <div class="kpi-col spot-item" data-spot-step="1">
+              <div class="kpi-num">0<span class="kpi-unit">KB</span></div>
+              <div class="kpi-title" data-editable>外部ライブラリ依存</div>
+              <div class="kpi-desc" data-editable>CDNもビルド環境も不要。HTMLファイルを1つ開くだけでオフライン会場でも確実に動く。</div>
+              <div class="dot-matrix-wrap">
+                <div class="dot-matrix">
+                  <div class="dot-matrix-fill" style="--fill: 100%;"></div>
+                </div>
+                <div class="dot-caption">SELF-CONTAINED: 60 / 60 UNITS (100%)</div>
+              </div>
+            </div>
+
+            <div class="kpi-col spot-item" data-spot-step="2">
+              <div class="kpi-num">16:9<span class="kpi-unit">FIX</span></div>
+              <div class="kpi-title" data-editable>ピクセル固定の再現性</div>
+              <div class="kpi-desc" data-editable>1920×1080で設計した余白と改行を、プロジェクターからノートPC、PDF印刷まで完全保持。</div>
+              <div class="dot-matrix-wrap">
+                <div class="dot-matrix">
+                  <div class="dot-matrix-fill" style="--fill: 92%;"></div>
+                </div>
+                <div class="dot-caption">LAYOUT FIDELITY: 1920 × 1080 LOCK</div>
+              </div>
+            </div>
+
+            <div class="kpi-col spot-item" data-spot-step="3">
+              <div class="kpi-num">3.2<span class="kpi-unit">×</span></div>
+              <div class="kpi-title" data-editable>要点への視線集中</div>
+              <div class="kpi-desc" data-editable>非アクティブ領域を暗く落とすことで、聴衆が次の箇条書きを先読みする分散を防ぐ。</div>
+              <div class="dot-matrix-wrap">
+                <div class="dot-matrix">
+                  <div class="dot-matrix-fill" style="--fill: 80%;"></div>
+                </div>
+                <div class="dot-caption">ATTENTION FOCUS INDEX: 3.2X BASELINE</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           SLIDE 8: Interactive Controls & Demo Frame（発表者ツールと操作性）
+           =================================================================== -->
+      <section class="slide" data-slide="8" data-chapter="03" data-spot-mode="manual">
+        <div class="spot-beam" aria-hidden="true"></div>
+        <div class="slide-inner">
+          <div class="slide-kicker r">03 / PRESENTER EXPERIENCE</div>
+          <h2 class="slide-title r" style="--d: 0.08s;" data-editable>発表者ツールと操作性</h2>
+          <p class="slide-lead r" style="--d: 0.16s;" data-editable>本番の進行・演出リプレイ・直前の文言修正・クリーン保存まで、すべてキーボードだけで完結する。</p>
+
+          <div class="demo-layout">
+            <!-- 左コールアウト（Step 1, 2） -->
+            <div class="callout-col">
+              <div class="callout spot-item" data-spot-step="1">
+                <span class="key-cap">→ / Space</span>
+                <h3 data-editable>ステップ送り</h3>
+                <p data-editable>スポットライトを1論点ずつ前進。Shift+矢印でステップを飛ばして直接スライド移動もできる。</p>
+              </div>
+              <div class="callout spot-item" data-spot-step="2">
+                <span class="key-cap">R</span>
+                <h3 data-editable>即座にリプレイ</h3>
+                <p data-editable>収束や3D光軸のアニメーションをその場で巻き戻し再生。質疑応答での再説明に強い。</p>
+              </div>
+            </div>
+
+            <!-- 中央：エッジライト付きデモ画面モック -->
+            <div class="demo-frame" aria-label="発表画面のプレビューモック">
+              <div class="demo-topbar">
+                <div class="demo-dots"><i></i><i></i><i></i></div>
+                <span>fluorite-spotlight-demo.html — 1920×1080</span>
+                <span>100%</span>
+              </div>
+              <div class="demo-screen">
+                <div>
+                  <div class="demo-mini-kicker">LIVE STAGE PREVIEW</div>
+                  <div class="demo-mini-title">光で視線を導く、迷いのない操作系</div>
+                  <div class="demo-mini-bars">
+                    <div class="demo-mini-bar">
+                      <span>STEP 01</span>
+                      <strong>DIM</strong>
+                    </div>
+                    <div class="demo-mini-bar is-active">
+                      <span>STEP 02</span>
+                      <strong>SPOTLIGHT</strong>
+                    </div>
+                    <div class="demo-mini-bar">
+                      <span>STEP 03</span>
+                      <strong>DIM</strong>
+                    </div>
+                  </div>
+                </div>
+                <div class="demo-statusbar">
+                  <span>EDIT: HOTZONE / E</span>
+                  <span class="demo-status-pill">CLEAN EXPORT READY</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 右コールアウト（Step 3, 4） -->
+            <div class="callout-col">
+              <div class="callout spot-item" data-spot-step="3">
+                <span class="key-cap">E</span>
+                <h3 data-editable>インライン編集</h3>
+                <p data-editable>左上ホットゾーンまたは E キーで編集モードへ。ブラウザ上で直接文言を直し、localStorageへ自動保存。</p>
+              </div>
+              <div class="callout spot-item" data-spot-step="4">
+                <span class="key-cap">Ctrl + S</span>
+                <h3 data-editable>クリーン保存</h3>
+                <p data-editable>編集状態や実行時クラスを自動で剥ぎ取り、そのまま配布できる綺麗な単一HTMLをダウンロード。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           SLIDE 9: Closing Horizon（結び・.light-horizon + .tick）
+           =================================================================== -->
+      <section class="slide slide-closing" data-slide="9" data-chapter="04" data-chapter-label="まとめ" data-spot-mode="auto">
+        <div class="light-horizon" aria-hidden="true"></div>
+        <div class="horizon-line" aria-hidden="true"></div>
+        <div class="closing-wrap">
+          <div class="tick-ring" aria-hidden="true">
+            <svg width="54" height="54" viewBox="0 0 54 54">
+              <path class="tick" pathLength="1" d="M12 28 L23 39 L43 16"></path>
+            </svg>
+          </div>
+          <div class="slide-kicker r" style="--d: 0.1s;">04 / CLOSING</div>
+          <h2 class="closing-title r" style="--d: 0.2s;" data-editable>光が導く、迷いのないプレゼンテーションへ。</h2>
+          <p class="closing-sub r" style="--d: 0.34s;" data-editable>黒背景の静けさ・光学スポットライト・ゼロ依存の単一HTMLで、伝わる密度を最大化する。</p>
+          <div class="closing-actions r" style="--d: 0.5s;">
+            <span><strong>R</strong> このスライドを再生</span>
+            <span><strong>Home</strong> 表紙へ戻る</span>
+            <span><strong>F</strong> フルスクリーン</span>
+            <span><strong>Ctrl+P</strong> PDF出力</span>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- 操作バー -->
+  <nav class="deck-controls" id="deckControls" aria-label="スライド操作">
+    <button type="button" class="nav-btn" id="prevBtn" aria-label="前へ" title="前へ (←)">&#8592;</button>
+    <span id="slideCounter">01 / 09</span>
+    <span id="stepCounter">AUTO</span>
+    <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+    <button type="button" class="nav-btn" id="nextBtn" aria-label="次へ" title="次へ (→ / Space)">&#8594;</button>
+  </nav>
+
+
+  <script>
+    /* ▼ templates/spotlight-controller.js の完全コピー（手で編集しない） ▼ */
+    /**
+     * Fluorite Slides - スポットライト制御エンジン (spotlight-controller.js)
+     *
+     * 1920x1080 固定ステージ上で、同一スライド内の複数要素を順番に黒背景の中で
+     * スポットライト照射するゼロ依存バニラJS (ES6+) コントローラー。
+     */
+
+    (() => {
+      'use strict';
+
+      /** ステージ基準サイズおよびスポットライト計算用定数 */
+      const STAGE_CONFIG = Object.freeze({
+        width: 1920,
+        height: 1080,
+        centerX: 960,
+        centerY: 540,
+        minScale: 0.01,
+      });
+
+      /** スポットライトビームの標準パラメータ */
+      const BEAM_CONFIG = Object.freeze({
+        defaultOpacity: 1,
+        hiddenOpacity: 0,
+        overviewRadiusPx: 1100,
+        overviewOpacity: 0.45,
+        radiusPaddingRatio: 1.35,
+        radiusExtraPx: 80,
+        minRadiusPx: 220,
+        maxRadiusPx: 1200,
+        defaultCssUnit: 'px',
+      });
+
+      /** インタラクション・タイマー関連の定数 */
+      const INTERACTION_CONFIG = Object.freeze({
+        wheelDebounceMs: 700,
+        touchSwipeThresholdPx: 50,
+        hotzoneHideDelayMs: 400,
+        defaultAutoIntervalMs: 2800,
+        minAutoIntervalMs: 600,
+        storageSaveDebounceMs: 300,
+      });
+
+      /** スライド属性・スポットモードの定数 */
+      const SPOT_MODES = Object.freeze({
+        manual: 'manual',
+        auto: 'auto',
+        hybrid: 'hybrid',
+      });
+
+      /** CSSクラス名・データ属性名・セレクタの一元定義 */
+      const DOM_HOOKS = Object.freeze({
+        viewportId: 'deckViewport',
+        stageId: 'deckStage',
+        slideCounterId: 'slideCounter',
+        stepCounterId: 'stepCounter',
+        progressFillId: 'progressFill',
+        prevBtnId: 'prevBtn',
+        nextBtnId: 'nextBtn',
+        editHotzoneId: 'editHotzone',
+        editToggleId: 'editToggle',
+        slideSelector: 'section.slide',
+        spotBeamClass: 'spot-beam',
+        spotItemClass: 'spot-item',
+        agendaClass: 'agenda',
+        agendaItemClass: 'agenda-item',
+        agendaActiveClass: 'is-current',
+        /** スライド番号（表紙以外の右下に自動付与。不要なスライドは data-no="false"） */
+        slideNumberClass: 'no',
+        slideNumberOptOutAttr: 'data-no',
+        activeClass: 'active',
+        visibleClass: 'visible',
+        /** アーキタイプ資料のCSSが使う別名。activeClass と常に同期する */
+        activeAliasClass: 'is-active',
+        litClass: 'is-lit',
+        dimClass: 'is-dim',
+        pastClass: 'is-past',
+        overviewClass: 'is-overview',
+        editingBodyClass: 'is-editing',
+        hotzoneVisibleClass: 'is-visible',
+        videoReadyClass: 'ready',
+        autoGeneratedAttr: 'data-auto-generated',
+        editableAttr: 'contenteditable',
+        editableSelector: 'h1, h2, h3, h4, p, li, td, th, figcaption, blockquote, .editable',
+      });
+
+      /** クリーンHTML保存時に除去するランタイム用クラス一覧 */
+      const RUNTIME_CLEANUP_CLASSES = Object.freeze([
+        DOM_HOOKS.activeClass,
+        DOM_HOOKS.activeAliasClass,
+        DOM_HOOKS.visibleClass,
+        DOM_HOOKS.litClass,
+        DOM_HOOKS.dimClass,
+        DOM_HOOKS.pastClass,
+        DOM_HOOKS.overviewClass,
+      ]);
+
+      /** CSSカスタムプロパティ名 */
+      const BEAM_CSS_VARS = Object.freeze({
+        x: '--bx',
+        y: '--by',
+        radius: '--br',
+        opacity: '--bo',
+      });
+
+      /** 編集内容の localStorage 保存キー接頭辞 */
+      const STORAGE_KEY_PREFIX = 'fluorite_slides_edits_v1:';
+
+      /**
+       * 数値文字列を安全な非負整数に変換する。
+       * @param {string|number|null|undefined} value - 変換対象
+       * @param {number} fallback - 変換失敗時の既定値
+       * @returns {number}
+       */
+      function parseNonNegativeInt(value, fallback) {
+        if (value === null || value === undefined || value === '') {
+          return fallback;
+        }
+        const parsed = Number.parseInt(String(value).trim(), 10);
+        if (!Number.isFinite(parsed) || parsed < 0) {
+          return fallback;
+        }
+        return parsed;
+      }
+
+      /**
+       * 値を [min, max] の範囲にクランプする。
+       * @param {number} value - 対象値
+       * @param {number} min - 下限
+       * @param {number} max - 上限
+       * @returns {number}
+       */
+      function clampNumber(value, min, max) {
+        return Math.min(Math.max(value, min), max);
+      }
+
+      /**
+       * `data-spot-step` の単一トークンをルールオブジェクトに変換する。
+       * 対応形式: "1" (単一), "2+" (以上), "2-4" (閉区間)
+       * @param {string} rawToken - トークン文字列
+       * @returns {{ type: 'exact'|'from'|'range', start: number, end: number } | null}
+       */
+      function parseStepToken(rawToken) {
+        const token = String(rawToken || '').trim();
+        if (!token) {
+          return null;
+        }
+
+        const fromMatch = /^(\d+)\+$/.exec(token);
+        if (fromMatch) {
+          const start = Number.parseInt(fromMatch[1], 10);
+          return { type: 'from', start, end: Number.POSITIVE_INFINITY };
+        }
+
+        const rangeMatch = /^(\d+)\s*-\s*(\d+)$/.exec(token);
+        if (rangeMatch) {
+          const first = Number.parseInt(rangeMatch[1], 10);
+          const second = Number.parseInt(rangeMatch[2], 10);
+          return {
+            type: 'range',
+            start: Math.min(first, second),
+            end: Math.max(first, second),
+          };
+        }
+
+        const exactMatch = /^(\d+)$/.exec(token);
+        if (exactMatch) {
+          const num = Number.parseInt(exactMatch[1], 10);
+          return { type: 'exact', start: num, end: num };
+        }
+
+        return null;
+      }
+
+      /**
+       * `data-spot-step` 属性文字列全体をルール配列へパースする。
+       * 例: "1,3", "2+", "1, 4-5"
+       * @param {string|null|undefined} spec - 属性文字列
+       * @returns {Array<{ type: 'exact'|'from'|'range', start: number, end: number }>}
+       */
+      function parseStepSpec(spec) {
+        if (!spec) {
+          return [];
+        }
+        return String(spec)
+          .split(',')
+          .map((token) => parseStepToken(token))
+          .filter((rule) => rule !== null);
+      }
+
+      /**
+       * 指定ステップがルール配列に一致するかを判定する。
+       * @param {Array<{ type: string, start: number, end: number }>} rules - パース済みルール
+       * @param {number} currentStep - 現在のステップ番号
+       * @returns {boolean}
+       */
+      function matchesStep(rules, currentStep) {
+        if (!Array.isArray(rules) || rules.length === 0 || currentStep <= 0) {
+          return false;
+        }
+        return rules.some((rule) => currentStep >= rule.start && currentStep <= rule.end);
+      }
+
+      /**
+       * 指定ステップより前に通過済みであるかを判定する（`data-spot-keep="true"` 用）。
+       * @param {Array<{ type: string, start: number, end: number }>} rules - パース済みルール
+       * @param {number} currentStep - 現在のステップ番号
+       * @returns {boolean}
+       */
+      function hasPassedStep(rules, currentStep) {
+        if (!Array.isArray(rules) || rules.length === 0 || currentStep <= 0) {
+          return false;
+        }
+        return rules.some((rule) => rule.start < currentStep);
+      }
+
+      /**
+       * ルール配列からスライド内で明示定義された最大ステップ番号を取得する。
+       * @param {Array<{ type: string, start: number, end: number }>} rules - パース済みルール
+       * @returns {number}
+       */
+      function getMaxDefinedStep(rules) {
+        if (!Array.isArray(rules) || rules.length === 0) {
+          return 0;
+        }
+        return rules.reduce((maxStep, rule) => {
+          const candidate = rule.type === 'from' ? rule.start : rule.end;
+          return Math.max(maxStep, candidate);
+        }, 0);
+      }
+
+      /**
+       * `data-spot-radius` などの長さ指定値をピクセル数値へ正規化する。
+       * @param {string|null|undefined} rawValue - 属性値（例: "480", "480px"）
+       * @returns {number|null}
+       */
+      function parseRadiusPx(rawValue) {
+        if (!rawValue) {
+          return null;
+        }
+        const cleaned = String(rawValue).trim().replace(/px$/i, '');
+        const numeric = Number.parseFloat(cleaned);
+        if (!Number.isFinite(numeric) || numeric <= 0) {
+          return null;
+        }
+        return numeric;
+      }
+
+      /**
+       * 複数要素の DOMRect を 1920x1080 ステージ基準座標へ変換し、和集合バウンディングボックスと
+       * ビーム中心・半径を計算する。
+       * @param {Array<{ rect: { left: number, top: number, width: number, height: number }, customRadius: number|null }>} items
+       * @param {{ left: number, top: number }} stageRect - `#deckStage` の getBoundingClientRect()
+       * @param {number} currentScale - 現在のステージ拡大縮小倍率
+       * @returns {{ x: number, y: number, radius: number }}
+       */
+      function computeUnionBeamGeometry(items, stageRect, currentScale) {
+        const safeScale = Math.max(currentScale, STAGE_CONFIG.minScale);
+
+        if (!Array.isArray(items) || items.length === 0) {
+          return {
+            x: STAGE_CONFIG.centerX,
+            y: STAGE_CONFIG.centerY,
+            radius: BEAM_CONFIG.overviewRadiusPx,
+          };
+        }
+
+        let minX = Number.POSITIVE_INFINITY;
+        let minY = Number.POSITIVE_INFINITY;
+        let maxX = Number.NEGATIVE_INFINITY;
+        let maxY = Number.NEGATIVE_INFINITY;
+        let customRadiusMax = 0;
+
+        items.forEach(({ rect, customRadius }) => {
+          const left = (rect.left - stageRect.left) / safeScale;
+          const top = (rect.top - stageRect.top) / safeScale;
+          const width = rect.width / safeScale;
+          const height = rect.height / safeScale;
+
+          minX = Math.min(minX, left);
+          minY = Math.min(minY, top);
+          maxX = Math.max(maxX, left + width);
+          maxY = Math.max(maxY, top + height);
+
+          if (typeof customRadius === 'number' && customRadius > customRadiusMax) {
+            customRadiusMax = customRadius;
+          }
+        });
+
+        const unionWidth = Math.max(0, maxX - minX);
+        const unionHeight = Math.max(0, maxY - minY);
+        const centerX = minX + unionWidth / 2;
+        const centerY = minY + unionHeight / 2;
+
+        const halfDiagonal = Math.hypot(unionWidth / 2, unionHeight / 2);
+        const autoRadius = clampNumber(
+          Math.round(halfDiagonal * BEAM_CONFIG.radiusPaddingRatio + BEAM_CONFIG.radiusExtraPx),
+          BEAM_CONFIG.minRadiusPx,
+          BEAM_CONFIG.maxRadiusPx
+        );
+
+        const resolvedRadius = customRadiusMax > 0
+          ? Math.max(customRadiusMax, items.length > 1 ? autoRadius : customRadiusMax)
+          : autoRadius;
+
+        return {
+          x: Math.round(centerX * 10) / 10,
+          y: Math.round(centerY * 10) / 10,
+          radius: Math.round(resolvedRadius),
+        };
+      }
+
+      /**
+       * 現在のイベントターゲットが入力・編集可能要素かどうかを判定する。
+       * @param {EventTarget|null} target
+       * @returns {boolean}
+       */
+      function isEditableTarget(target) {
+        if (!(target instanceof HTMLElement)) {
+          return false;
+        }
+        const tag = target.tagName;
+        return (
+          target.isContentEditable ||
+          tag === 'INPUT' ||
+          tag === 'TEXTAREA' ||
+          tag === 'SELECT'
+        );
+      }
+
+      /**
+       * Fluorite スポットライトデッキのメインコントローラー。
+       */
+      class SpotlightDeckController {
+        /**
+         * @param {Document} [doc=document] - 対象ドキュメント
+         */
+        constructor(doc = document) {
+          this.doc = doc;
+          this.viewport = doc.getElementById(DOM_HOOKS.viewportId);
+          this.stage = doc.getElementById(DOM_HOOKS.stageId);
+
+          if (!this.viewport || !this.stage) {
+            throw new Error(
+              `[SpotlightDeckController] 必須要素 (#${DOM_HOOKS.viewportId}, #${DOM_HOOKS.stageId}) が見つかりません。`
+            );
+          }
+
+          this.slides = Array.from(this.stage.querySelectorAll(DOM_HOOKS.slideSelector));
+          if (this.slides.length === 0) {
+            throw new Error(
+              `[SpotlightDeckController] スライド要素 (${DOM_HOOKS.slideSelector}) が1枚も存在しません。`
+            );
+          }
+
+          this.slideCounterEl = doc.getElementById(DOM_HOOKS.slideCounterId);
+          this.stepCounterEl = doc.getElementById(DOM_HOOKS.stepCounterId);
+          this.progressFillEl = doc.getElementById(DOM_HOOKS.progressFillId);
+          this.prevBtnEl = doc.getElementById(DOM_HOOKS.prevBtnId);
+          this.nextBtnEl = doc.getElementById(DOM_HOOKS.nextBtnId);
+          this.editHotzoneEl = doc.getElementById(DOM_HOOKS.editHotzoneId);
+          this.editToggleEl = doc.getElementById(DOM_HOOKS.editToggleId);
+
+          this.currentScale = 1;
+          this.currentSlideIndex = 0;
+          this.currentStep = 1;
+          this.isOverviewForced = false;
+          this.isEditing = false;
+
+          this.lastWheelTimestamp = 0;
+          this.touchStartX = null;
+          this.touchStartY = null;
+          this.hotzoneHideTimerId = null;
+          this.autoAdvanceTimerId = null;
+          this.storageSaveTimerId = null;
+          this.printSnapshot = null;
+
+          this.slideMetaList = [];
+          this.chapterList = [];
+          this.storageKey = this.buildStorageKey();
+
+          this.init();
+        }
+
+        /**
+         * 初期化処理を一括実行する。
+         */
+        init() {
+          this.prepareSlidesMetadata();
+          this.buildAgendaBars();
+          this.buildSlideNumbers();
+          this.restoreSavedEdits();
+          this.setupVideoHelpers();
+          this.bindEvents();
+          this.updateStageScale();
+
+          const initialIndex = this.readSlideIndexFromHash();
+          this.goToSlide(initialIndex, { updateHash: false });
+        }
+
+        /**
+         * ドキュメント固有の localStorage キーを生成する。
+         * @returns {string}
+         */
+        buildStorageKey() {
+          const pathPart = window.location.pathname || 'local-deck';
+          const titlePart = (this.doc.title || 'untitled').trim();
+          return `${STORAGE_KEY_PREFIX}${pathPart}::${titlePart}`;
+        }
+
+        /**
+         * 全スライドのスポットライト設定を解析し、`.spot-beam` を必要に応じて自動生成する。
+         */
+        prepareSlidesMetadata() {
+          this.slideMetaList = this.slides.map((slideEl, slideIndex) => {
+            const beamEl = this.ensureSpotBeam(slideEl);
+            const rawItems = Array.from(slideEl.querySelectorAll(`.${DOM_HOOKS.spotItemClass}`));
+
+            const items = rawItems.map((el) => ({
+              el,
+              rules: parseStepSpec(el.getAttribute('data-spot-step')),
+              customRadius: parseRadiusPx(el.getAttribute('data-spot-radius')),
+            }));
+
+            const steppedItems = items.filter((item) => item.rules.length > 0);
+            const hasSteppedItems = steppedItems.length > 0;
+            const maxItemStep = steppedItems.reduce(
+              (maxVal, item) => Math.max(maxVal, getMaxDefinedStep(item.rules)),
+              0
+            );
+
+            const rawMode = (slideEl.getAttribute('data-spot-mode') || '').trim().toLowerCase();
+            const mode = this.resolveSpotMode(rawMode, hasSteppedItems);
+
+            const startStep = hasSteppedItems
+              ? clampNumber(parseNonNegativeInt(slideEl.getAttribute('data-spot-start'), 1), 0, 1)
+              : 0;
+
+            const hasOverviewStep =
+              hasSteppedItems &&
+              String(slideEl.getAttribute('data-spot-overview')).toLowerCase() === 'true';
+
+            const keepPast =
+              String(slideEl.getAttribute('data-spot-keep')).toLowerCase() === 'true';
+
+            const autoIntervalMs = Math.max(
+              INTERACTION_CONFIG.minAutoIntervalMs,
+              parseNonNegativeInt(
+                slideEl.getAttribute('data-spot-interval'),
+                INTERACTION_CONFIG.defaultAutoIntervalMs
+              )
+            );
+
+            const overviewStep = hasOverviewStep ? maxItemStep + 1 : null;
+            const maxStep = hasSteppedItems
+              ? (hasOverviewStep ? overviewStep : maxItemStep)
+              : 0;
+
+            return {
+              index: slideIndex,
+              slideEl,
+              beamEl,
+              items,
+              hasSteppedItems,
+              mode,
+              startStep,
+              maxItemStep,
+              overviewStep,
+              maxStep,
+              hasOverviewStep,
+              keepPast,
+              autoIntervalMs,
+            };
+          });
+        }
+
+        /**
+         * `data-spot-mode` 属性から有効なモードを決定する。
+         * @param {string} rawMode
+         * @param {boolean} hasSteppedItems
+         * @returns {string|null}
+         */
+        resolveSpotMode(rawMode, hasSteppedItems) {
+          if (rawMode === SPOT_MODES.auto || rawMode === SPOT_MODES.hybrid || rawMode === SPOT_MODES.manual) {
+            return rawMode;
+          }
+          return hasSteppedItems ? SPOT_MODES.manual : null;
+        }
+
+        /**
+         * スライド内に `.spot-beam` が存在しない場合、自動生成して先頭に挿入する。
+         * @param {HTMLElement} slideEl
+         * @returns {HTMLElement}
+         */
+        ensureSpotBeam(slideEl) {
+          let beamEl = slideEl.querySelector(`:scope > .${DOM_HOOKS.spotBeamClass}`);
+          if (!beamEl) {
+            beamEl = this.doc.createElement('div');
+            beamEl.className = DOM_HOOKS.spotBeamClass;
+            beamEl.setAttribute('aria-hidden', 'true');
+            beamEl.setAttribute(DOM_HOOKS.autoGeneratedAttr, 'true');
+            slideEl.insertBefore(beamEl, slideEl.firstChild);
+          }
+          return beamEl;
+        }
+
+        /**
+         * `data-chapter` / `data-chapter-label` を持つスライドから上部 `.agenda` バーを自動構築する。
+         */
+        buildAgendaBars() {
+          const chapterMap = new Map();
+
+          this.slides.forEach((slideEl, index) => {
+            const chapterId = (slideEl.getAttribute('data-chapter') || '').trim();
+            if (!chapterId) {
+              return;
+            }
+            const label = (slideEl.getAttribute('data-chapter-label') || chapterId).trim();
+            if (!chapterMap.has(chapterId)) {
+              chapterMap.set(chapterId, {
+                id: chapterId,
+                label,
+                firstSlideIndex: index,
+              });
+            }
+          });
+
+          this.chapterList = Array.from(chapterMap.values());
+          if (this.chapterList.length === 0) {
+            return;
+          }
+
+          this.slides.forEach((slideEl) => {
+            const activeChapter = (slideEl.getAttribute('data-chapter') || '').trim();
+            if (!activeChapter) {
+              return;
+            }
+
+            const existingAgenda = slideEl.querySelector(`:scope > .${DOM_HOOKS.agendaClass}`);
+            if (existingAgenda) {
+              return;
+            }
+
+            const navEl = this.doc.createElement('nav');
+            navEl.className = DOM_HOOKS.agendaClass;
+            navEl.setAttribute('aria-label', 'セクション目次');
+            navEl.setAttribute(DOM_HOOKS.autoGeneratedAttr, 'true');
+
+            this.chapterList.forEach((chapter) => {
+              const itemEl = this.doc.createElement('button');
+              itemEl.type = 'button';
+              itemEl.className = DOM_HOOKS.agendaItemClass;
+              itemEl.textContent = chapter.label;
+              itemEl.dataset.chapterTarget = chapter.id;
+              if (chapter.id === activeChapter) {
+                itemEl.classList.add(DOM_HOOKS.agendaActiveClass);
+                itemEl.setAttribute('aria-current', 'step');
+              }
+              itemEl.addEventListener('click', (event) => {
+                event.stopPropagation();
+                this.goToSlide(chapter.firstSlideIndex);
+              });
+              navEl.appendChild(itemEl);
+            });
+
+            const beamEl = slideEl.querySelector(`:scope > .${DOM_HOOKS.spotBeamClass}`);
+            if (beamEl && beamEl.nextSibling) {
+              slideEl.insertBefore(navEl, beamEl.nextSibling);
+            } else if (beamEl) {
+              slideEl.appendChild(navEl);
+            } else {
+              slideEl.insertBefore(navEl, slideEl.firstChild);
+            }
+          });
+        }
+
+        /**
+         * 表紙（1枚目）以外の各スライド右下に、スライド番号 `.no` を自動で付ける。
+         * すでに `.no` があるスライドと `data-no="false"` のスライドは対象外。
+         */
+        buildSlideNumbers() {
+          this.slides.forEach((slideEl, index) => {
+            if (index === 0) {
+              return;
+            }
+            if (slideEl.getAttribute(DOM_HOOKS.slideNumberOptOutAttr) === 'false') {
+              return;
+            }
+            if (slideEl.querySelector(`:scope > .${DOM_HOOKS.slideNumberClass}`)) {
+              return;
+            }
+            const numberEl = this.doc.createElement('p');
+            numberEl.className = DOM_HOOKS.slideNumberClass;
+            numberEl.setAttribute('aria-hidden', 'true');
+            numberEl.setAttribute(DOM_HOOKS.autoGeneratedAttr, 'true');
+            numberEl.textContent = String(index + 1);
+            slideEl.appendChild(numberEl);
+          });
+        }
+
+        /**
+         * スライド内の `<video>` 要素に対して読み込み完了・クリック再生トグルを初期化する。
+         */
+        setupVideoHelpers() {
+          const videos = Array.from(this.stage.querySelectorAll('video'));
+          videos.forEach((videoEl) => {
+            const markReady = () => {
+              if (videoEl.parentElement) {
+                videoEl.parentElement.classList.add(DOM_HOOKS.videoReadyClass);
+              }
+            };
+
+            if (videoEl.readyState >= 2) {
+              markReady();
+            } else {
+              videoEl.addEventListener('loadeddata', markReady, { once: true });
+            }
+
+            videoEl.addEventListener('click', (event) => {
+              if (this.isEditing) {
+                return;
+              }
+              event.stopPropagation();
+              if (videoEl.paused) {
+                videoEl.play().catch(() => {});
+              } else {
+                videoEl.pause();
+              }
+            });
+          });
+        }
+
+        /**
+         * アクティブスライドの動画のみ再生し、それ以外の動画を一時停止する。
+         * @param {number} activeIndex
+         */
+        syncSlideVideos(activeIndex) {
+          this.slides.forEach((slideEl, index) => {
+            const videos = slideEl.querySelectorAll('video');
+            videos.forEach((videoEl) => {
+              if (index === activeIndex) {
+                try {
+                  videoEl.currentTime = 0;
+                  videoEl.play().catch(() => {});
+                } catch (_error) {
+                  // 自動再生ポリシーによる拒否は無視する
+                }
+              } else {
+                videoEl.pause();
+              }
+            });
+          });
+        }
+
+        /**
+         * すべてのUI・キーボード・マウス・タッチ・印刷イベントを登録する。
+         */
+        bindEvents() {
+          window.addEventListener('resize', () => {
+            this.updateStageScale();
+            this.refreshCurrentBeamPosition();
+          });
+
+          window.addEventListener('hashchange', () => {
+            const hashIndex = this.readSlideIndexFromHash();
+            if (hashIndex !== this.currentSlideIndex) {
+              this.goToSlide(hashIndex, { updateHash: false });
+            }
+          });
+
+          this.doc.addEventListener('keydown', (event) => this.handleKeyDown(event));
+          this.viewport.addEventListener('wheel', (event) => this.handleWheel(event), { passive: true });
+          this.viewport.addEventListener('touchstart', (event) => this.handleTouchStart(event), { passive: true });
+          this.viewport.addEventListener('touchend', (event) => this.handleTouchEnd(event), { passive: true });
+
+          if (this.prevBtnEl) {
+            this.prevBtnEl.addEventListener('click', () => this.prevStepOrSlide());
+          }
+          if (this.nextBtnEl) {
+            this.nextBtnEl.addEventListener('click', () => this.nextStepOrSlide());
+          }
+
+          this.bindEditHotzoneControls();
+
+          window.addEventListener('beforeprint', () => this.handleBeforePrint());
+          window.addEventListener('afterprint', () => this.handleAfterPrint());
+        }
+
+        /**
+         * 編集ホットゾーンの400ms JSホバー制御と編集トグルボタンを設定する。
+         */
+        bindEditHotzoneControls() {
+          if (this.editToggleEl) {
+            this.editToggleEl.addEventListener('click', (event) => {
+              event.stopPropagation();
+              this.toggleEditMode();
+            });
+          }
+
+          if (!this.editHotzoneEl || !this.editToggleEl) {
+            return;
+          }
+
+          const showToggle = () => {
+            if (this.hotzoneHideTimerId !== null) {
+              window.clearTimeout(this.hotzoneHideTimerId);
+              this.hotzoneHideTimerId = null;
+            }
+            this.editToggleEl.classList.add(DOM_HOOKS.hotzoneVisibleClass);
+          };
+
+          const scheduleHideToggle = () => {
+            if (this.isEditing) {
+              return;
+            }
+            if (this.hotzoneHideTimerId !== null) {
+              window.clearTimeout(this.hotzoneHideTimerId);
+            }
+            this.hotzoneHideTimerId = window.setTimeout(() => {
+              if (!this.isEditing) {
+                this.editToggleEl.classList.remove(DOM_HOOKS.hotzoneVisibleClass);
+              }
+              this.hotzoneHideTimerId = null;
+            }, INTERACTION_CONFIG.hotzoneHideDelayMs);
+          };
+
+          this.editHotzoneEl.addEventListener('mouseenter', showToggle);
+          this.editHotzoneEl.addEventListener('mouseleave', scheduleHideToggle);
+          this.editToggleEl.addEventListener('mouseenter', showToggle);
+          this.editToggleEl.addEventListener('mouseleave', scheduleHideToggle);
+        }
+
+        /**
+         * 1920x1080 ステージをビューポート中央に等倍縮小・拡大配置する。
+         */
+        updateStageScale() {
+          const vw = this.viewport.clientWidth || window.innerWidth;
+          const vh = this.viewport.clientHeight || window.innerHeight;
+          const scale = Math.max(
+            STAGE_CONFIG.minScale,
+            Math.min(vw / STAGE_CONFIG.width, vh / STAGE_CONFIG.height)
+          );
+
+          const offsetX = Math.round((vw - STAGE_CONFIG.width * scale) / 2);
+          const offsetY = Math.round((vh - STAGE_CONFIG.height * scale) / 2);
+
+          this.currentScale = scale;
+          this.stage.style.transformOrigin = '0 0';
+          this.stage.style.transform = `translate(${offsetX}px, ${offsetY}px) scale(${scale})`;
+        }
+
+        /**
+         * URLハッシュ（`#1`〜`#N`）から0始まりのスライド番号を読み取る。
+         * @returns {number}
+         */
+        readSlideIndexFromHash() {
+          const rawHash = window.location.hash.replace(/^#/, '').trim();
+          const slideNumber = parseNonNegativeInt(rawHash, 1);
+          return clampNumber(slideNumber - 1, 0, this.slides.length - 1);
+        }
+
+        /**
+         * URLハッシュを現在のスライド番号（1始まり）へ同期する。
+         */
+        syncHashToCurrentSlide() {
+          const targetHash = `#${this.currentSlideIndex + 1}`;
+          if (window.location.hash !== targetHash) {
+            try {
+              window.history.replaceState(null, '', targetHash);
+            } catch (_error) {
+              window.location.hash = targetHash;
+            }
+          }
+        }
+
+        /**
+         * 指定スライドへ移動し、スポットライトとUIを更新する。
+         * @param {number} index - 移動先の0始まりスライド番号
+         * @param {{ initialStep?: number, useLastStep?: boolean, updateHash?: boolean }} [options]
+         */
+        goToSlide(index, options = {}) {
+          const targetIndex = clampNumber(index, 0, this.slides.length - 1);
+          const meta = this.slideMetaList[targetIndex];
+          const { initialStep, useLastStep = false, updateHash = true } = options;
+
+          this.stopAutoAdvanceTimer();
+          this.isOverviewForced = false;
+          this.currentSlideIndex = targetIndex;
+
+          this.slides.forEach((slideEl, idx) => {
+            const isTarget = idx === targetIndex;
+            slideEl.classList.toggle(DOM_HOOKS.activeClass, isTarget);
+            slideEl.classList.toggle(DOM_HOOKS.activeAliasClass, isTarget);
+            slideEl.classList.toggle(DOM_HOOKS.visibleClass, isTarget);
+            slideEl.setAttribute('aria-hidden', String(!isTarget));
+          });
+
+          if (typeof initialStep === 'number') {
+            this.currentStep = clampNumber(initialStep, 0, meta.maxStep);
+          } else if (useLastStep) {
+            this.currentStep = meta.maxStep;
+          } else {
+            this.currentStep = meta.startStep;
+          }
+
+          this.applySpotlightState(meta, this.currentStep);
+          this.syncSlideVideos(targetIndex);
+          this.updateControlsUI();
+
+          if (updateHash) {
+            this.syncHashToCurrentSlide();
+          }
+
+          this.maybeStartAutoAdvance(meta);
+        }
+
+        /**
+         * 次のスポットライトステップへ進む。最終ステップなら次のスライドへ移動する。
+         */
+        nextStepOrSlide() {
+          const meta = this.slideMetaList[this.currentSlideIndex];
+          this.handleManualInteractionInAutoMode(meta);
+
+          if (this.isOverviewForced) {
+            this.isOverviewForced = false;
+          }
+
+          if (meta.hasSteppedItems && this.currentStep < meta.maxStep) {
+            this.currentStep += 1;
+            this.applySpotlightState(meta, this.currentStep);
+            this.updateControlsUI();
+            return;
+          }
+
+          if (this.currentSlideIndex < this.slides.length - 1) {
+            this.goToSlide(this.currentSlideIndex + 1);
+          }
+        }
+
+        /**
+         * 前のスポットライトステップへ戻る。最初のステップなら前のスライドの最終ステップへ移動する。
+         */
+        prevStepOrSlide() {
+          const meta = this.slideMetaList[this.currentSlideIndex];
+          this.handleManualInteractionInAutoMode(meta);
+
+          if (this.isOverviewForced) {
+            this.isOverviewForced = false;
+          }
+
+          if (meta.hasSteppedItems && this.currentStep > meta.startStep) {
+            this.currentStep -= 1;
+            this.applySpotlightState(meta, this.currentStep);
+            this.updateControlsUI();
+            return;
+          }
+
+          if (this.currentSlideIndex > 0) {
+            this.goToSlide(this.currentSlideIndex - 1, { useLastStep: true });
+          }
+        }
+
+        /**
+         * ステップを飛ばして直接指定スライドへジャンプする（`Shift+Arrow` / `Home` / `End`）。
+         * @param {number} targetIndex
+         */
+        jumpToSlideDirect(targetIndex) {
+          this.goToSlide(targetIndex);
+        }
+
+        /**
+         * 現在スライドのCSSアニメーションを再再生し、ステップを初期値へ戻す（`R` キー）。
+         */
+        replayCurrentSlide() {
+          const meta = this.slideMetaList[this.currentSlideIndex];
+          const { slideEl } = meta;
+
+          this.stopAutoAdvanceTimer();
+          this.isOverviewForced = false;
+
+          slideEl.classList.remove(DOM_HOOKS.visibleClass);
+          // 強制リフローによりCSSアニメーションを先頭から再トリガーする
+          void slideEl.offsetWidth;
+          slideEl.classList.add(DOM_HOOKS.visibleClass);
+
+          this.currentStep = meta.startStep;
+          this.applySpotlightState(meta, this.currentStep);
+          this.updateControlsUI();
+          this.maybeStartAutoAdvance(meta);
+        }
+
+        /**
+         * 現在スライドの全体表示（`.is-overview`）をトグルする（`O` キー）。
+         */
+        toggleOverview() {
+          const meta = this.slideMetaList[this.currentSlideIndex];
+          this.stopAutoAdvanceTimer();
+          this.isOverviewForced = !this.isOverviewForced;
+          this.applySpotlightState(meta, this.currentStep);
+          this.updateControlsUI();
+        }
+
+        /**
+         * 指定スライドのスポットライト状態（要素クラスおよび `.spot-beam` CSS変数）を適用する。
+         * @param {object} meta - スライドメタ情報
+         * @param {number} step - 適用するステップ番号
+         */
+        applySpotlightState(meta, step) {
+          const { slideEl, beamEl, items, hasSteppedItems, overviewStep, keepPast } = meta;
+
+          if (!hasSteppedItems) {
+            slideEl.classList.toggle(DOM_HOOKS.overviewClass, this.isOverviewForced);
+            this.setBeamVars(
+              beamEl,
+              STAGE_CONFIG.centerX,
+              STAGE_CONFIG.centerY,
+              BEAM_CONFIG.overviewRadiusPx,
+              this.isOverviewForced ? BEAM_CONFIG.overviewOpacity : BEAM_CONFIG.hiddenOpacity
+            );
+            return;
+          }
+
+          const isOverviewActive =
+            this.isOverviewForced || (overviewStep !== null && step === overviewStep);
+
+          slideEl.classList.toggle(DOM_HOOKS.overviewClass, isOverviewActive);
+
+          if (isOverviewActive) {
+            items.forEach(({ el }) => {
+              el.classList.remove(DOM_HOOKS.dimClass, DOM_HOOKS.pastClass);
+              el.classList.add(DOM_HOOKS.litClass);
+            });
+            this.setBeamVars(
+              beamEl,
+              STAGE_CONFIG.centerX,
+              STAGE_CONFIG.centerY,
+              BEAM_CONFIG.overviewRadiusPx,
+              BEAM_CONFIG.overviewOpacity
+            );
+            return;
+          }
+
+          if (step === 0) {
+            items.forEach(({ el }) => {
+              el.classList.remove(DOM_HOOKS.litClass, DOM_HOOKS.pastClass);
+              el.classList.add(DOM_HOOKS.dimClass);
+            });
+            this.setBeamVars(
+              beamEl,
+              STAGE_CONFIG.centerX,
+              STAGE_CONFIG.centerY,
+              BEAM_CONFIG.minRadiusPx,
+              BEAM_CONFIG.hiddenOpacity
+            );
+            return;
+          }
+
+          const litItems = [];
+          items.forEach((item) => {
+            const { el, rules } = item;
+            if (rules.length === 0) {
+              return;
+            }
+
+            const isLit = matchesStep(rules, step);
+            const isPast = !isLit && keepPast && hasPassedStep(rules, step);
+
+            el.classList.toggle(DOM_HOOKS.litClass, isLit);
+            el.classList.toggle(DOM_HOOKS.pastClass, isPast);
+            el.classList.toggle(DOM_HOOKS.dimClass, !isLit && !isPast);
+
+            if (isLit) {
+              litItems.push(item);
+            }
+          });
+
+          this.positionBeamForItems(beamEl, litItems);
+        }
+
+        /**
+         * 点灯中 `.spot-item` 群の和集合バウンディングボックスに合わせて `.spot-beam` を配置する。
+         * @param {HTMLElement} beamEl
+         * @param {Array<{ el: HTMLElement, customRadius: number|null }>} litItems
+         */
+        positionBeamForItems(beamEl, litItems) {
+          if (litItems.length === 0) {
+            this.setBeamVars(
+              beamEl,
+              STAGE_CONFIG.centerX,
+              STAGE_CONFIG.centerY,
+              BEAM_CONFIG.minRadiusPx,
+              BEAM_CONFIG.hiddenOpacity
+            );
+            return;
+          }
+
+          const stageRect = this.stage.getBoundingClientRect();
+          const rectItems = litItems.map(({ el, customRadius }) => ({
+            rect: el.getBoundingClientRect(),
+            customRadius,
+          }));
+
+          const geometry = computeUnionBeamGeometry(rectItems, stageRect, this.currentScale);
+          this.setBeamVars(
+            beamEl,
+            geometry.x,
+            geometry.y,
+            geometry.radius,
+            BEAM_CONFIG.defaultOpacity
+          );
+        }
+
+        /**
+         * リサイズ後に現在のスポットライトビーム座標を再計算する。
+         */
+        refreshCurrentBeamPosition() {
+          const meta = this.slideMetaList[this.currentSlideIndex];
+          if (!meta) {
+            return;
+          }
+          this.applySpotlightState(meta, this.currentStep);
+        }
+
+        /**
+         * `.spot-beam` の CSSカスタムプロパティ (`--bx`, `--by`, `--br`, `--bo`) を一括設定する。
+         * @param {HTMLElement} beamEl
+         * @param {number} x
+         * @param {number} y
+         * @param {number} radius
+         * @param {number} opacity
+         */
+        setBeamVars(beamEl, x, y, radius, opacity) {
+          beamEl.style.setProperty(BEAM_CSS_VARS.x, `${x}${BEAM_CONFIG.defaultCssUnit}`);
+          beamEl.style.setProperty(BEAM_CSS_VARS.y, `${y}${BEAM_CONFIG.defaultCssUnit}`);
+          beamEl.style.setProperty(BEAM_CSS_VARS.radius, `${radius}${BEAM_CONFIG.defaultCssUnit}`);
+          beamEl.style.setProperty(BEAM_CSS_VARS.opacity, String(opacity));
+        }
+
+        /**
+         * `auto` / `hybrid` モードの自動ステップ進行タイマーを開始する。
+         * @param {object} meta
+         */
+        maybeStartAutoAdvance(meta) {
+          this.stopAutoAdvanceTimer();
+          if (this.isEditing || !meta.hasSteppedItems) {
+            return;
+          }
+          if (meta.mode !== SPOT_MODES.auto && meta.mode !== SPOT_MODES.hybrid) {
+            return;
+          }
+
+          this.autoAdvanceTimerId = window.setInterval(() => {
+            if (this.isEditing || this.isOverviewForced) {
+              return;
+            }
+            if (this.currentStep < meta.maxStep) {
+              this.currentStep += 1;
+              this.applySpotlightState(meta, this.currentStep);
+              this.updateControlsUI();
+            } else if (meta.mode === SPOT_MODES.auto) {
+              // auto モードは同一スライド内で先頭ステップへループする
+              this.currentStep = meta.startStep;
+              this.applySpotlightState(meta, this.currentStep);
+              this.updateControlsUI();
+            } else {
+              // hybrid モードは最終ステップ到達で自動進行を停止する
+              this.stopAutoAdvanceTimer();
+            }
+          }, meta.autoIntervalMs);
+        }
+
+        /**
+         * `auto` / `hybrid` モード中に手動操作が入った場合、自動進行タイマーを停止する。
+         * @param {object} meta
+         */
+        handleManualInteractionInAutoMode(meta) {
+          if (meta.mode === SPOT_MODES.hybrid || meta.mode === SPOT_MODES.auto) {
+            this.stopAutoAdvanceTimer();
+          }
+        }
+
+        /**
+         * 自動ステップ進行タイマーを解除する。
+         */
+        stopAutoAdvanceTimer() {
+          if (this.autoAdvanceTimerId !== null) {
+            window.clearInterval(this.autoAdvanceTimerId);
+            this.autoAdvanceTimerId = null;
+          }
+        }
+
+        /**
+         * カウンター・プログレスバー・前後ボタンのUI表示を更新する。
+         */
+        updateControlsUI() {
+          const totalSlides = this.slides.length;
+          const currentNumber = this.currentSlideIndex + 1;
+          const meta = this.slideMetaList[this.currentSlideIndex];
+
+          if (this.slideCounterEl) {
+            this.slideCounterEl.textContent = `${currentNumber} / ${totalSlides}`;
+          }
+
+          if (this.stepCounterEl) {
+            if (!meta.hasSteppedItems) {
+              this.stepCounterEl.textContent = '';
+              this.stepCounterEl.hidden = true;
+            } else {
+              const isOverview =
+                this.isOverviewForced ||
+                (meta.overviewStep !== null && this.currentStep === meta.overviewStep);
+              this.stepCounterEl.hidden = false;
+              this.stepCounterEl.textContent = isOverview
+                ? `ALL (${meta.maxItemStep}/${meta.maxItemStep})`
+                : `STEP ${this.currentStep} / ${meta.maxStep}`;
+            }
+          }
+
+          if (this.progressFillEl) {
+            const slideRatio = totalSlides > 1
+              ? this.currentSlideIndex / (totalSlides - 1)
+              : 1;
+            this.progressFillEl.style.width = `${Math.round(slideRatio * 1000) / 10}%`;
+          }
+
+          const isAtVeryStart =
+            this.currentSlideIndex === 0 &&
+            (!meta.hasSteppedItems || this.currentStep <= meta.startStep);
+          const isAtVeryEnd =
+            this.currentSlideIndex === totalSlides - 1 &&
+            (!meta.hasSteppedItems || this.currentStep >= meta.maxStep);
+
+          if (this.prevBtnEl) {
+            this.prevBtnEl.disabled = isAtVeryStart;
+          }
+          if (this.nextBtnEl) {
+            this.nextBtnEl.disabled = isAtVeryEnd;
+          }
+        }
+
+        /**
+         * キーボードショートカットを処理する。
+         * @param {KeyboardEvent} event
+         */
+        handleKeyDown(event) {
+          const isSaveShortcut = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's';
+          if (isSaveShortcut) {
+            event.preventDefault();
+            this.saveCleanHtml();
+            return;
+          }
+
+          if (event.key === 'Escape' && this.isEditing) {
+            event.preventDefault();
+            this.toggleEditMode(false);
+            return;
+          }
+
+          if (this.isEditing || isEditableTarget(event.target)) {
+            return;
+          }
+
+          if (event.metaKey || event.ctrlKey || event.altKey) {
+            return;
+          }
+
+          switch (event.key) {
+            case 'ArrowRight':
+              event.preventDefault();
+              if (event.shiftKey) {
+                this.jumpToSlideDirect(this.currentSlideIndex + 1);
+              } else {
+                this.nextStepOrSlide();
+              }
+              break;
+            case 'ArrowLeft':
+              event.preventDefault();
+              if (event.shiftKey) {
+                this.jumpToSlideDirect(this.currentSlideIndex - 1);
+              } else {
+                this.prevStepOrSlide();
+              }
+              break;
+            case ' ':
+            case 'PageDown':
+            case 'ArrowDown':
+            case 'Enter':
+              event.preventDefault();
+              this.nextStepOrSlide();
+              break;
+            case 'PageUp':
+            case 'ArrowUp':
+            case 'Backspace':
+              event.preventDefault();
+              this.prevStepOrSlide();
+              break;
+            case 'Home':
+              event.preventDefault();
+              this.jumpToSlideDirect(0);
+              break;
+            case 'End':
+              event.preventDefault();
+              this.jumpToSlideDirect(this.slides.length - 1);
+              break;
+            case 'r':
+            case 'R':
+              event.preventDefault();
+              this.replayCurrentSlide();
+              break;
+            case 'o':
+            case 'O':
+              event.preventDefault();
+              this.toggleOverview();
+              break;
+            case 'f':
+            case 'F':
+              event.preventDefault();
+              this.toggleFullscreen();
+              break;
+            case 'e':
+            case 'E':
+              event.preventDefault();
+              this.toggleEditMode();
+              break;
+            default:
+              break;
+          }
+        }
+
+        /**
+         * マウスホイール操作を700msデバウンスでステップ/スライド遷移に割り当てる。
+         * @param {WheelEvent} event
+         */
+        handleWheel(event) {
+          if (this.isEditing || Math.abs(event.deltaY) < 10) {
+            return;
+          }
+          const now = Date.now();
+          if (now - this.lastWheelTimestamp < INTERACTION_CONFIG.wheelDebounceMs) {
+            return;
+          }
+          this.lastWheelTimestamp = now;
+
+          if (event.deltaY > 0) {
+            this.nextStepOrSlide();
+          } else {
+            this.prevStepOrSlide();
+          }
+        }
+
+        /**
+         * タッチ開始座標を記録する。
+         * @param {TouchEvent} event
+         */
+        handleTouchStart(event) {
+          if (this.isEditing || event.touches.length !== 1) {
+            return;
+          }
+          this.touchStartX = event.touches[0].clientX;
+          this.touchStartY = event.touches[0].clientY;
+        }
+
+        /**
+         * 水平スワイプを検出して次/前のステップへ遷移する。
+         * @param {TouchEvent} event
+         */
+        handleTouchEnd(event) {
+          if (this.isEditing || this.touchStartX === null || event.changedTouches.length !== 1) {
+            return;
+          }
+          const deltaX = event.changedTouches[0].clientX - this.touchStartX;
+          const deltaY = event.changedTouches[0].clientY - this.touchStartY;
+
+          this.touchStartX = null;
+          this.touchStartY = null;
+
+          if (Math.abs(deltaX) < INTERACTION_CONFIG.touchSwipeThresholdPx) {
+            return;
+          }
+          if (Math.abs(deltaX) <= Math.abs(deltaY)) {
+            return;
+          }
+
+          if (deltaX < 0) {
+            this.nextStepOrSlide();
+          } else {
+            this.prevStepOrSlide();
+          }
+        }
+
+        /**
+         * フルスクリーン表示を切り替える。
+         */
+        toggleFullscreen() {
+          if (!this.doc.fullscreenElement) {
+            this.viewport.requestFullscreen?.().catch((error) => {
+              console.warn('[SpotlightDeckController] フルスクリーン開始に失敗しました:', error);
+            });
+          } else {
+            this.doc.exitFullscreen?.().catch((error) => {
+              console.warn('[SpotlightDeckController] フルスクリーン解除に失敗しました:', error);
+            });
+          }
+        }
+
+        /**
+         * インライン編集モード (`contenteditable="true"`) を切り替える。
+         * @param {boolean} [forceState] - 明示指定する場合の真偽値
+         */
+        toggleEditMode(forceState) {
+          const nextState = typeof forceState === 'boolean' ? forceState : !this.isEditing;
+          if (nextState === this.isEditing) {
+            return;
+          }
+
+          this.isEditing = nextState;
+          this.doc.body.classList.toggle(DOM_HOOKS.editingBodyClass, this.isEditing);
+
+          if (this.editToggleEl) {
+            this.editToggleEl.setAttribute('aria-pressed', String(this.isEditing));
+            this.editToggleEl.classList.toggle(DOM_HOOKS.hotzoneVisibleClass, this.isEditing);
+          }
+
+          const editableElements = this.getEditableElements();
+          editableElements.forEach((el) => {
+            if (this.isEditing) {
+              el.setAttribute(DOM_HOOKS.editableAttr, 'true');
+            } else {
+              el.removeAttribute(DOM_HOOKS.editableAttr);
+            }
+          });
+
+          if (this.isEditing) {
+            this.stopAutoAdvanceTimer();
+            this.stage.addEventListener('input', this.handleEditableInput);
+          } else {
+            this.stage.removeEventListener('input', this.handleEditableInput);
+            this.persistEditsToStorage();
+            this.refreshCurrentBeamPosition();
+          }
+        }
+
+        /**
+         * 編集入力時のデバウンス自動保存ハンドラ。
+         */
+        handleEditableInput = () => {
+          if (this.storageSaveTimerId !== null) {
+            window.clearTimeout(this.storageSaveTimerId);
+          }
+          this.storageSaveTimerId = window.setTimeout(() => {
+            this.persistEditsToStorage();
+            this.storageSaveTimerId = null;
+          }, INTERACTION_CONFIG.storageSaveDebounceMs);
+        };
+
+        /**
+         * 編集対象となるスライド内テキスト要素を取得する。
+         * @returns {HTMLElement[]}
+         */
+        getEditableElements() {
+          const results = [];
+          this.slides.forEach((slideEl) => {
+            const candidates = slideEl.querySelectorAll(DOM_HOOKS.editableSelector);
+            candidates.forEach((el) => {
+              if (el.closest(`.${DOM_HOOKS.agendaClass}`) || el.closest(`.${DOM_HOOKS.slideNumberClass}`)) {
+                return;
+              }
+              results.push(el);
+            });
+          });
+          return results;
+        }
+
+        /**
+         * 編集内容を localStorage へ保存する。
+         */
+        persistEditsToStorage() {
+          try {
+            const payload = this.getEditableElements().map((el) => el.innerHTML);
+            window.localStorage.setItem(this.storageKey, JSON.stringify(payload));
+          } catch (error) {
+            console.warn('[SpotlightDeckController] localStorage への自動保存に失敗しました:', error);
+          }
+        }
+
+        /**
+         * localStorage に保存済みの編集内容を復元する。
+         */
+        restoreSavedEdits() {
+          try {
+            const raw = window.localStorage.getItem(this.storageKey);
+            if (!raw) {
+              return;
+            }
+            const savedList = JSON.parse(raw);
+            const elements = this.getEditableElements();
+            if (!Array.isArray(savedList) || savedList.length !== elements.length) {
+              return;
+            }
+            elements.forEach((el, idx) => {
+              if (typeof savedList[idx] === 'string') {
+                el.innerHTML = savedList[idx];
+              }
+            });
+          } catch (error) {
+            console.warn('[SpotlightDeckController] localStorage からの復元に失敗しました:', error);
+          }
+        }
+
+        /**
+         * ランタイム状態・自動挿入要素・インラインスタイルを除去したクリーンHTML文字列を生成する。
+         * @returns {string}
+         */
+        buildCleanHtmlString() {
+          const clonedRoot = this.doc.documentElement.cloneNode(true);
+
+          // 編集モード関連のクラスと属性を除去
+          const clonedBody = clonedRoot.querySelector('body');
+          if (clonedBody) {
+            clonedBody.classList.remove(DOM_HOOKS.editingBodyClass);
+          }
+
+          clonedRoot.querySelectorAll(`[${DOM_HOOKS.editableAttr}]`).forEach((el) => {
+            el.removeAttribute(DOM_HOOKS.editableAttr);
+          });
+
+          // 自動生成された .agenda・.spot-beam・.no（スライド番号）を除去
+          clonedRoot
+            .querySelectorAll(
+              `.${DOM_HOOKS.agendaClass}[${DOM_HOOKS.autoGeneratedAttr}="true"], .${DOM_HOOKS.spotBeamClass}[${DOM_HOOKS.autoGeneratedAttr}="true"], .${DOM_HOOKS.slideNumberClass}[${DOM_HOOKS.autoGeneratedAttr}="true"]`
+            )
+            .forEach((el) => el.remove());
+
+          // 既存の .spot-beam に設定されたインラインスタイルを除去
+          clonedRoot.querySelectorAll(`.${DOM_HOOKS.spotBeamClass}`).forEach((el) => {
+            el.removeAttribute('style');
+          });
+
+          // スライド・スポット要素からランタイム用クラスと aria-hidden を除去
+          clonedRoot
+            .querySelectorAll(`${DOM_HOOKS.slideSelector}, .${DOM_HOOKS.spotItemClass}`)
+            .forEach((el) => {
+              RUNTIME_CLEANUP_CLASSES.forEach((cls) => el.classList.remove(cls));
+              el.removeAttribute('aria-hidden');
+            });
+
+          // #deckStage のインライン style を除去
+          const clonedStage = clonedRoot.querySelector(`#${DOM_HOOKS.stageId}`);
+          if (clonedStage) {
+            clonedStage.removeAttribute('style');
+          }
+
+          // 進捗バーやホットゾーンの一時状態を初期化
+          const clonedProgress = clonedRoot.querySelector(`#${DOM_HOOKS.progressFillId}`);
+          if (clonedProgress) {
+            clonedProgress.removeAttribute('style');
+          }
+          const clonedToggle = clonedRoot.querySelector(`#${DOM_HOOKS.editToggleId}`);
+          if (clonedToggle) {
+            clonedToggle.classList.remove(DOM_HOOKS.hotzoneVisibleClass);
+            clonedToggle.removeAttribute('aria-pressed');
+          }
+
+          return `<!DOCTYPE html>\n${clonedRoot.outerHTML}`;
+        }
+
+        /**
+         * クリーンHTMLをファイルとして保存（File System Access API 優先、Blob ダウンロードフォールバック）。
+         */
+        async saveCleanHtml() {
+          const htmlContent = this.buildCleanHtmlString();
+          const suggestedName = this.buildDownloadFilename();
+
+          if (typeof window.showSaveFilePicker === 'function') {
+            try {
+              const handle = await window.showSaveFilePicker({
+                suggestedName,
+                types: [
+                  {
+                    description: 'HTML Presentation',
+                    accept: { 'text/html': ['.html'] },
+                  },
+                ],
+              });
+              const writable = await handle.createWritable();
+              await writable.write(htmlContent);
+              await writable.close();
+              return;
+            } catch (error) {
+              if (error && error.name === 'AbortError') {
+                return;
+              }
+              console.warn('[SpotlightDeckController] showSaveFilePicker 失敗のためフォールバック保存します:', error);
+            }
+          }
+
+          const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const linkEl = this.doc.createElement('a');
+          linkEl.href = url;
+          linkEl.download = suggestedName;
+          this.doc.body.appendChild(linkEl);
+          linkEl.click();
+          linkEl.remove();
+          URL.revokeObjectURL(url);
+        }
+
+        /**
+         * ダウンロード時のファイル名を決定する。
+         * @returns {string}
+         */
+        buildDownloadFilename() {
+          const pathSegment = (window.location.pathname || '').split('/').pop();
+          if (pathSegment && /\.html?$/i.test(pathSegment)) {
+            return decodeURIComponent(pathSegment);
+          }
+          const safeTitle = (this.doc.title || 'fluorite-deck')
+            .replace(/[\\/:*?"<>|]/g, '_')
+            .trim();
+          return `${safeTitle || 'fluorite-deck'}.html`;
+        }
+
+        /**
+         * 印刷前に全スライドをオーバービュー状態にし、ステージのインライン変換を退避する。
+         */
+        handleBeforePrint() {
+          this.stopAutoAdvanceTimer();
+          this.printSnapshot = {
+            slideIndex: this.currentSlideIndex,
+            step: this.currentStep,
+            isOverviewForced: this.isOverviewForced,
+            stageTransform: this.stage.style.transform,
+            stageTransformOrigin: this.stage.style.transformOrigin,
+          };
+
+          this.stage.style.transform = '';
+          this.stage.style.transformOrigin = '';
+
+          this.slideMetaList.forEach((meta) => {
+            meta.slideEl.classList.add(DOM_HOOKS.activeClass, DOM_HOOKS.activeAliasClass, DOM_HOOKS.visibleClass, DOM_HOOKS.overviewClass);
+            meta.items.forEach(({ el }) => {
+              el.classList.remove(DOM_HOOKS.dimClass, DOM_HOOKS.pastClass);
+              el.classList.add(DOM_HOOKS.litClass);
+            });
+          });
+        }
+
+        /**
+         * 印刷後に退避したスライド・ステップ・ステージ拡大率を安全に復元する。
+         */
+        handleAfterPrint() {
+          if (!this.printSnapshot) {
+            return;
+          }
+          const snapshot = this.printSnapshot;
+          this.printSnapshot = null;
+
+          this.stage.style.transform = snapshot.stageTransform;
+          this.stage.style.transformOrigin = snapshot.stageTransformOrigin;
+          this.updateStageScale();
+
+          this.goToSlide(snapshot.slideIndex, {
+            initialStep: snapshot.step,
+            updateHash: false,
+          });
+
+          if (snapshot.isOverviewForced) {
+            this.isOverviewForced = true;
+            this.applySpotlightState(this.slideMetaList[this.currentSlideIndex], this.currentStep);
+            this.updateControlsUI();
+          }
+        }
+      }
+
+      /**
+       * DOM準備完了後にコントローラーを自動起動し、グローバル参照を公開する。
+       */
+      function bootstrapSpotlightDeck() {
+        if (typeof window === 'undefined' || typeof document === 'undefined') {
+          return;
+        }
+        const initController = () => {
+          try {
+            window.fluoriteDeck = new SpotlightDeckController(document);
+          } catch (error) {
+            console.error(error.message || error);
+          }
+        };
+
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', initController, { once: true });
+        } else {
+          initController();
+        }
+      }
+
+      // Node.js テスト環境での単体テスト用エクスポート
+      if (typeof module !== 'undefined' && module.exports) {
+        module.exports = {
+          STAGE_CONFIG,
+          BEAM_CONFIG,
+          INTERACTION_CONFIG,
+          SPOT_MODES,
+          DOM_HOOKS,
+          parseStepToken,
+          parseStepSpec,
+          matchesStep,
+          hasPassedStep,
+          getMaxDefinedStep,
+          parseRadiusPx,
+          computeUnionBeamGeometry,
+          SpotlightDeckController,
+        };
+      } else {
+        bootstrapSpotlightDeck();
+      }
+    })();
+    /* ▲ spotlight-controller.js ここまで ▲ */
+  </script>
+</body>
+</html>

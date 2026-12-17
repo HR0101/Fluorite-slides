@@ -1,0 +1,440 @@
+# Fluorite Spotlight Themes & Typography Guide
+
+黒背景 × スポットライト演出に特化した 5 つの厳選ダークテーマと、1920×1080 固定ステージ向け日本語・英語タイポグラフィ設計ガイド。
+すべてのテーマは `viewport-base.css` の `:root` トークンを上書きする `[data-theme="..."]` CSS ブロックとして、そのままコピー＆ペーストして利用できる。
+
+---
+
+## 1. 光学カラー設計の原則（Anti-Slop ルール）
+
+Fluorite の視覚設計は「暗闇のステージに物理的な光線を当てる」光学モデルに基づく。いわゆる AI 生成スライドに頻出する汎用デザイン（AI Slop）を徹底的に排除する。
+
+### 禁止事項（DO NOT USE）
+- **ネオンパープル／ピンクのグラデーション（Neon Purple/Pink Slop）**: `#6366f1`、`#8b5cf6`、`#a855f7`、`#ec4899` などの汎用インディゴ・マゼンタ系グラデーション、および紫〜シアン間の派手なグラデーション文字。
+- **過度なグラスモーフィズムと発光シャドウ**: 強すぎる `backdrop-filter: blur()` や、カード外周をぐるりと囲む派手な `box-shadow` ネオン発光。
+- **多色アクセントの同時使用**: 1 枚のスライド内で複数の有彩色アクセントを競合させない。光の色相はテーマの単一光源（`--spot-rgb`）＋要所の光軸（`--beam-accent`）の最大 2 系統までに抑える。
+- **CSS 負値関数の無括弧記述**: `-clamp(...)` や `-var(...)` はブラウザで無効化されるため、負値を使う場合は必ず `calc(-1 * ...)` でラップする。
+
+### 推奨する光学表現
+- **漆黒ではなく微細な色味を持つ深暗背景**: `#050505`〜`#0a0708` の帯域で光源色と同系統の極微細な色温度を与え、光を当てた際の黒浮きと不自然な分離を防ぐ。
+- **上辺ヘアラインの反射光**: サーフェス（`--surface`）はベタ塗りの枠線ではなく、上辺の細いハイライト（`0 -1px 0 0 rgba(255, 255, 255, 0.35)` 〜 `0.65`）と上端からの弱い放射グラデーションで「上から光が当たっている質感」を表現する。
+- **明転と暗転の落差で視線を誘導する**: 枠線や背景色で強調する代わりに、非フォーカス要素を `--dim-opacity: 0.14` に落とし、フォーカス要素だけを `opacity: 1` とスポットライトで浮かび上がらせる。
+
+---
+
+## 2. 共通 CSS トークン契約（`viewport-base.css` 連携）
+
+各テーマは `<html data-theme="...">` または `<body data-theme="...">`、あるいは個別 `.slide[data-theme="..."]` に指定することで `viewport-base.css` の `:root` 変数を安全に上書きする。
+
+| トークン | 役割 | 設計基準 |
+| :--- | :--- | :--- |
+| `--bg-void` | ステージ外周（レターボックス余白）の背景色 | `--slide-bg` より一段暗く、ステージ境界を自然に沈める |
+| `--slide-bg` | 1920×1080 ステージ本体の背景色 | 輝度 0.5% 以下の極暗背景（`#050505`〜`#0a0708`） |
+| `--ink` | 主要テキスト・見出し色（明転時） | `--slide-bg` に対して WCAG コントラスト比 **18:1 以上** |
+| `--mute` | 補足テキスト・ラベル・軸目盛り色 | `--slide-bg` に対して WCAG AAA（**7:1 以上**）を確保 |
+| `--dim-opacity` | 暗転（非フォーカス）要素の不透明度 | 原則 `0.14`（背景合成後コントラスト比約 `1.36:1`〜`1.40:1`） |
+| `--hair` | 1px 罫線・区切り線・カード枠線 | 視界を邪魔しない極低不透明度（約 `0.11`〜`0.14`） |
+| `--surface` | カード・ウィンドウプレート・コード領域の面色 | `--slide-bg` よりわずかに明るい暗面（`+5`〜`+10` 明度差） |
+| `--spot-rgb` | スポットライト光源の RGB カンマ区切り値 | `rgba(var(--spot-rgb), alpha)` で任意の強度を生成 |
+| `--spot-core` | スポットライト中心部の発光色（強） | 光源直下・フォーカス中心のハイライト（alpha `0.24`〜`0.30`） |
+| `--spot-mid` | スポットライト中間減衰域の発光色（中） | 放射 45%〜50% 付近の柔らかい広がり（alpha `0.11`〜`0.16`） |
+| `--spot-edge` | スポットライト外縁部の余光色（弱） | 背景へ溶け込む直前の微光（alpha `0.04`〜`0.06`） |
+| `--beam-accent` | 要所の光軸・重要 KPI・アクティブ指標のアクセント色 | 1 スライドあたり面積比 5% 未満の要所のみに限定使用 |
+
+### スポットライト描画の基本パターン
+
+```css
+.spotlight-backdrop {
+  background:
+    radial-gradient(
+      closest-side,
+      var(--spot-core) 0%,
+      var(--spot-mid) 45%,
+      var(--spot-edge) 75%,
+      transparent 100%
+    );
+}
+
+.stage-surface {
+  background:
+    radial-gradient(
+      120% 80% at 50% 0%,
+      var(--spot-edge) 0%,
+      transparent 65%
+    ),
+    var(--surface);
+  border: 1px solid var(--hair);
+  box-shadow: 0 -1px 0 0 rgba(var(--spot-rgb), 0.35);
+}
+
+.lit {
+  opacity: var(--dim-opacity);
+  transition: opacity 480ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lit.visible,
+.lit.is-active {
+  opacity: 1;
+}
+```
+
+---
+
+## 3. 厳選 5 ダークテーマ定義
+
+### Theme 1: Fluorite Ice（デフォルト・`fluorite-ice`）
+
+Linear 風の極限ミニマル設計。`#08090a` の漆黒に光学アイスホワイト（`223, 232, 255`）の冷徹なスポットライトを落とし、最重要の光軸やハイライト数値のみ `#ffd23f` で一点突破する。迷った場合はまず本テーマを採用する。
+
+- **適した用途**: プロダクト紹介、技術アーキテクチャ解説、四半期成果報告、汎用ビジネスプレゼン
+- **光軸運用**: 通常はアイスホワイト光のみで完結させ、`--beam-accent`（`#ffd23f`）は 1 スライドにつき 1 箇所の決定的指標・矢印・現在地マーカーに限定する。
+
+```css
+:root,
+[data-theme="fluorite-ice"] {
+  --bg-void: #040506;
+  --slide-bg: #08090a;
+  --ink: #f7f8f8;
+  --mute: #9a9fa8;
+  --dim-opacity: 0.14;
+  --hair: rgba(255, 255, 255, 0.11);
+  --surface: #0f1013;
+  --spot-rgb: 223, 232, 255;
+  --spot-core: rgba(223, 232, 255, 0.28);
+  --spot-mid: rgba(223, 232, 255, 0.14);
+  --spot-edge: rgba(223, 232, 255, 0.05);
+  --beam-accent: #ffd23f;
+}
+```
+
+---
+
+### Theme 2: Amber Stage（`amber-stage`）
+
+`#090807` の深炭背景に、劇場のタングステン灯を思わせる温かみのあるアンバー光（`255, 210, 125`）を照射するテーマ。冷たすぎない上質な重厚感があり、意思決定層向けの報告や空間・クラフト系の発表に最適。
+
+- **適した用途**: エグゼクティブ報告、経営会議、建築・空間デザイン、ブランドストーリー、デザインレビュー
+- **光軸運用**: 光源自体に十分な色温度があるため、`--beam-accent`（`#ffb94d`）はタイムラインの節目や重要結論の下線・ラベルなど静かな強調に留める。
+
+```css
+[data-theme="amber-stage"] {
+  --bg-void: #050404;
+  --slide-bg: #090807;
+  --ink: #faf6f0;
+  --mute: #a89f93;
+  --dim-opacity: 0.14;
+  --hair: rgba(255, 236, 204, 0.12);
+  --surface: #13110e;
+  --spot-rgb: 255, 210, 125;
+  --spot-core: rgba(255, 210, 125, 0.26);
+  --spot-mid: rgba(255, 210, 125, 0.13);
+  --spot-edge: rgba(255, 210, 125, 0.05);
+  --beam-accent: #ffb94d;
+}
+```
+
+---
+
+### Theme 3: Emerald Optical（`emerald-optical`）
+
+`#060a09` の極暗フォレストブラックに、精密光学機器のレーザーやオシロスコープを連想させるエメラルド光（`110, 235, 190`）を組み合わせたテーマ。高い可読性と分析的なシャープさを両立する。
+
+- **適した用途**: ソフトウェアエンジニアリング、インフラ／SRE、セキュリティ監査、データ分析・ベンチマーク発表
+- **光軸運用**: コードブロックのアクティブ行、スループット改善幅、正常系・通過ゲートの指標に `--beam-accent`（`#4ce0a8`）を充てる。
+
+```css
+[data-theme="emerald-optical"] {
+  --bg-void: #030605;
+  --slide-bg: #060a09;
+  --ink: #f2faf7;
+  --mute: #8fa8a0;
+  --dim-opacity: 0.14;
+  --hair: rgba(180, 245, 220, 0.12);
+  --surface: #0b1210;
+  --spot-rgb: 110, 235, 190;
+  --spot-core: rgba(110, 235, 190, 0.24);
+  --spot-mid: rgba(110, 235, 190, 0.12);
+  --spot-edge: rgba(110, 235, 190, 0.045);
+  --beam-accent: #4ce0a8;
+}
+```
+
+---
+
+### Theme 4: Crimson Keynote（`crimson-keynote`）
+
+`#0a0708` の深黒に、彩度を抑えたディープレッド／コーラル光（`255, 115, 130`）と高コントラストな白文字を組み合わせたキーノート向けテーマ。緊張感と推進力を出しつつ、警告色のような刺々しさを避けている。
+
+- **適した用途**: プロダクトローンチ、スタートアップピッチ、課題提起・変革提案、重要マイルストーン発表
+- **光軸運用**: 課題のボトルネック、転換点となる数値、CTA（行動喚起）のフォーカスリングに `--beam-accent`（`#ff6476`）をピンポイントで使用する。
+
+```css
+[data-theme="crimson-keynote"] {
+  --bg-void: #050304;
+  --slide-bg: #0a0708;
+  --ink: #faf5f6;
+  --mute: #a8969a;
+  --dim-opacity: 0.14;
+  --hair: rgba(255, 210, 216, 0.12);
+  --surface: #140e10;
+  --spot-rgb: 255, 115, 130;
+  --spot-core: rgba(255, 115, 130, 0.25);
+  --spot-mid: rgba(255, 115, 130, 0.12);
+  --spot-edge: rgba(255, 115, 130, 0.045);
+  --beam-accent: #ff6476;
+}
+```
+
+---
+
+### Theme 5: Monochrome Editorial（`monochrome-editorial`）
+
+`#050505` の無彩色ブラックに純白光（`255, 255, 255`）のみを用いるストイックな設計。色相ノイズを完全にゼロにすることで、数式・図版・写真・引用文そのものの輪郭とコントラストを際立たせる。
+
+- **適した用途**: 論文発表、ゼミ輪講、数理・理論解説、写真／映像ポートフォリオ、タイポグラフィ主体の発表
+- **光軸運用**: `--beam-accent` も純白（`#ffffff`）とし、強調は色相ではなく「輝度差・ウェイト差・余白・暗転（`--dim-opacity: 0.14`）」のみで制御する。
+
+```css
+[data-theme="monochrome-editorial"] {
+  --bg-void: #000000;
+  --slide-bg: #050505;
+  --ink: #fafafa;
+  --mute: #9c9c9c;
+  --dim-opacity: 0.14;
+  --hair: rgba(255, 255, 255, 0.13);
+  --surface: #0e0e0e;
+  --spot-rgb: 255, 255, 255;
+  --spot-core: rgba(255, 255, 255, 0.24);
+  --spot-mid: rgba(255, 255, 255, 0.11);
+  --spot-edge: rgba(255, 255, 255, 0.04);
+  --beam-accent: #ffffff;
+}
+```
+
+### テーマ選定クイックガイド
+
+| テーマ ID | 光源色 (`--spot-rgb`) | 光軸 (`--beam-accent`) | 推奨シーン |
+| :--- | :--- | :--- | :--- |
+| `fluorite-ice` | `223, 232, 255` | `#ffd23f` | 汎用デフォルト、Linear 風ミニマル、成果報告 |
+| `amber-stage` | `255, 210, 125` | `#ffb94d` | エグゼクティブ報告、建築、デザインレビュー |
+| `emerald-optical` | `110, 235, 190` | `#4ce0a8` | エンジニアリング、セキュリティ、データ分析 |
+| `crimson-keynote` | `255, 115, 130` | `#ff6476` | プロダクトローンチ、ピッチ、課題提起 |
+| `monochrome-editorial` | `255, 255, 255` | `#ffffff` | 論文発表、ゼミ輪講、写真ポートフォリオ |
+
+---
+
+## 4. 日本語・英語タイポグラフィ設計ガイド
+
+### 4.1 フォントペアリングとオフライン耐性
+
+単一 HTML スライドは学会会場や会議室のオフライン環境でも即座に表示できる必要がある。Google Fonts は**任意（非ブロッキング読み込み）**とし、未接続時でも字幅・ウェイト・縦リズムが崩れないシステムフォントフォールバックを必ず定義する。
+
+#### 任意の Google Fonts 非同期読み込み（`<head>` 内）
+描画をブロックせず、オフライン時は即座にローカルフォントへフォールバックする記述パターン:
+
+```html
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link
+  rel="stylesheet"
+  media="print"
+  onload="this.media='all'"
+  href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;700&display=swap"
+>
+<noscript>
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;700&display=swap"
+  >
+</noscript>
+```
+
+#### 本番デッキの標準：使う文字だけを書体ごと埋め込む（完全オフライン）
+上の Google Fonts リンクは**予備**です。ネットの無い会場でも書体が崩れないよう，納品するデッキでは「デッキ内で使う文字だけを残した woff2」を base64 の `@font-face` として `<style>` 先頭へ埋め込みます（1ウェイトあたり数十〜数百 KB）。
+
+1. 書体は再配布できるライセンスのものを使う（IBM Plex Sans JP・Noto Sans JP などの OFL）。**macOS 内蔵のヒラギノなどは埋め込み不可**。
+2. `fonttools` と `brotli` を入れる（`pip install fonttools brotli`）。
+3. 次のスクリプトで，デッキで表示される文字だけを残して `@font-face` を出力する（本文・`data-chapter-label` などの属性値・CSS の `content:`・半角英数記号を対象。`.ttc` は第5引数にフォント番号）。可変フォント（Noto Sans JP など）は，重みに `"100 900"` のように範囲を渡すと1つの `@font-face` で全ウェイトを賄える。
+
+```python
+"""python3 embed-font.py deck.html SomeFont-Bold.otf 700 'Deck Sans' > font.css
+可変フォントは重みに "100 900" のような範囲を渡す"""
+import base64, io, re, sys
+from html.parser import HTMLParser
+from fontTools import subset
+from fontTools.ttLib import TTFont
+
+ASCII = ''.join(chr(c) for c in range(0x20, 0x7F))  # JS が後から入れる数字・英字（STEP 1 / 4 など）の保険
+
+class Text(HTMLParser):
+  def __init__(self): super().__init__(); self.chars = set(); self.skip = 0
+  def handle_starttag(self, t, a):
+    if t in ('style', 'script'): self.skip += 1
+    for _, v in a:  # data-chapter-label（アジェンダが JS で作る）や aria-label など，属性にだけある文字
+      if v: self.chars.update(v)
+  def handle_endtag(self, t):
+    if t in ('style', 'script') and self.skip: self.skip -= 1
+  def handle_data(self, d):
+    if not self.skip: self.chars.update(d)
+
+def main(deckPath, fontPath, weight, family, fontNumber=0):
+  source = open(deckPath, encoding='utf-8').read()
+  parser = Text(); parser.feed(source)
+  for m in re.finditer(r"content:\s*(?:\"([^\"]*)\"|'([^']*)')", re.sub(r'base64,[A-Za-z0-9+/=]+', '', source)):
+    parser.chars.update(m.group(1) or m.group(2))  # CSS の content: "…" の文字
+  text = ''.join(sorted(c for c in parser.chars if not c.isspace())) + ASCII
+  options = subset.Options(); options.flavor = 'woff2'; options.layout_features = ['*']
+  font = TTFont(fontPath, fontNumber=int(fontNumber))
+  sub = subset.Subsetter(options); sub.populate(text=text); sub.subset(font)
+  buf = io.BytesIO(); font.flavor = 'woff2'; font.save(buf)
+  b64 = base64.b64encode(buf.getvalue()).decode('ascii')
+  print(f"@font-face{{font-family:'{family}';font-weight:{weight};src:url(data:font/woff2;base64,{b64}) format('woff2')}}")
+
+if __name__ == '__main__':
+  if len(sys.argv) < 5: sys.exit(__doc__)
+  main(*sys.argv[1:])
+```
+
+4. 出力した `@font-face` を `<style>` の先頭に貼り，`--font-body` などの先頭に `'Deck Sans'` を足す。**本文を編集（`E` キー）して文字を足したら，手順3をやり直す**（足した文字だけ書体が変わるのを防ぐ）。
+5. `validate-deck.py` の項目8が，埋め込み済みなら「Webフォントのリンクは予備のみ」で PASS，未埋め込みなら WARN を出す。
+
+#### フォントスタック定義（欧文優先 → 和文フォールバック）
+欧文・数字に `Inter` を優先適用し、日本語グリフのみ `Noto Sans JP` / `Hiragino Kaku Gothic ProN` へ自然にフォールバックさせることで、日英混植時の数字バランスと見出しの締まりを両立する。
+
+```css
+:root {
+  --font-sans:
+    "Inter",
+    "Noto Sans JP",
+    "Hiragino Kaku Gothic ProN",
+    "Hiragino Sans",
+    "Yu Gothic UI",
+    "Meiryo",
+    system-ui,
+    -apple-system,
+    sans-serif;
+
+  --font-display:
+    "Inter",
+    "Noto Sans JP",
+    "Hiragino Kaku Gothic ProN",
+    "Hiragino Sans",
+    system-ui,
+    sans-serif;
+
+  --font-mono:
+    "JetBrains Mono",
+    "SF Mono",
+    "Cascadia Mono",
+    "Menlo",
+    "Consolas",
+    "Noto Sans JP",
+    monospace;
+}
+```
+
+### 4.2 1920×1080 固定ステージの推奨サイズ階層
+
+1920×1080 固定ステージ（`transform: scale(...)` でビューポートへフィット）では、`vw`/`vh` ではなく確定した `px` 値で設計することで、画面サイズが変わっても改行位置と文字比率が完全に保たれる。
+
+| 役割 | 推奨サイズ | ウェイト | 行間 (`line-height`) | 字間 (`letter-spacing`) | 用途・備考 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **カバータイトル** | `76px`〜`96px` | `700` | `1.08`〜`1.15` | `-0.03em` | 表紙・セクション扉の主見出し（2行以内） |
+| **スライド見出し** | `48px`〜`60px` | `700` | `1.15`〜`1.22` | `-0.02em` | 各スライドの主張・結論タイトル（1〜2行） |
+| **本文** | `24px`〜`28px` | `400`〜`500` | `1.55`〜`1.68` | `0`〜`0.01em` | 解説テキスト・箇条書き（1行 28〜36 文字目安） |
+| **キャプション / ラベル** | `16px`〜`18px` | `500`〜`600` | `1.40`〜`1.50` | `0.04em`〜`0.08em` | 注釈・出典・セクションタグ・図表ラベル（16px 未満は原則禁止） |
+| **KPI 数字** | `84px`〜`120px` | `600`〜`700` | `0.95`〜`1.05` | `-0.04em` | 成果指標・ベンチマーク値（必ず `tabular-nums` を指定） |
+
+### 4.3 日本語・数字組版の必須 CSS ルール
+
+```css
+.slide {
+  font-family: var(--font-sans);
+  font-size: 26px;
+  line-height: 1.6;
+  color: var(--ink);
+  word-break: auto-phrase;
+  line-break: strict;
+  overflow-wrap: anywhere;
+  font-kerning: normal;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.slide h1,
+.slide .cover-title {
+  font-family: var(--font-display);
+  font-size: 84px;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.slide h2,
+.slide .slide-title {
+  font-family: var(--font-display);
+  font-size: 52px;
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.slide .caption,
+.slide .eyebrow {
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: 0.06em;
+  color: var(--mute);
+}
+
+.slide .kpi-value,
+.slide td.num,
+.slide .slide-number {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+}
+
+.slide .kpi-value {
+  font-family: var(--font-display);
+  font-size: 104px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+```
+
+- **和文の自然な改行**: `word-break: auto-phrase;`（対応ブラウザで文節改行）と `line-break: strict;`（禁則処理の厳格化）を併用する。
+- **見出しのバランス**: `text-wrap: balance;` により、2 行見出しの最終行に 1〜2 文字だけが孤立するのを防ぐ。
+- **数字の等幅揃え**: KPI、表の数値列、ページ番号には必ず `font-variant-numeric: tabular-nums;` を適用し、桁ズレとアニメーション時の横揺れを防ぐ。
+
+---
+
+## 5. WCAG 2.1 コントラスト設計と視線誘導
+
+Fluorite のコントラスト設計は、「**明転時の絶対的な可読性（14:1 以上）**」と「**暗転時の意図的な低コントラスト（`--dim-opacity: 0.14`）**」の二層構造で成り立つ。
+
+### 5.1 全 5 テーマの WCAG 2.1 実測コントラスト比
+
+| テーマ ID | 背景 (`--slide-bg`) | 明転本文 (`--ink`) | 補助文字 (`--mute`) | 光軸 (`--beam-accent`) | 暗転時 (`opacity: 0.14` 合成色) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `fluorite-ice` | `#08090a` | `#f7f8f8` (**18.73:1** / AAA) | `#9a9fa8` (**7.50:1** / AAA) | `#ffd23f` (**13.80:1** / AAA) | `#292a2b` (**1.39:1** 意図的暗転) |
+| `amber-stage` | `#090807` | `#faf6f0` (**18.59:1** / AAA) | `#a89f93` (**7.67:1** / AAA) | `#ffb94d` (**11.72:1** / AAA) | `#2b2928` (**1.38:1** 意図的暗転) |
+| `emerald-optical` | `#060a09` | `#f2faf7` (**18.76:1** / AAA) | `#8fa8a0` (**7.84:1** / AAA) | `#4ce0a8` (**11.88:1** / AAA) | `#272c2a` (**1.40:1** 意図的暗転) |
+| `crimson-keynote` | `#0a0708` | `#faf5f6` (**18.59:1** / AAA) | `#a8969a` (**7.16:1** / AAA) | `#ff6476` (**7.01:1** / AAA) | `#2c2829` (**1.38:1** 意図的暗転) |
+| `monochrome-editorial` | `#050505` | `#fafafa` (**19.53:1** / AAA) | `#9c9c9c` (**7.42:1** / AAA) | `#ffffff` (**20.38:1** / AAA) | `#272727` (**1.36:1** 意図的暗転) |
+
+### 5.2 二層コントラストによる視線誘導メカニズム
+
+1. **明転時（フォーカス中・`opacity: 1`）**:
+   - 全テーマで `--ink` は **18.59:1〜19.53:1**（設計下限 `14:1` を大幅に超過）、`--mute` もすべて **7.16:1〜7.84:1**（WCAG AAA 基準 `7:1` 以上）を満たす。
+   - 照明の落ちた発表会場でも、逆に明るい会議室のプロジェクター環境でも、文字のエッジが潰れず遠距離から即座に判読できる。
+   - スポットライト直下（`--spot-core` が背景に重なる領域）でも、`--spot-core` の不透明度を `0.24`〜`0.28` に制限しているため、`--ink` とのコントラスト比は依然として **10:1 以上（AAA）** を維持する。
+2. **暗転時（非フォーカス・`--dim-opacity: 0.14`）**:
+   - 未登場または説明済み要素を `opacity: 0.14` へ落とすと、背景合成後のコントラスト比は **1.36:1〜1.40:1** になる。
+   - 「そこに要素が存在する構造（文脈・全体像）」だけは観客の周辺視野に残しつつ、文字を読もうとする意識を自動的に遮断し、明転している要素（`18.5:1+`）との **約 13 倍以上のコントラスト落差** によって強制的に視線を一点へ誘導する。
+3. **アクセシビリティ・印刷時のセーフティ**:
+   - `--dim-opacity: 0.14` はあくまで**プレゼンテーション進行中の演出状態**であり、最終状態・配布 PDF・印刷時（`@media print`）には `.lit { opacity: 1 !important; }` で全要素を明転状態へ復帰させること。
+   - `@media (prefers-reduced-motion: reduce)` 環境では明転トランジション時間を短縮し、視線誘導の明暗コントラスト自体は維持する。
