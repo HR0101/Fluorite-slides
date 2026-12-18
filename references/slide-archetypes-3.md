@@ -296,7 +296,7 @@
 
 ### デザイン上のコツ
 - 主役数値は **3〜4 桁以内**（`94%`, `3.4x`, `-82%`）。長い金額や桁数が多い場合は補助ストリップに回します。
-- `data-theme="graphite-mono-bold"` や `slate-instrument` と `data-backdrop="dot-matrix"` を組み合わせると圧倒的な計器感が出ます。
+- `data-theme="graphite-mono-bold"` や `slate-instrument` と組み合わせると計器感のある締まった表紙になります。
 
 ---
 
@@ -839,7 +839,7 @@
   data-spot-style="spotlight-cone">
 
   <header class="slide-head r-mask">
-    <h2>検知から完全復旧まで、わずか 14 分で収束</h2>
+    <h2>検知から正常復旧まで、わずか 14 分で収束</h2>
   </header>
 
   <div class="vt-wrap">

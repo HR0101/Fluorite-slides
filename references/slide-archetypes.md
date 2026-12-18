@@ -982,7 +982,7 @@
   width: 4px;
   transform: translateX(-50%);
   background: linear-gradient(180deg, transparent 0%, var(--glow-gold-soft) 18%, var(--glow-gold) 55%, transparent 100%);
-  box-shadow: 0 0 28px 6px #ffd23f66;
+  box-shadow: none;
   clip-path: inset(0 -40px 100% -40px);
   transition: clip-path 1.2s var(--ease-expo) 0.45s;
   z-index: 3;

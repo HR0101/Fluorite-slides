@@ -18,7 +18,7 @@
       --stage-h: 1080px;
 
       /* サーフェス & タイポグラフィカラー */
-      --bg-void: #040505;
+      --bg-void: #040507;
       --slide-bg: #08090a;
       --ink: #f7f8f8;
       --mute: #9a9fa8;
@@ -30,7 +30,7 @@
       --surface: #ffffff0a;
 
       /* スポットライト光彩 */
-      --spot-rgb: 240, 242, 245;
+      --spot-rgb: 223, 232, 255;
       --spot-core: rgba(var(--spot-rgb), 0.24);
       --spot-mid: rgba(var(--spot-rgb), 0.10);
       --spot-edge: rgba(var(--spot-rgb), 0.42);
@@ -42,7 +42,7 @@
       --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
       /* アーキタイプ（slide-archetypes.md）が参照する共通トークン。未宣言だと box-shadow や transition が無効になる */
-      --glow-cool: #e6e9ee;
+      --glow-cool: #cfdcff;
       --glow-gold: #ffd23f;
       --glow-gold-soft: #ffe48f;
       --edge-light: 0 0 0 1px #ffffff24, 0 -1px 0 #ffffffa6, 0 -12px 64px -8px color-mix(in srgb, var(--glow-cool) 30%, transparent);
@@ -1509,11 +1509,10 @@
       display: inline-flex;
       align-items: center;
       gap: 12px;
-      font-family: var(--font-mono);
-      font-size: 16px;
-      letter-spacing: 0.14em;
-      color: var(--ice-tint);
-      text-transform: uppercase;
+      font-family: var(--font-body);
+      font-size: 18px;
+      letter-spacing: 0.04em;
+      color: var(--mute);
       margin-bottom: 18px;
     }
 
@@ -1549,9 +1548,9 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-family: var(--font-mono);
-      font-size: 16px;
-      letter-spacing: 0.14em;
+      font-family: var(--font-body);
+      font-size: 18px;
+      letter-spacing: 0.04em;
       color: var(--faint);
     }
 
@@ -1561,10 +1560,10 @@
     }
 
     .cover-eyebrow {
-      font-family: var(--font-mono);
-      font-size: 17px;
-      letter-spacing: 0.18em;
-      color: var(--ice-tint);
+      font-family: var(--font-body);
+      font-size: 20px;
+      letter-spacing: 0.04em;
+      color: var(--mute);
       margin-bottom: 28px;
     }
 
@@ -1621,10 +1620,10 @@
     }
 
     .pillar-index {
-      font-family: var(--font-mono);
-      font-size: 16px;
-      letter-spacing: 0.14em;
-      color: var(--ice-tint);
+      font-family: var(--font-body);
+      font-size: 18px;
+      letter-spacing: 0.04em;
+      color: var(--mute);
       margin-bottom: 24px;
     }
 
@@ -1688,12 +1687,12 @@
       align-self: flex-start;
       padding: 6px 14px;
       border-radius: 999px;
-      background: rgba(207, 224, 255, 0.08);
-      border: 1px solid rgba(207, 224, 255, 0.18);
-      font-family: var(--font-mono);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--hair);
+      font-family: var(--font-body);
       font-size: 18px;
-      letter-spacing: 0.1em;
-      color: var(--ice-tint);
+      letter-spacing: 0.04em;
+      color: var(--ink);
       margin-bottom: 24px;
     }
 
@@ -1748,10 +1747,10 @@
     }
 
     .closing-eyebrow {
-      font-family: var(--font-mono);
-      font-size: 16px;
-      letter-spacing: 0.2em;
-      color: var(--ice-tint);
+      font-family: var(--font-body);
+      font-size: 18px;
+      letter-spacing: 0.04em;
+      color: var(--mute);
       margin-bottom: 28px;
     }
 
@@ -1802,7 +1801,7 @@
         <div class="slide-inner">
           <div class="cover-top r">
             <span>第 0 章</span>
-            <span>FLUORITE ICE // 1920×1080</span>
+            <span>発表資料</span>
           </div>
 
           <div class="cover-center">

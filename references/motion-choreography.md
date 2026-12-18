@@ -1458,7 +1458,7 @@ PDF印刷時および OS の視差効果軽減設定時には、すべてのア�
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(130, 224, 255, 0.72) 28%,
+    rgba(var(--spot-rgb, 223, 232, 255), 0.72) 28%,
     var(--ink) 50%,
     color-mix(in srgb, var(--beam-accent, #ffd23f) 78%, transparent) 72%,
     transparent 100%

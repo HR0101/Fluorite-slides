@@ -748,7 +748,7 @@
 }
 .arch-chart .ch-bar.hl .ch-col {
   background: var(--glow-gold);
-  box-shadow: 0 0 48px #ffd23f44;
+  box-shadow: none;
 }
 .arch-chart .ch-bar.hl em,
 .arch-chart .ch-bar.hl b {

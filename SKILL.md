@@ -125,17 +125,17 @@ description: |
 2. **テーマ（16種）・造形（5系統）・背景質感（7種）**を確定する（一覧は `spotlight-themes.md`）。
    - ゴシック系（Noto Sans JP）: `fluorite-ice`（既定）/ `amber-stage` / `emerald-optical` / `crimson-keynote` / `monochrome-editorial`
    - 書体の声を変えるもの: `noir-editorial`（明朝）/ `cyan-terminal`（日本語等幅）/ `copper-forge`（極太ゴシック）/ `moss-observatory`（明朝＋ゴシック）/ `silver-fog`（細ゴシック）
-   - 深色ステージ＆造形一体型: `cobalt-blueprint`（設計図）/ `burgundy-salon`（サロン）/ `slate-instrument`（計器）/ `deep-teal-lab`（ラボ）/ `sumi-gold-craft`（墨と金箔）/ `graphite-mono-bold`（極太）
+   - 深色ステージ＆造形一体型: `cobalt-blueprint`（濃紺設計図）/ `burgundy-salon`（深臙脂サロン）/ `slate-instrument`（スレート計器）/ `deep-teal-lab`（深海ラボ）/ `sumi-gold-craft`（墨と金箔）/ `graphite-mono-bold`（グラファイト極太）
    - 造形 (`data-surface`): `optical` / `architect` / `instrument` / `editorial` / `monolith`
    - 背景質感 (`data-backdrop`): 既定は `void`（なし）。`dot-matrix` / `arch-grid` / `scanlines` / `editorial-columns` / `radial-rings` / `diagonal-hatch` は方眼・ドットなどの装飾なので，ユーザーが求めたときだけ使う
 3. **光の文法（10種）・ビーム形状（6種）・スライド切替（7種）を決める**（`motion-choreography.md` §7・§8）。テーマの既定を使い、1スライドに追加で足す光の文法は1種まで。
-4. **ベースキャンバス**: **全テーマ共通の無彩色の黒**（`--slide-bg: #08090a`、面 `#101112`、線は白 11%、文字は白 `#f7f8f8`）。背景・面・線・スポットの光に色味を持たせない（紺・緑・えんじ・茶の背景は AI 感が出る）。テーマごとに変えるのは書体の声・造形・光の文法と，**光が当たる 1 か所に使う強調色（`--beam-accent`、彩度を抑えた 1 色）**だけ。純黒 `#000` は避ける。
+4. **ベースキャンバス**: `#050505`〜`#0e0f10` の、テーマごとの**単色深暗背景**（漆黒・濃紺・深緑・深臙脂・墨・スレート。純黒 `#000` にしない）。背景にグラデーションやオーロラ塗りを敷かず、光はスポットライト（`.spot-beam` / `.light-*`）の単色減衰だけに留める。
 5. **厳格なアンチパターン（禁止事項）**:
-   - 汎用AIスライドにありがちな紫〜青のグラデーション背景・虹色アクセント・過剰なネオン発光（`box-shadow` の乱発）。
+   - 汎用AIスライドにありがちなグラデーション背景（`linear-gradient` / オーロラ・メッシュ背景）・虹色アクセント・過剰なネオン発光（`box-shadow` / `drop-shadow` の乱発）・過度なグラスモーフィズム（強すぎる `backdrop-filter: blur()`）。
    - 情報を囲うだけの無意味な実線ボーダーやカード枠の乱用（必要な場合も極細ヘアライン `--hair` に留める）。
    - 長文の箇条書き（1項目は簡潔なフレーズに抑え、数値は `font-variant-numeric: tabular-nums`、日本語は `word-break: auto-phrase; line-break: strict;` を適用）。
    - 1デッキの中でテーマを混ぜる（テーマは1デッキ1つ。混ぜたいときは色と書体を別々に選ぶ）。
-   - **AI っぽさ**: 背景の色味・色付きの発光枠・ネオン縁・2色以上のグラデーション・グラデーション文字・グリッドやドットの背景装飾・画面に出るテーマ名や型名（`cobalt-blueprint / architect` のようなラベル）・番号付きの英語見出し（`25 / LINE TREND TRACE`）・広い字間の小さい大文字ラベル・16px 未満の文字・宣伝調のコピー。強調は 1 スライドに 1 か所の面または線で示す（検証の 13 項目目が警告する）。
+   - **AI っぽさ**: スライド／ステージのグラデーション背景・2色以上の色相遷移グラデーション・グラデーション文字（`background-clip: text`）・カードやグラフの色付きネオン発光枠・過剰な `backdrop-filter: blur()`・既定でのグリッドやドット背景装飾・画面に出るテーマ名や型名（`cobalt-blueprint / architect` のようなラベル）・番号付きの英語見出し（`25 / LINE TREND TRACE`）・広い字間の小さい大文字ラベル・16px 未満の文字・宣伝調のコピー。強調は 1 スライドに 1 か所の単色面または線で示す（検証の 13 項目目が警告する）。
    - 「AI っぽさを消す」考え方（強調を 1 つに絞る，発光・グラデーションを使わない，画面に出す文字は実際の言葉だけ，など）は Damir Sokolovsky 氏（[@heydamir](https://x.com/heydamir)）の `unslop`（CC BY 4.0）を参考にしています．
 
 ---

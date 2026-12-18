@@ -10,7 +10,7 @@
   --stage-h: 1080px;
 
   /* サーフェス & タイポグラフィカラー */
-  --bg-void: #040505;
+  --bg-void: #040507;
   --slide-bg: #08090a;
   --ink: #f7f8f8;
   --mute: #9a9fa8;
@@ -22,7 +22,7 @@
   --surface: #ffffff0a;
 
   /* スポットライト光彩 */
-  --spot-rgb: 240, 242, 245;
+  --spot-rgb: 223, 232, 255;
   --spot-core: rgba(var(--spot-rgb), 0.24);
   --spot-mid: rgba(var(--spot-rgb), 0.10);
   --spot-edge: rgba(var(--spot-rgb), 0.42);
@@ -34,7 +34,7 @@
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
   /* アーキタイプ（slide-archetypes.md）が参照する共通トークン。未宣言だと box-shadow や transition が無効になる */
-  --glow-cool: #e6e9ee;
+  --glow-cool: #cfdcff;
   --glow-gold: #ffd23f;
   --glow-gold-soft: #ffe48f;
   --edge-light: 0 0 0 1px #ffffff24, 0 -1px 0 #ffffffa6, 0 -12px 64px -8px color-mix(in srgb, var(--glow-cool) 30%, transparent);
