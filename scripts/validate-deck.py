@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 from dataclasses import dataclass, field
+import colorsys
 from html.parser import HTMLParser
 from pathlib import Path
 import re
@@ -624,8 +625,111 @@ def check_archetype_rhythm(parser: DeckHTMLParser) -> CheckResult:
     return CheckResult(12, name, "PASS", f"{len(archs)} 枚・{len(distinct)} 種類の型で，連続や偏りなし")
 
 
+# --- 13 項目目: AI っぽさ（色味・グラデーション文字・内部ラベル・小さい文字） ---
+MAX_BG_SATURATION = 0.45        # 背景・面のトークンの彩度（HSV）の上限．暗い色は HLS の彩度が高く出るので HSV で測る
+MAX_SPOT_SATURATION = 0.35      # スポットの光の彩度の上限
+MIN_BODY_FONT_PX = 16           # スライド本文の文字サイズの下限（お手本の最小は 21px）
+MAX_REPORTED_SAMPLES = 3        # 警告に例として挙げる件数
+BG_TOKEN_NAMES = ("--slide-bg", "--bg-void", "--surface")
+# テーマ・既定値を宣言するセレクタだけ（:root / html / [data-theme="…"]）．子孫を含むセレクタは対象外
+THEME_SCOPE_PART_RE = re.compile(r"^(?::root|html)?(?:\[data-theme=[^\]]+\])?$")
+CHROME_SELECTOR_RE = re.compile(r"deck-controls|edit-|nav-btn|agenda|hotzone|counter|progress|\.no\b|speaker|print", re.IGNORECASE)
+DEFAULT_SLIDE_SELECTOR_RE = re.compile(r"(?:^|[\s,>])\.slide(?:\.[a-zA-Z0-9_-]+)*$")
+HEX_COLOR_RE = re.compile(r"#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b")
+GRADIENT_TEXT_RE = re.compile(r"(?:-webkit-)?background-clip\s*:\s*text|-webkit-text-fill-color\s*:\s*transparent", re.IGNORECASE)
+# 画面に出る内部ラベル: 「cobalt-blueprint / architect / arch-grid」や「25 / LINE TREND TRACE」
+INTERNAL_KEBAB_LABEL_RE = re.compile(r">\s*[a-z][a-z0-9]*(?:-[a-z0-9]+)+ / [a-z0-9][a-z0-9\- ]*(?: / [a-z0-9\-]+)*\s*<")
+NUMBERED_CAPS_LABEL_RE = re.compile(r">\s*\d{1,2}(?:-[A-Z]+)? / [A-Z][A-Za-z0-9&; \-]{3,}\s*<")
+SCRIPT_STYLE_RE = re.compile(r"<(script|style)\b.*?</\1>", re.IGNORECASE | re.DOTALL)
+VIOLET_HUE_RANGE = (250.0, 330.0)  # 紫〜マゼンタの色相（度）
+VIOLET_MIN_SATURATION = 0.5
+
+
+def hex_to_hsv(raw: str) -> Tuple[float, float, float]:
+    """#rgb / #rrggbb を (色相[度], 彩度, 明度) へ変換する。"""
+    digits = raw if len(raw) == 6 else "".join(c * 2 for c in raw)
+    r, g, b = (int(digits[i : i + 2], 16) / 255 for i in (0, 2, 4))
+    h, s, v = colorsys.rgb_to_hsv(r, g, b)
+    return h * 360.0, s, v
+
+
+def is_theme_scope(selector: str) -> bool:
+    """セレクタが :root / html / [data-theme="…"]（カンマ区切り可）だけで構成されているか。"""
+    parts = [p.strip() for p in selector.split(",")]
+    return all(p and THEME_SCOPE_PART_RE.match(p) for p in parts)
+
+
+def check_ai_look(raw_html: str, all_css: str) -> CheckResult:
+    """Check 13: 背景の色味・紫系グラデーション・グラデーション文字・内部ラベル・小さい文字を警告する（常に WARN どまり）。"""
+    name = "AI っぽさ（色味・ラベル・文字）"
+    problems: List[str] = []
+    rules = extract_css_rules_outside_print(all_css)
+
+    # 背景・面のトークン: [data-theme] は定義ごとに確認し，:root / html / .slide は後に書かれた値が有効なので最後の宣言で判定する
+    tinted: List[str] = []
+    last_default: Dict[str, Tuple[str, str]] = {}
+    for selector, body in rules:
+        sel = selector.strip()
+        is_theme_block = "[data-theme" in sel and is_theme_scope(sel)
+        if not (is_theme_block or is_theme_scope(sel) or DEFAULT_SLIDE_SELECTOR_RE.search(sel)):
+            continue
+        for token in BG_TOKEN_NAMES:
+            for m in re.finditer(r"(%s)\s*:\s*([^;]+);" % re.escape(token), body):
+                hm = HEX_COLOR_RE.search(m.group(2))
+                if not hm:
+                    continue
+                if is_theme_block:
+                    if hex_to_hsv(hm.group(1))[1] > MAX_BG_SATURATION:
+                        tinted.append(f"{sel[:30]} {token}")
+                else:
+                    last_default[token] = (sel, hm.group(1))
+        sm = re.search(r"--spot-rgb\s*:\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)", body)
+        if sm and (is_theme_block or is_theme_scope(sel)):
+            r, g, b = (int(v) / 255 for v in sm.groups())
+            if colorsys.rgb_to_hsv(r, g, b)[1] > MAX_SPOT_SATURATION:
+                tinted.append(f"{sel[:30]} --spot-rgb")
+    for token, (sel, hexc) in last_default.items():
+        if hex_to_hsv(hexc)[1] > MAX_BG_SATURATION:
+            tinted.append(f"{sel[:30]} {token}")
+    if tinted:
+        problems.append(f"背景・面・光に色味がある（{', '.join(tinted[:MAX_REPORTED_SAMPLES])}{' ほか' if len(tinted) > MAX_REPORTED_SAMPLES else ''}）")
+
+    if GRADIENT_TEXT_RE.search(all_css):
+        problems.append("グラデーション文字（background-clip: text）がある")
+
+    for gm in GRADIENT_BLOCK_RE.finditer(all_css):
+        hit = False
+        for hm in HEX_COLOR_RE.finditer(gm.group(0)):
+            h, sat, _v = hex_to_hsv(hm.group(1))
+            if VIOLET_HUE_RANGE[0] <= h <= VIOLET_HUE_RANGE[1] and sat >= VIOLET_MIN_SATURATION:
+                hit = True
+        if hit:
+            problems.append("紫〜マゼンタ系のグラデーションがある")
+            break
+
+    visible = SCRIPT_STYLE_RE.sub("", raw_html)
+    labels = INTERNAL_KEBAB_LABEL_RE.findall(visible) + NUMBERED_CAPS_LABEL_RE.findall(visible)
+    if labels:
+        sample = "、".join(x.strip("> <")[:36] for x in labels[:MAX_REPORTED_SAMPLES])
+        problems.append(f"画面にテーマ名・型名・番号付き英語見出しが出ている（{len(labels)} 件: {sample}）")
+
+    small: List[str] = []
+    for selector, body in rules:
+        if CHROME_SELECTOR_RE.search(selector):
+            continue
+        for m in re.finditer(r"font-size\s*:\s*(\d+(?:\.\d+)?)px", body):
+            if float(m.group(1)) < MIN_BODY_FONT_PX:
+                small.append(f"{selector.strip().splitlines()[-1][:28]} {m.group(1)}px")
+    if small:
+        problems.append(f"{MIN_BODY_FONT_PX}px 未満の文字がある（{len(small)} 件: {', '.join(small[:MAX_REPORTED_SAMPLES])}）")
+
+    if problems:
+        return CheckResult(13, name, "WARN", "；".join(problems) + "（無彩色の黒・光は白・強調色は 1 色・画面に出す文字は実際の資料の言葉だけ。SKILL.md Phase 3）")
+    return CheckResult(13, name, "PASS", "背景は無彩色，内部ラベル・グラデーション文字・小さすぎる文字なし")
+
+
 def validate_file(path: Path) -> Tuple[bool, List[CheckResult]]:
-    """Run all 12 checks against a single HTML file."""
+    """Run all 13 checks against a single HTML file."""
     if not path.is_file():
         return False, [
             CheckResult(0, "ファイル読み込み", "FAIL", f"ファイルが見つかりません: {path}")
@@ -657,6 +761,7 @@ def validate_file(path: Path) -> Tuple[bool, List[CheckResult]]:
         check_hotzone_timer(parser),
         check_active_alias(parser, all_css),
         check_archetype_rhythm(parser),
+        check_ai_look(raw_html, all_css),
     ]
 
     passed = all(r.status != "FAIL" for r in results)

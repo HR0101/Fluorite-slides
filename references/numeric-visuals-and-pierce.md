@@ -51,7 +51,6 @@ python3 scripts/visual-check.py path/to/deck.html --sheet preview-check.png
   <div class="light-dawn" style="--d: 1.2s" aria-hidden="true"></div>
 
   <header class="slide-head r-mask">
-    <span class="kicker">01 / VOLUME SURGE</span>
     <h2>問い合わせは 2 年で約 2 倍。<br><em>やり方は、手作業のまま</em></h2>
   </header>
 
@@ -98,10 +97,10 @@ python3 scripts/visual-check.py path/to/deck.html --sheet preview-check.png
 }
 .arch-unit-surge .us-amt small {
   display: block;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 26px;
   font-weight: 500;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   color: var(--mute);
   margin-bottom: 14px;
 }
@@ -152,8 +151,8 @@ python3 scripts/visual-check.py path/to/deck.html --sheet preview-check.png
   transform: translateX(calc(var(--k) * 32px));
 }
 .arch-unit-surge .us-rods b.new {
-  background: linear-gradient(180deg, var(--ink) 0%, var(--beam-accent) 100%);
-  box-shadow: 0 0 18px color-mix(in srgb, var(--beam-accent) 32%, transparent);
+  background: var(--beam-accent);
+  box-shadow: none;
   transform: translateX(880px);
 }
 .arch-unit-surge.is-active .us-rods b.old {
@@ -209,7 +208,6 @@ python3 scripts/visual-check.py path/to/deck.html --sheet preview-check.png
   data-spot-style="band">
 
   <header class="slide-head r-mask">
-    <span class="kicker">02 / QUANTIFIED PAIN</span>
     <h2>5 人から 38 件の声。困りごとは、数字で表せる</h2>
   </header>
 
@@ -243,9 +241,9 @@ python3 scripts/visual-check.py path/to/deck.html --sheet preview-check.png
   z-index: 2;
 }
 .arch-tile-tally .tt-grp {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 20px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   color: var(--mute);
   padding: 18px 0 10px;
 }
@@ -364,7 +362,6 @@ python3 scripts/visual-check.py path/to/deck.html --sheet preview-check.png
   data-spot-style="column">
 
   <header class="slide-head r-mask">
-    <span class="kicker">03 / HIDDEN SCALE</span>
     <h2>いまの手作業にかかる時間は、全社で約 10 人分</h2>
   </header>
 
@@ -549,9 +546,9 @@ python3 scripts/visual-check.py path/to/deck.html --sheet preview-check.png
 .arch-dual-units .du-sep { background: var(--hair); }
 .arch-dual-units .du-col { display: flex; flex-direction: column; }
 .arch-dual-units .du-tag {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 20px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   color: var(--mute);
   margin: 0 0 8px;
 }
@@ -695,7 +692,6 @@ python3 scripts/visual-check.py path/to/deck.html --sheet preview-check.png
   data-spot-style="frame">
 
   <header class="slide-head r-mask">
-    <span class="kicker">04 / TRANSPARENT BREAKDOWN</span>
     <h2>内訳が見えれば、この問い合わせは不要だった</h2>
   </header>
 
@@ -823,7 +819,7 @@ python3 scripts/visual-check.py path/to/deck.html --sheet preview-check.png
 }
 .arch-equation-bar.is-active .eb-bar-slice {
   transform: none;
-  box-shadow: 0 0 56px 14px color-mix(in srgb, var(--beam-accent) 55%, transparent);
+  box-shadow: none;
 }
 .arch-equation-bar .eb-cap {
   position: absolute;
@@ -900,7 +896,6 @@ python3 scripts/visual-check.py path/to/deck.html --sheet preview-check.png
   <div class="sp-halo" aria-hidden="true"></div>
 
   <header class="slide-head r-mask">
-    <span class="kicker">05 / UNIFIED ARCHITECTURE</span>
     <h2>3 つの業務が、<br>共通キー 1 つで貫通する</h2>
   </header>
 
@@ -1009,7 +1004,7 @@ python3 scripts/visual-check.py path/to/deck.html --sheet preview-check.png
   top: 52px;
   width: 280px;
   height: 2px;
-  background: linear-gradient(90deg, rgba(var(--spot-rgb), 0.35), var(--beam-accent));
+  background: linear-gradient(90deg, transparent, var(--beam-accent));
   transform: scaleX(0);
   transform-origin: right center;
   transition: transform 0.6s var(--ease-expo) 0.15s;
@@ -1053,7 +1048,7 @@ python3 scripts/visual-check.py path/to/deck.html --sheet preview-check.png
   border-radius: 16px;
   transform: rotateX(62deg) rotateZ(-35deg);
   background:
-    radial-gradient(circle 280px at 310px 305px, color-mix(in srgb, var(--beam-accent) 26%, transparent) 0%, transparent 72%),
+    radial-gradient(circle 280px at 310px 305px, rgba(var(--spot-rgb), 0.12) 0%, transparent 72%),
     linear-gradient(155deg, rgba(var(--spot-rgb), 0.16) 0%, rgba(16, 20, 30, 0.94) 55%, rgba(8, 10, 16, 0.98) 100%);
   border: 1.5px solid rgba(var(--spot-rgb), 0.36);
   padding: 24px 28px;
@@ -1077,9 +1072,9 @@ python3 scripts/visual-check.py path/to/deck.html --sheet preview-check.png
 }
 .arch-stack-pierce .sp-ui-bar span {
   margin-left: 12px;
-  font-family: var(--font-mono);
-  font-size: 16px;
-  letter-spacing: 0.16em;
+  font-family: var(--font-body);
+  font-size: 20px;
+  letter-spacing: 0.04em;
   color: var(--ink);
   opacity: 0.85;
 }
@@ -1109,7 +1104,7 @@ python3 scripts/visual-check.py path/to/deck.html --sheet preview-check.png
 }
 .arch-stack-pierce .sp-ui-bars span {
   border-radius: 6px 6px 0 0;
-  background: linear-gradient(180deg, var(--beam-accent), rgba(var(--spot-rgb), 0.25));
+  background: linear-gradient(180deg, var(--beam-accent), transparent);
 }
 .arch-stack-pierce .sp-ui-bars span:nth-child(1) { height: 42%; }
 .arch-stack-pierce .sp-ui-bars span:nth-child(2) { height: 64%; }
@@ -1133,7 +1128,7 @@ python3 scripts/visual-check.py path/to/deck.html --sheet preview-check.png
   width: 220px;
   height: 220px;
   border-radius: 50%;
-  background: radial-gradient(circle, #fffdf5e6 0%, color-mix(in srgb, var(--beam-accent) 55%, transparent) 22%, transparent 68%);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.28) 22%, transparent 68%);
 }
 .arch-stack-pierce .sp-src::after {
   content: "";
@@ -1144,7 +1139,7 @@ python3 scripts/visual-check.py path/to/deck.html --sheet preview-check.png
   height: 24px;
   border-radius: 50%;
   background: #ffffff;
-  box-shadow: 0 0 0 3px var(--beam-accent), 0 0 32px 8px var(--beam-accent);
+  box-shadow: 0 0 0 3px var(--beam-accent);
 }
 .arch-stack-pierce .sp-key-pill {
   position: absolute;
@@ -1162,8 +1157,8 @@ python3 scripts/visual-check.py path/to/deck.html --sheet preview-check.png
   position: absolute;
   left: 1237px;
   width: 6px;
-  background: linear-gradient(180deg, #ffffff, var(--beam-accent));
-  box-shadow: 0 0 0 1.5px rgba(8, 9, 13, 0.5), 0 0 22px 4px color-mix(in srgb, var(--beam-accent) 68%, transparent);
+  background: var(--ink);
+  box-shadow: 0 0 0 1.5px rgba(8, 9, 13, 0.5);
   clip-path: inset(0 -40px 100% -40px);
   transition: clip-path 0.55s cubic-bezier(0.5, 0, 0.8, 0.6) calc(0.65s + var(--k) * 0.42s);
 }
@@ -1191,7 +1186,7 @@ python3 scripts/visual-check.py path/to/deck.html --sheet preview-check.png
   border-radius: 50%;
   border: 4px solid var(--beam-accent);
   background: color-mix(in srgb, var(--beam-accent) 22%, transparent);
-  box-shadow: 0 0 18px 2px color-mix(in srgb, var(--beam-accent) 60%, transparent);
+  box-shadow: none;
 }
 .arch-stack-pierce .sp-ring::after {
   content: "";

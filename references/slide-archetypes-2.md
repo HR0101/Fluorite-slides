@@ -25,8 +25,8 @@
 }
 :is(.arch-matrix, .arch-flow, .arch-chart, .arch-gallery, .arch-code, .arch-orbit, .arch-wall, .arch-faq, .arch-team) .kicker {
   display: block;
-  font-size: 18px;
-  letter-spacing: 0.2em;
+  font-size: 20px;
+  letter-spacing: 0.04em;
   color: var(--mute);
   margin-bottom: 12px;
 }
@@ -116,7 +116,7 @@
   bottom: 120px;
   margin: 0;
   font-size: 22px;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.04em;
   color: var(--mute);
 }
 ```
@@ -223,7 +223,7 @@
 }
 .arch-quote .qt-role {
   font-size: 22px;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.04em;
   color: var(--mute);
 }
 ```
@@ -257,7 +257,7 @@
   <div class="dv-line" aria-hidden="true"></div>
 
   <div class="dv-copy">
-    <p class="eyebrow r" style="--d:0.5s">CHAPTER 03</p>
+    <p class="eyebrow r" style="--d:0.5s">第 3 章</p>
     <h2 class="dv-title r" style="--d:0.65s">検証</h2>
     <p class="dv-sub r" style="--d:0.85s">数字で確かめ，まだ確かめていない点も明示する</p>
   </div>
@@ -305,7 +305,7 @@
 }
 .arch-divider .eyebrow {
   font-size: 22px;
-  letter-spacing: 0.3em;
+  letter-spacing: 0.04em;
   color: var(--mute);
   margin: 0 0 20px;
 }
@@ -353,7 +353,6 @@
   <div class="light-noon" aria-hidden="true"></div>
 
   <header class="slide-head r">
-    <span class="kicker">13 / COMPARISON</span>
     <h2>3 つの方式を，4 つの観点で比べる</h2>
   </header>
 
@@ -431,7 +430,7 @@
 .arch-matrix .mx-headrow {
   height: 72px;
   font-size: 24px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   color: var(--mute);
 }
 .arch-matrix .mx-headrow span {
@@ -498,7 +497,6 @@
   <div class="light-dawn" aria-hidden="true"></div>
 
   <header class="slide-head r">
-    <span class="kicker">14 / PIPELINE</span>
     <h2>依頼が届いてから，反映されるまで</h2>
   </header>
 
@@ -656,7 +654,6 @@
   <div class="light-noon" aria-hidden="true"></div>
 
   <header class="slide-head r">
-    <span class="kicker">15 / TREND</span>
     <h2>月ごとの処理件数は，10 月に最大になった</h2>
   </header>
 
@@ -750,7 +747,7 @@
   color: var(--mute);
 }
 .arch-chart .ch-bar.hl .ch-col {
-  background: linear-gradient(180deg, var(--glow-gold) 0%, #ffd23f22 100%);
+  background: var(--glow-gold);
   box-shadow: 0 0 48px #ffd23f44;
 }
 .arch-chart .ch-bar.hl em,
@@ -781,8 +778,8 @@
 }
 .arch-chart .ch-call-k {
   display: block;
-  font-size: 18px;
-  letter-spacing: 0.18em;
+  font-size: 20px;
+  letter-spacing: 0.04em;
   color: var(--glow-gold-soft);
   margin-bottom: 8px;
 }
@@ -833,7 +830,6 @@
   <div class="light-dawn" aria-hidden="true"></div>
 
   <header class="slide-head r">
-    <span class="kicker">16 / SCREENS</span>
     <h2>操作画面の 3 つの場面</h2>
   </header>
 
@@ -878,7 +874,7 @@
   align-items: center;
   justify-content: center;
   font-size: 26px;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.04em;
   color: var(--mute);
   transition: box-shadow 0.65s var(--ease-expo);
 }
@@ -932,7 +928,6 @@
   <div class="light-pool" aria-hidden="true"></div>
 
   <header class="slide-head r">
-    <span class="kicker">17 / RUN</span>
     <h2>検証スクリプトの実行結果</h2>
   </header>
 
@@ -994,7 +989,7 @@
 .arch-code .cd-bar span {
   margin-left: 16px;
   font-family: var(--font-mono);
-  font-size: 18px;
+  font-size: 20px;
   color: var(--mute);
 }
 .arch-code .cd-body {
@@ -1048,8 +1043,8 @@
 }
 .arch-code .cd-note span {
   display: block;
-  font-size: 18px;
-  letter-spacing: 0.18em;
+  font-size: 20px;
+  letter-spacing: 0.04em;
   color: var(--mute);
   margin-bottom: 8px;
 }
@@ -1084,7 +1079,6 @@
   <div class="light-calm" aria-hidden="true"></div>
 
   <header class="slide-head r">
-    <span class="kicker">18 / ECOSYSTEM</span>
     <h2>1 つの基盤が，5 つの部門をつなぐ</h2>
   </header>
 
@@ -1227,7 +1221,6 @@
   <div class="light-noon" aria-hidden="true"></div>
 
   <header class="slide-head r">
-    <span class="kicker">19 / SCORECARD</span>
     <h2>12 の指標で見る，運用 6 か月の状態</h2>
   </header>
 
@@ -1396,9 +1389,9 @@
   height: 140px;
 }
 .arch-faq .fq-n {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 22px;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.04em;
   color: var(--mute);
 }
 .arch-faq .fq-t {
@@ -1466,7 +1459,6 @@
   <div class="light-dawn" aria-hidden="true"></div>
 
   <header class="slide-head r">
-    <span class="kicker">21 / TEAM</span>
     <h2>4 人の役割分担</h2>
   </header>
 
@@ -1538,7 +1530,7 @@
 .arch-team .tm-role {
   margin: 0 0 14px;
   font-size: 22px;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.04em;
   color: var(--glow-gold-soft);
 }
 .arch-team .tm-duty {

@@ -11,12 +11,13 @@ Fluorite の視覚設計は「暗闇のステージに物理的な光線を当�
 
 ### 禁止事項（DO NOT USE）
 - **ネオンパープル／ピンクのグラデーション（Neon Purple/Pink Slop）**: `#6366f1`、`#8b5cf6`、`#a855f7`、`#ec4899` などの汎用インディゴ・マゼンタ系グラデーション、および紫〜シアン間の派手なグラデーション文字。
+- **背景の色味と色付きの発光**: 紺・えんじ・深緑・茶などの背景、背景全面の色付きウォッシュ、色付きの発光枠・ネオン縁。発光は中立の白だけにする。
 - **過度なグラスモーフィズムと発光シャドウ**: 強すぎる `backdrop-filter: blur()` や、カード外周をぐるりと囲む派手な `box-shadow` ネオン発光。
 - **多色アクセントの同時使用**: 1 枚のスライド内で複数の有彩色アクセントを競合させない。光の色相はテーマの単一光源（`--spot-rgb`）＋要所の光軸（`--beam-accent`）の最大 2 系統までに抑える。
 - **CSS 負値関数の無括弧記述**: `-clamp(...)` や `-var(...)` はブラウザで無効化されるため、負値を使う場合は必ず `calc(-1 * ...)` でラップする。
 
 ### 推奨する光学表現
-- **漆黒ではなく微細な色味を持つ深暗背景**: `#050505`〜`#0e0f10`（無彩色・濃紺・深緑・深臙脂・墨黒）の帯域で光源色と同系統の極微細な色温度を与え、光を当てた際の黒浮きと不自然な分離を防ぐ。
+- **無彩色の深暗背景**: 背景・面・線・文字は全テーマ共通の無彩色ランプ（`--slide-bg: #08090a`、`--surface: #101112`、`--hair: rgba(255,255,255,0.11)`）を使い、色味を与えない。背景が青・緑・えんじ・茶に見えるデッキは AI 感が出る。色はスポットの白と、光が当たる 1 か所の強調色（`--beam-accent`）だけに使う。
 - **上辺ヘアラインの反射光**: サーフェス（`--surface`）はベタ塗りの枠線ではなく、上辺の細いハイライト（`0 -1px 0 0 rgba(255, 255, 255, 0.35)` 〜 `0.65`）と上端からの弱い放射グラデーションで「上から光が当たっている質感」を表現する。
 - **明転と暗転の落差で視線を誘導する**: 枠線や背景色で強調する代わりに、非フォーカス要素を `--dim-opacity: 0.14` に落とし、フォーカス要素だけを `opacity: 1` とスポットライトで浮かび上がらせる。
 
@@ -32,7 +33,7 @@ Fluorite の視覚設計は「暗闇のステージに物理的な光線を当�
 | `--slide-bg` | 1920×1080 ステージ本体の背景色 | 輝度 0.5% 以下の極暗背景（`#050505`〜`#0a0708`） |
 | `--ink` | 主要テキスト・見出し色（明転時） | `--slide-bg` に対して WCAG コントラスト比 **18:1 以上** |
 | `--mute` | 補足テキスト・ラベル・軸目盛り色 | `--slide-bg` に対して WCAG AAA（**7:1 以上**）を確保 |
-| `--dim-opacity` | 暗転（非フォーカス）要素の不透明度 | 原則 `0.14`（背景合成後コントラスト比約 `1.36:1`〜`1.40:1`） |
+| `--dim-opacity` | 暗転（非フォーカス）要素の不透明度 | 原則 `0.14`（背景合成後コントラスト比約 `1.39:1`） |
 | `--hair` | 1px 罫線・区切り線・カード枠線 | 視界を邪魔しない極低不透明度（約 `0.11`〜`0.14`） |
 | `--surface` | カード・ウィンドウプレート・コード領域の面色 | `--slide-bg` よりわずかに明るい暗面（`+5`〜`+10` 明度差） |
 | `--spot-rgb` | スポットライト光源の RGB カンマ区切り値 | `rgba(var(--spot-rgb), alpha)` で任意の強度を生成 |
@@ -82,33 +83,33 @@ Fluorite の視覚設計は「暗闇のステージに物理的な光線を当�
 
 ## 3. 厳選 16 ダークテーマ定義
 
-テーマは「色」だけでなく，**書体の声・既定の光の文法・サーフェス造形（`data-surface`）・背景質感（`data-backdrop`）**の組み合わせで選ぶ（選び方は `spotlight-presets.md`）．テーマ 1〜5 は書体が Noto Sans JP（ゴシック）で共通，6〜10 は書体の声そのものを変え，**11〜16 は濃紺・深臙脂・スレート・深海ティール・墨金・グラファイトの深色ステージと造形・背景質感まで含めて世界観を切り替える**．各テーマは `--glow-cool`（縁光・光のたまりの色）・`--glow-gold`（強調の 1 色）・`--glow-gold-soft` も持ち，アーキタイプの金色や縁光がテーマに追従する．
+テーマは「色」だけでなく，**書体の声・既定の光の文法・サーフェス造形（`data-surface`）・背景質感（`data-backdrop`）**の組み合わせで選ぶ（選び方は `spotlight-presets.md`）．**全 16 テーマは背景・面・線・文字・スポットの色を共通の無彩色ランプにそろえている**（お手本と同じ黒）．テーマごとに違うのは，書体の声・造形・既定の光の文法・強調色（`--beam-accent`，彩度を抑えた 1 色）だけで，アーキタイプの強調がこの 1 色に追従する．
 
 ### Theme 1: Fluorite Ice（デフォルト・`fluorite-ice`）
 
-Linear 風の極限ミニマル設計。`#08090a` の漆黒に光学アイスホワイト（`223, 232, 255`）の冷徹なスポットライトを落とし、最重要の光軸やハイライト数値のみ `#ffd23f` で一点突破する。迷った場合はまず本テーマを採用する。
+Linear 風の極限ミニマル設計。無彩色の黒（`#08090a`）に白いスポットライトを落とし、最重要の光軸やハイライト数値のみ `#ffd23f` で一点突破する。迷った場合はまず本テーマを採用する。
 
 - **適した用途**: プロダクト紹介、技術アーキテクチャ解説、四半期成果報告、汎用ビジネスプレゼン
-- **光軸運用**: 通常はアイスホワイト光のみで完結させ、`--beam-accent`（`#ffd23f`）は 1 スライドにつき 1 箇所の決定的指標・矢印・現在地マーカーに限定する。
+- **光軸運用**: 通常は白い光のみで完結させ、`--beam-accent`（`#ffd23f`）は 1 スライドにつき 1 箇所の決定的指標・矢印・現在地マーカーに限定する。
 
 ```css
 :root,
 [data-theme="fluorite-ice"] {
-  --bg-void: #040506;
+  --bg-void: #040505;
   --slide-bg: #08090a;
   --ink: #f7f8f8;
   --mute: #9a9fa8;
   --dim-opacity: 0.14;
   --hair: rgba(255, 255, 255, 0.11);
-  --surface: #0f1013;
-  --spot-rgb: 223, 232, 255;
-  --spot-core: rgba(223, 232, 255, 0.28);
-  --spot-mid: rgba(223, 232, 255, 0.14);
-  --spot-edge: rgba(223, 232, 255, 0.05);
+  --surface: #101112;
+  --spot-rgb: 240, 242, 245;
+  --spot-core: rgba(240, 242, 245, 0.28);
+  --spot-mid: rgba(240, 242, 245, 0.14);
+  --spot-edge: rgba(240, 242, 245, 0.05);
   --beam-accent: #ffd23f;
-  --glow-cool: #cfdcff;
+  --glow-cool: #e6e9ee;
   --glow-gold: #ffd23f;
-  --glow-gold-soft: #ffe48f;
+  --glow-gold-soft: #ffe282;
 }
 ```
 
@@ -116,28 +117,28 @@ Linear 風の極限ミニマル設計。`#08090a` の漆黒に光学アイスホ
 
 ### Theme 2: Amber Stage（`amber-stage`）
 
-`#090807` の深炭背景に、劇場のタングステン灯を思わせる温かみのあるアンバー光（`255, 210, 125`）を照射するテーマ。冷たすぎない上質な重厚感があり、意思決定層向けの報告や空間・クラフト系の発表に最適。
+無彩色の黒（`#08090a`）に白い光を落とし、強調だけを落ち着いたアンバー（`#e6b565`）で示す。色は 1 か所だけに使い、意思決定層向けの報告や空間・クラフト系の発表に向く。
 
 - **適した用途**: エグゼクティブ報告、経営会議、建築・空間デザイン、ブランドストーリー、デザインレビュー
-- **光軸運用**: 光源自体に十分な色温度があるため、`--beam-accent`（`#ffb94d`）はタイムラインの節目や重要結論の下線・ラベルなど静かな強調に留める。
+- **光軸運用**: 光源自体に十分な色温度があるため、`--beam-accent`（`#e6b565`）はタイムラインの節目や重要結論の下線・ラベルなど静かな強調に留める。
 
 ```css
 [data-theme="amber-stage"] {
-  --bg-void: #050404;
-  --slide-bg: #090807;
-  --ink: #faf6f0;
-  --mute: #a89f93;
+  --bg-void: #040505;
+  --slide-bg: #08090a;
+  --ink: #f7f8f8;
+  --mute: #9a9fa8;
   --dim-opacity: 0.14;
-  --hair: rgba(255, 236, 204, 0.12);
-  --surface: #13110e;
-  --spot-rgb: 255, 210, 125;
-  --spot-core: rgba(255, 210, 125, 0.26);
-  --spot-mid: rgba(255, 210, 125, 0.13);
-  --spot-edge: rgba(255, 210, 125, 0.05);
-  --beam-accent: #ffb94d;
-  --glow-cool: #ffe2b0;
-  --glow-gold: #ffb94d;
-  --glow-gold-soft: #ffd08a;
+  --hair: rgba(255, 255, 255, 0.11);
+  --surface: #101112;
+  --spot-rgb: 240, 242, 245;
+  --spot-core: rgba(240, 242, 245, 0.26);
+  --spot-mid: rgba(240, 242, 245, 0.13);
+  --spot-edge: rgba(240, 242, 245, 0.05);
+  --beam-accent: #e6b565;
+  --glow-cool: #e6e9ee;
+  --glow-gold: #e6b565;
+  --glow-gold-soft: #efcf9b;
 }
 ```
 
@@ -145,28 +146,28 @@ Linear 風の極限ミニマル設計。`#08090a` の漆黒に光学アイスホ
 
 ### Theme 3: Emerald Optical（`emerald-optical`）
 
-`#060a09` の極暗フォレストブラックに、精密光学機器のレーザーやオシロスコープを連想させるエメラルド光（`110, 235, 190`）を組み合わせたテーマ。高い可読性と分析的なシャープさを両立する。
+無彩色の黒（`#08090a`）に白い光を落とし、強調だけを抑えたグリーン（`#7fcfa6`）で示す。高い可読性と分析的なシャープさを両立する。
 
 - **適した用途**: ソフトウェアエンジニアリング、インフラ／SRE、セキュリティ監査、データ分析・ベンチマーク発表
-- **光軸運用**: コードブロックのアクティブ行、スループット改善幅、正常系・通過ゲートの指標に `--beam-accent`（`#4ce0a8`）を充てる。
+- **光軸運用**: コードブロックのアクティブ行、スループット改善幅、正常系・通過ゲートの指標に `--beam-accent`（`#7fcfa6`）を充てる。
 
 ```css
 [data-theme="emerald-optical"] {
-  --bg-void: #030605;
-  --slide-bg: #060a09;
-  --ink: #f2faf7;
-  --mute: #8fa8a0;
+  --bg-void: #040505;
+  --slide-bg: #08090a;
+  --ink: #f7f8f8;
+  --mute: #9a9fa8;
   --dim-opacity: 0.14;
-  --hair: rgba(180, 245, 220, 0.12);
-  --surface: #0b1210;
-  --spot-rgb: 110, 235, 190;
-  --spot-core: rgba(110, 235, 190, 0.24);
-  --spot-mid: rgba(110, 235, 190, 0.12);
-  --spot-edge: rgba(110, 235, 190, 0.045);
-  --beam-accent: #4ce0a8;
-  --glow-cool: #c4f5e2;
-  --glow-gold: #4ce0a8;
-  --glow-gold-soft: #9af0cf;
+  --hair: rgba(255, 255, 255, 0.11);
+  --surface: #101112;
+  --spot-rgb: 240, 242, 245;
+  --spot-core: rgba(240, 242, 245, 0.24);
+  --spot-mid: rgba(240, 242, 245, 0.12);
+  --spot-edge: rgba(240, 242, 245, 0.045);
+  --beam-accent: #7fcfa6;
+  --glow-cool: #e6e9ee;
+  --glow-gold: #7fcfa6;
+  --glow-gold-soft: #ace0c5;
 }
 ```
 
@@ -174,28 +175,28 @@ Linear 風の極限ミニマル設計。`#08090a` の漆黒に光学アイスホ
 
 ### Theme 4: Crimson Keynote（`crimson-keynote`）
 
-`#0a0708` の深黒に、彩度を抑えたディープレッド／コーラル光（`255, 115, 130`）と高コントラストな白文字を組み合わせたキーノート向けテーマ。緊張感と推進力を出しつつ、警告色のような刺々しさを避けている。
+無彩色の黒（`#08090a`）に白い光を落とし、強調だけを彩度を抑えたコーラル（`#e87f8b`）で示すキーノート向けテーマ。緊張感と推進力を出しつつ、警告色のような刺々しさを避けている。
 
 - **適した用途**: プロダクトローンチ、スタートアップピッチ、課題提起・変革提案、重要マイルストーン発表
-- **光軸運用**: 課題のボトルネック、転換点となる数値、CTA（行動喚起）のフォーカスリングに `--beam-accent`（`#ff6476`）をピンポイントで使用する。
+- **光軸運用**: 課題のボトルネック、転換点となる数値、CTA（行動喚起）のフォーカスリングに `--beam-accent`（`#e87f8b`）をピンポイントで使用する。
 
 ```css
 [data-theme="crimson-keynote"] {
-  --bg-void: #050304;
-  --slide-bg: #0a0708;
-  --ink: #faf5f6;
-  --mute: #a8969a;
+  --bg-void: #040505;
+  --slide-bg: #08090a;
+  --ink: #f7f8f8;
+  --mute: #9a9fa8;
   --dim-opacity: 0.14;
-  --hair: rgba(255, 210, 216, 0.12);
-  --surface: #140e10;
-  --spot-rgb: 255, 115, 130;
-  --spot-core: rgba(255, 115, 130, 0.25);
-  --spot-mid: rgba(255, 115, 130, 0.12);
-  --spot-edge: rgba(255, 115, 130, 0.045);
-  --beam-accent: #ff6476;
-  --glow-cool: #ffd0d6;
-  --glow-gold: #ff6476;
-  --glow-gold-soft: #ff9aa6;
+  --hair: rgba(255, 255, 255, 0.11);
+  --surface: #101112;
+  --spot-rgb: 240, 242, 245;
+  --spot-core: rgba(240, 242, 245, 0.25);
+  --spot-mid: rgba(240, 242, 245, 0.12);
+  --spot-edge: rgba(240, 242, 245, 0.045);
+  --beam-accent: #e87f8b;
+  --glow-cool: #e6e9ee;
+  --glow-gold: #e87f8b;
+  --glow-gold-soft: #f0acb4;
 }
 ```
 
@@ -203,34 +204,34 @@ Linear 風の極限ミニマル設計。`#08090a` の漆黒に光学アイスホ
 
 ### Theme 5: Monochrome Editorial（`monochrome-editorial`）
 
-`#050505` の無彩色ブラックに純白光（`255, 255, 255`）のみを用いるストイックな設計。色相ノイズを完全にゼロにすることで、数式・図版・写真・引用文そのものの輪郭とコントラストを際立たせる。
+無彩色の黒（`#08090a`）に白い光のみを用いるストイックな設計。色相ノイズを完全にゼロにすることで、数式・図版・写真・引用文そのものの輪郭とコントラストを際立たせる。
 
 - **適した用途**: 論文発表、ゼミ輪講、数理・理論解説、写真／映像ポートフォリオ、タイポグラフィ主体の発表
 - **光軸運用**: `--beam-accent` も純白（`#ffffff`）とし、強調は色相ではなく「輝度差・ウェイト差・余白・暗転（`--dim-opacity: 0.14`）」のみで制御する。
 
 ```css
 [data-theme="monochrome-editorial"] {
-  --bg-void: #000000;
-  --slide-bg: #050505;
-  --ink: #fafafa;
-  --mute: #9c9c9c;
+  --bg-void: #040505;
+  --slide-bg: #08090a;
+  --ink: #f7f8f8;
+  --mute: #9a9fa8;
   --dim-opacity: 0.14;
-  --hair: rgba(255, 255, 255, 0.13);
-  --surface: #0e0e0e;
-  --spot-rgb: 255, 255, 255;
-  --spot-core: rgba(255, 255, 255, 0.24);
-  --spot-mid: rgba(255, 255, 255, 0.11);
-  --spot-edge: rgba(255, 255, 255, 0.04);
+  --hair: rgba(255, 255, 255, 0.11);
+  --surface: #101112;
+  --spot-rgb: 240, 242, 245;
+  --spot-core: rgba(240, 242, 245, 0.24);
+  --spot-mid: rgba(240, 242, 245, 0.11);
+  --spot-edge: rgba(240, 242, 245, 0.04);
   --beam-accent: #ffffff;
-  --glow-cool: #ffffff;
+  --glow-cool: #e6e9ee;
   --glow-gold: #ffffff;
-  --glow-gold-soft: #e6e6e6;
+  --glow-gold-soft: #ffffff;
 }
 ```
 
 ### Theme 6: Noir Editorial（`noir-editorial`）
 
-温かみのある黒（`#0b0a09`）に，紙の白に近い暖色の光（`240, 228, 208`）を斜めから当てる．明朝体の大きな文字が主役で，雑誌・展覧会の図録のような静けさと重みを出す．
+無彩色の黒（`#08090a`）に，白い光を斜めから当てる．明朝体の大きな文字が主役で，強調だけを落ち着いた金色（`#d6b46a`）で示す．雑誌・展覧会の図録のような静けさと重みを出す．
 
 - **適した用途**: 講演・ブランドストーリー・研究の物語・写真や展示の紹介・引用中心の発表
 - **書体の声**: 明朝（Shippori Mincho）．見出し 700，本文 400．
@@ -241,21 +242,21 @@ Linear 風の極限ミニマル設計。`#08090a` の漆黒に光学アイスホ
 
 ```css
 [data-theme="noir-editorial"] {
-  --bg-void: #050403;
-  --slide-bg: #0b0a09;
-  --ink: #f4efe6;
-  --mute: #a39b8e;
+  --bg-void: #040505;
+  --slide-bg: #08090a;
+  --ink: #f7f8f8;
+  --mute: #9a9fa8;
   --dim-opacity: 0.14;
-  --hair: rgba(244, 239, 230, 0.12);
-  --surface: #141210;
-  --spot-rgb: 240, 228, 208;
-  --spot-core: rgba(240, 228, 208, 0.26);
-  --spot-mid: rgba(240, 228, 208, 0.13);
-  --spot-edge: rgba(240, 228, 208, 0.05);
+  --hair: rgba(255, 255, 255, 0.11);
+  --surface: #101112;
+  --spot-rgb: 240, 242, 245;
+  --spot-core: rgba(240, 242, 245, 0.26);
+  --spot-mid: rgba(240, 242, 245, 0.13);
+  --spot-edge: rgba(240, 242, 245, 0.05);
   --beam-accent: #d6b46a;
-  --glow-cool: #f1e6d0;
+  --glow-cool: #e6e9ee;
   --glow-gold: #d6b46a;
-  --glow-gold-soft: #e8cf9b;
+  --glow-gold-soft: #e4ce9e;
   --font-display: 'Deck Display', 'Shippori Mincho', 'Hiragino Mincho ProN', serif;
   --font-body: 'Deck Body', 'Shippori Mincho', 'Hiragino Mincho ProN', serif;
 }
@@ -265,32 +266,32 @@ Linear 風の極限ミニマル設計。`#08090a` の漆黒に光学アイスホ
 
 ### Theme 7: Cyan Terminal（`cyan-terminal`）
 
-青みを帯びた黒（`#060a0c`）に，冷たいシアン白の光（`120, 222, 255`）が走査線のように通るテーマ．等幅の日本語書体で，端末・ログ・仕様書の質感に寄せる．発光は抑え，線と余白で見せる．
+無彩色の黒（`#08090a`）に白い光が走査線のように通るテーマ．等幅の日本語書体で，端末・ログ・仕様書の質感に寄せる．強調だけを抑えたシアン（`#86c9dc`）で示し，発光は使わず線と余白で見せる．
 
 - **適した用途**: 開発者向け発表・障害報告・ハッカソン・データ基盤・手順書
 - **書体の声**: 日本語等幅（M PLUS 1 Code）．見出し 700，本文 400．
 - **既定の光の文法**: 走査光（`.spot-scan` / レール上の光の粒）＋点光
 - **得意な構図**: 15 工程フロー / 18 コード / 16 グラフ / 20 指標の壁 / 4 統合
-- **光軸運用**: `--beam-accent`（`#6be4ff`）は現在地・実行中の行・合格の印に限定する．警告の金色は別トークン（`--glow-gold`）にせず，このテーマでは同じシアンに統一する．
+- **光軸運用**: `--beam-accent`（`#86c9dc`）は現在地・実行中の行・合格の印に限定する．警告の金色は別トークン（`--glow-gold`）にせず，このテーマでは同じシアンに統一する．
 - **埋め込む書体**（OFL．§4.1「本番デッキの標準」の手順．`Deck Display` / `Deck Body` の 2 つの family 名で出力する）: 見出し・本文とも M PLUS 1 Code（可変．重みは `"100 700"` を渡して 1 つの `@font-face` で賄う）．`ofl/mplus1code/`
 
 ```css
 [data-theme="cyan-terminal"] {
-  --bg-void: #030506;
-  --slide-bg: #060a0c;
-  --ink: #eaf6f8;
-  --mute: #86a0a6;
+  --bg-void: #040505;
+  --slide-bg: #08090a;
+  --ink: #f7f8f8;
+  --mute: #9a9fa8;
   --dim-opacity: 0.14;
-  --hair: rgba(150, 230, 255, 0.14);
-  --surface: #0b1215;
-  --spot-rgb: 120, 222, 255;
-  --spot-core: rgba(120, 222, 255, 0.26);
-  --spot-mid: rgba(120, 222, 255, 0.13);
-  --spot-edge: rgba(120, 222, 255, 0.05);
-  --beam-accent: #6be4ff;
-  --glow-cool: #c8f1ff;
-  --glow-gold: #6be4ff;
-  --glow-gold-soft: #a5ecff;
+  --hair: rgba(255, 255, 255, 0.11);
+  --surface: #101112;
+  --spot-rgb: 240, 242, 245;
+  --spot-core: rgba(240, 242, 245, 0.26);
+  --spot-mid: rgba(240, 242, 245, 0.13);
+  --spot-edge: rgba(240, 242, 245, 0.05);
+  --beam-accent: #86c9dc;
+  --glow-cool: #e6e9ee;
+  --glow-gold: #86c9dc;
+  --glow-gold-soft: #b0dce8;
   --font-display: 'Deck Display', 'M PLUS 1 Code', ui-monospace, 'SFMono-Regular', monospace;
   --font-body: 'Deck Body', 'M PLUS 1 Code', ui-monospace, 'SFMono-Regular', monospace;
 }
@@ -300,32 +301,32 @@ Linear 風の極限ミニマル設計。`#08090a` の漆黒に光学アイスホ
 
 ### Theme 8: Copper Forge（`copper-forge`）
 
-煤けた黒（`#0a0807`）に，熱した銅のような橙の光（`255, 160, 100`）を縁に当てるテーマ．極太のゴシックと大きな数字で，力強さと実績を押し出す．
+無彩色の黒（`#08090a`）に白い光を縁に当て，強調だけを落ち着いた銅色（`#e0906a`）で示すテーマ．極太のゴシックと大きな数字で，力強さと実績を押し出す．
 
 - **適した用途**: 製造・ハードウェア・スタートアップのピッチ・実績報告・採用説明
 - **書体の声**: 極太ゴシック（Zen Kaku Gothic New）．見出し 900，本文 500．
 - **既定の光の文法**: 縁光（`.lg-rim`）＋柱光（`.lg-column`）
 - **得意な構図**: 20 指標の壁 / 3 3カラム / 7 KPI / 14 比較表 / 22 体制
-- **光軸運用**: `--beam-accent`（`#ff8a4c`）は最重要の 1 数値か 1 語にだけ使う．面積を取らない．
+- **光軸運用**: `--beam-accent`（`#e0906a`）は最重要の 1 数値か 1 語にだけ使う．面積を取らない．
 - **埋め込む書体**（OFL．§4.1「本番デッキの標準」の手順．`Deck Display` / `Deck Body` の 2 つの family 名で出力する）: 見出し: Zen Kaku Gothic New Black（900）／本文: Zen Kaku Gothic New Medium（500）．`ofl/zenkakugothicnew/`
 
 ```css
 [data-theme="copper-forge"] {
-  --bg-void: #050303;
-  --slide-bg: #0a0807;
-  --ink: #f6eee8;
-  --mute: #a8978b;
+  --bg-void: #040505;
+  --slide-bg: #08090a;
+  --ink: #f7f8f8;
+  --mute: #9a9fa8;
   --dim-opacity: 0.14;
-  --hair: rgba(255, 230, 210, 0.12);
-  --surface: #14100d;
-  --spot-rgb: 255, 160, 100;
-  --spot-core: rgba(255, 160, 100, 0.26);
-  --spot-mid: rgba(255, 160, 100, 0.13);
-  --spot-edge: rgba(255, 160, 100, 0.05);
-  --beam-accent: #ff8a4c;
-  --glow-cool: #ffd9bd;
-  --glow-gold: #ff8a4c;
-  --glow-gold-soft: #ffb48a;
+  --hair: rgba(255, 255, 255, 0.11);
+  --surface: #101112;
+  --spot-rgb: 240, 242, 245;
+  --spot-core: rgba(240, 242, 245, 0.26);
+  --spot-mid: rgba(240, 242, 245, 0.13);
+  --spot-edge: rgba(240, 242, 245, 0.05);
+  --beam-accent: #e0906a;
+  --glow-cool: #e6e9ee;
+  --glow-gold: #e0906a;
+  --glow-gold-soft: #ebb79e;
   --font-display: 'Deck Display', 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', sans-serif;
   --font-body: 'Deck Body', 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', sans-serif;
 }
@@ -335,32 +336,32 @@ Linear 風の極限ミニマル設計。`#08090a` の漆黒に光学アイスホ
 
 ### Theme 9: Moss Observatory（`moss-observatory`）
 
-深い緑がかった黒（`#070a08`）に，苔と若葉のような黄緑の光（`196, 226, 140`）が軌道を描くテーマ．細い明朝の見出しと軽いゴシックの本文で，天文台や標本室のような観測の静けさを出す．
+無彩色の黒（`#08090a`）に白い光が軌道を描き，強調だけを淡い若葉色（`#bccf8e`）で示すテーマ．細い明朝の見出しと軽いゴシックの本文で，観測の静けさを出す．
 
 - **適した用途**: 研究発表・自然科学・サステナビリティ報告・観測データ・教育
 - **書体の声**: 明朝＋ゴシック（Noto Serif JP 見出し，Noto Sans JP 本文）．
 - **既定の光の文法**: 軌道光（`.lg-orbit`）＋点光
 - **得意な構図**: 19 関係図 / 5 比較 / 16 グラフ / 12 引用 / 6 積層
-- **光軸運用**: `--beam-accent`（`#c8e07a`）は観測点・現在の値・凡例の強調に限る．エメラルド（Theme 3）より黄みが強く，青みを混ぜない．
+- **光軸運用**: `--beam-accent`（`#bccf8e`）は観測点・現在の値・凡例の強調に限る．エメラルド（Theme 3）より黄みが強く，青みを混ぜない．
 - **埋め込む書体**（OFL．§4.1「本番デッキの標準」の手順．`Deck Display` / `Deck Body` の 2 つの family 名で出力する）: 見出し: Noto Serif JP（可変．重み `"200 900"`）／本文: Noto Sans JP（可変．重み `"100 900"`）．`ofl/notoserifjp/` `ofl/notosansjp/`
 
 ```css
 [data-theme="moss-observatory"] {
-  --bg-void: #030504;
-  --slide-bg: #070a08;
-  --ink: #eef3ea;
-  --mute: #94a08f;
+  --bg-void: #040505;
+  --slide-bg: #08090a;
+  --ink: #f7f8f8;
+  --mute: #9a9fa8;
   --dim-opacity: 0.14;
-  --hair: rgba(210, 235, 170, 0.13);
-  --surface: #0d120e;
-  --spot-rgb: 196, 226, 140;
-  --spot-core: rgba(196, 226, 140, 0.26);
-  --spot-mid: rgba(196, 226, 140, 0.13);
-  --spot-edge: rgba(196, 226, 140, 0.05);
-  --beam-accent: #c8e07a;
-  --glow-cool: #e2f0bf;
-  --glow-gold: #c8e07a;
-  --glow-gold-soft: #dcee9f;
+  --hair: rgba(255, 255, 255, 0.11);
+  --surface: #101112;
+  --spot-rgb: 240, 242, 245;
+  --spot-core: rgba(240, 242, 245, 0.26);
+  --spot-mid: rgba(240, 242, 245, 0.13);
+  --spot-edge: rgba(240, 242, 245, 0.05);
+  --beam-accent: #bccf8e;
+  --glow-cool: #e6e9ee;
+  --glow-gold: #bccf8e;
+  --glow-gold-soft: #d3e0b6;
   --font-display: 'Deck Display', 'Noto Serif JP', 'Hiragino Mincho ProN', serif;
   --font-body: 'Deck Body', 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', sans-serif;
 }
@@ -370,7 +371,7 @@ Linear 風の極限ミニマル設計。`#08090a` の漆黒に光学アイスホ
 
 ### Theme 10: Silver Fog（`silver-fog`）
 
-ほとんど無彩色の黒（`#090a0c`）に，霧のような銀白の光（`200, 208, 222`）を低い位置に広げるテーマ．細いゴシックと大きな余白で，金融・建築・公的機関のような落ち着いた場にも使える．金色は使わない．
+無彩色の黒（`#08090a`）に，霧のような白い光を低い位置に広げるテーマ．細いゴシックと大きな余白で，金融・建築・公的機関のような落ち着いた場にも使える．強調色は使わず，白と灰だけで構成する．
 
 - **適した用途**: 建築・デザインのレビュー・金融／公的機関の報告・取締役会・正式な場の発表
 - **書体の声**: 細ゴシック（IBM Plex Sans JP）．見出し 200，本文 400．
@@ -381,21 +382,21 @@ Linear 風の極限ミニマル設計。`#08090a` の漆黒に光学アイスホ
 
 ```css
 [data-theme="silver-fog"] {
-  --bg-void: #040506;
-  --slide-bg: #090a0c;
-  --ink: #eceef2;
-  --mute: #9aa1ad;
+  --bg-void: #040505;
+  --slide-bg: #08090a;
+  --ink: #f7f8f8;
+  --mute: #9a9fa8;
   --dim-opacity: 0.14;
-  --hair: rgba(210, 218, 232, 0.12);
-  --surface: #101216;
-  --spot-rgb: 200, 208, 222;
-  --spot-core: rgba(200, 208, 222, 0.26);
-  --spot-mid: rgba(200, 208, 222, 0.13);
-  --spot-edge: rgba(200, 208, 222, 0.05);
-  --beam-accent: #e9eef7;
-  --glow-cool: #dfe5f0;
-  --glow-gold: #e9eef7;
-  --glow-gold-soft: #cbd3e0;
+  --hair: rgba(255, 255, 255, 0.11);
+  --surface: #101112;
+  --spot-rgb: 240, 242, 245;
+  --spot-core: rgba(240, 242, 245, 0.26);
+  --spot-mid: rgba(240, 242, 245, 0.13);
+  --spot-edge: rgba(240, 242, 245, 0.05);
+  --beam-accent: #e8e8ea;
+  --glow-cool: #e6e9ee;
+  --glow-gold: #e8e8ea;
+  --glow-gold-soft: #f0f0f1;
   --font-display: 'Deck Display', 'IBM Plex Sans JP', 'Hiragino Kaku Gothic ProN', sans-serif;
   --font-body: 'Deck Body', 'IBM Plex Sans JP', 'Hiragino Kaku Gothic ProN', sans-serif;
 }
@@ -405,33 +406,33 @@ Linear 風の極限ミニマル設計。`#08090a` の漆黒に光学アイスホ
 
 ### Theme 11: Cobalt Blueprint（`cobalt-blueprint`）
 
-深いミッドナイトネイビー（`#060b14`）の建築設計図ステージに、製図を思わせる冷徹な青白光（`150, 200, 255`）と鋭角の照準レティクルを重ねるテーマ。建築・インフラ・ハードウェア仕様・システム構成の設計書感を極限まで高める。
+無彩色の黒（`#08090a`）に白い光と鋭角の照準レティクルを重ね、強調だけを落ち着いた水色（`#93b9dc`）で示すテーマ。建築・インフラ・ハードウェア仕様・システム構成の設計書感を出す。背景に方眼は敷かない。
 
 - **適した用途**: システム設計、建築・空間計画、インフラ構成図、ハードウェア仕様、技術提案書
 - **書体の声**: 幾何学ゴシック＋等幅（IBM Plex Sans JP 600 / 400 + JetBrains Mono）
-- **既定の造形・背景・ビーム**: `data-surface="architect"` / `data-backdrop="arch-grid"` / `data-spot-style="reticle"`
+- **既定の造形・背景・ビーム**: `data-surface="architect"` / `data-backdrop="void"` / `data-spot-style="reticle"`
 - **既定の光の文法**: 照準光（`reticle`）＋走査光（`.spot-scan`）
 - **得意な構図**: 23 エディトリアル表紙 / 26 2×2象限 / 30 因果ツリー / 6 3D積層 / 15 工程フロー
-- **光軸運用**: `--beam-accent`（`#7cc4ff`）は四隅照準ブラケット・主要パス・選択ノードのみに使用し、面塗りには使わない。
+- **光軸運用**: `--beam-accent`（`#93b9dc`）は四隅照準ブラケット・主要パス・選択ノードのみに使用し、面塗りには使わない。
 - **埋め込む書体**: IBM Plex Sans JP SemiBold（600）・Regular（400）。`ofl/ibmplexsansjp/`
 
 ```css
 [data-theme="cobalt-blueprint"] {
-  --bg-void: #03060b;
-  --slide-bg: #060b14;
-  --ink: #eef4fc;
-  --mute: #8ea3bf;
+  --bg-void: #040505;
+  --slide-bg: #08090a;
+  --ink: #f7f8f8;
+  --mute: #9a9fa8;
   --dim-opacity: 0.14;
-  --hair: rgba(150, 200, 255, 0.16);
-  --surface: #0b1424;
-  --spot-rgb: 150, 200, 255;
-  --spot-core: rgba(150, 200, 255, 0.24);
-  --spot-mid: rgba(150, 200, 255, 0.11);
-  --spot-edge: rgba(150, 200, 255, 0.05);
-  --beam-accent: #7cc4ff;
-  --glow-cool: #b8dcff;
-  --glow-gold: #7cc4ff;
-  --glow-gold-soft: #b2dcff;
+  --hair: rgba(255, 255, 255, 0.11);
+  --surface: #101112;
+  --spot-rgb: 240, 242, 245;
+  --spot-core: rgba(240, 242, 245, 0.24);
+  --spot-mid: rgba(240, 242, 245, 0.11);
+  --spot-edge: rgba(240, 242, 245, 0.05);
+  --beam-accent: #93b9dc;
+  --glow-cool: #e6e9ee;
+  --glow-gold: #93b9dc;
+  --glow-gold-soft: #b9d2e8;
   --font-display: 'Deck Display', 'IBM Plex Sans JP', 'Hiragino Kaku Gothic ProN', sans-serif;
   --font-body: 'Deck Body', 'IBM Plex Sans JP', 'Hiragino Kaku Gothic ProN', sans-serif;
 }
@@ -441,33 +442,33 @@ Linear 風の極限ミニマル設計。`#08090a` の漆黒に光学アイスホ
 
 ### Theme 12: Burgundy Salon（`burgundy-salon`）
 
-極暗の深臙脂・ボルドー（`#0d0608`）を劇場の幕に見立て、シャンパンローズの白光（`248, 218, 210`）と抑えたシャンパンゴールド（`#e8c488`）を上から落とすテーマ。枠やカードを使わず、明朝体の組版と垂直ガイドラインだけで気品と物語性を表現する。
+無彩色の黒（`#08090a`）を劇場の幕に見立て、白い光を上から落とし、強調だけを抑えたシャンパンゴールド（`#e0bd8a`）で示すテーマ。枠やカードを使わず、明朝体の組版と垂直ガイドラインだけで気品と物語性を表現する。
 
 - **適した用途**: 経営ビジョン、ブランド発表、文化・芸術・ラグジュアリー、記念講演、周年振り返り
 - **書体の声**: 端正な明朝（Shippori Mincho 600 / 400）
-- **既定の造形・背景・ビーム**: `data-surface="editorial"` / `data-backdrop="editorial-columns"` / `data-spot-style="spotlight-cone"`
+- **既定の造形・背景・ビーム**: `data-surface="editorial"` / `data-backdrop="void"` / `data-spot-style="spotlight-cone"`
 - **既定の光の文法**: 斜光（`.light-dawn`）＋円錐スポット（`spotlight-cone`）＋下線光
 - **得意な構図**: 23 エディトリアル表紙 / 11 宣言 / 12 引用 / 28 縦タイムライン / 17 ギャラリー
-- **光軸運用**: `--beam-accent`（`#e8c488`）は年号・引用の左罫・見出し下線など細い線の強調に留める。
+- **光軸運用**: `--beam-accent`（`#e0bd8a`）は年号・引用の左罫・見出し下線など細い線の強調に留める。
 - **埋め込む書体**: Shippori Mincho SemiBold（600）・Regular（400）。`ofl/shipporimincho/`
 
 ```css
 [data-theme="burgundy-salon"] {
-  --bg-void: #070304;
-  --slide-bg: #0d0608;
-  --ink: #f7eff0;
-  --mute: #b2989e;
+  --bg-void: #040505;
+  --slide-bg: #08090a;
+  --ink: #f7f8f8;
+  --mute: #9a9fa8;
   --dim-opacity: 0.14;
-  --hair: rgba(248, 218, 210, 0.14);
-  --surface: #170c10;
-  --spot-rgb: 248, 218, 210;
-  --spot-core: rgba(248, 218, 210, 0.24);
-  --spot-mid: rgba(248, 218, 210, 0.11);
-  --spot-edge: rgba(248, 218, 210, 0.045);
-  --beam-accent: #e8c488;
-  --glow-cool: #f5dcd4;
-  --glow-gold: #e8c488;
-  --glow-gold-soft: #f2d9ae;
+  --hair: rgba(255, 255, 255, 0.11);
+  --surface: #101112;
+  --spot-rgb: 240, 242, 245;
+  --spot-core: rgba(240, 242, 245, 0.24);
+  --spot-mid: rgba(240, 242, 245, 0.11);
+  --spot-edge: rgba(240, 242, 245, 0.045);
+  --beam-accent: #e0bd8a;
+  --glow-cool: #e6e9ee;
+  --glow-gold: #e0bd8a;
+  --glow-gold-soft: #ebd4b3;
   --font-display: 'Deck Display', 'Shippori Mincho', 'Hiragino Mincho ProN', serif;
   --font-body: 'Deck Body', 'Shippori Mincho', 'Hiragino Mincho ProN', serif;
 }
@@ -477,33 +478,33 @@ Linear 風の極限ミニマル設計。`#08090a` の漆黒に光学アイスホ
 
 ### Theme 13: Slate Instrument（`slate-instrument`）
 
-航空計器やプロ用測定器に着想を得た、深いガンメタルスレート（`#0a0d11`）＋計器ホワイト光（`212, 224, 238`）＋アビエーションアンバー（`#f5b841`）のテーマ。視認性・数値の判読性・フレーム吸着の気持ちよさに特化する。
+航空計器やプロ用測定器に着想を得た、無彩色の黒（`#08090a`）＋白い計器の光＋落ち着いたアンバー（`#e5b455`）のテーマ。視認性・数値の判読性・フレーム吸着の気持ちよさに特化する。
 
 - **適した用途**: 運用報告、KPI・事業レビュー、SRE / 監視体制、プロダクト分析、金融・投資報告
 - **書体の声**: 可読性最優先ゴシック＋等幅数値（BIZ UDPGothic / Noto Sans JP + JetBrains Mono）
-- **既定の造形・背景・ビーム**: `data-surface="instrument"` / `data-backdrop="dot-matrix"` / `data-spot-style="frame"`
+- **既定の造形・背景・ビーム**: `data-surface="instrument"` / `data-backdrop="void"` / `data-spot-style="frame"`
 - **既定の光の文法**: 枠追従光（`frame`）＋縁光（`.lg-rim`）
 - **得意な構図**: 24 数値表紙 / 25 折れ線推移 / 20 指標の壁 / 29 構成比リング / 14 比較表
-- **光軸運用**: `--beam-accent`（`#f5b841`）は最重要 KPI・転換点マーカー・選択行のインジケータに限定する。
+- **光軸運用**: `--beam-accent`（`#e5b455`）は最重要 KPI・転換点マーカー・選択行のインジケータに限定する。
 - **埋め込む書体**: BIZ UDPGothic Bold（700）・Regular（400）または Noto Sans JP。`ofl/bizudpgothic/`
 
 ```css
 [data-theme="slate-instrument"] {
-  --bg-void: #050709;
-  --slide-bg: #0a0d11;
-  --ink: #f0f4f8;
-  --mute: #93a0b0;
+  --bg-void: #040505;
+  --slide-bg: #08090a;
+  --ink: #f7f8f8;
+  --mute: #9a9fa8;
   --dim-opacity: 0.14;
-  --hair: rgba(212, 224, 238, 0.14);
-  --surface: #12171e;
-  --spot-rgb: 212, 224, 238;
-  --spot-core: rgba(212, 224, 238, 0.25);
-  --spot-mid: rgba(212, 224, 238, 0.12);
-  --spot-edge: rgba(212, 224, 238, 0.045);
-  --beam-accent: #f5b841;
-  --glow-cool: #d4e0ee;
-  --glow-gold: #f5b841;
-  --glow-gold-soft: #f9d17b;
+  --hair: rgba(255, 255, 255, 0.11);
+  --surface: #101112;
+  --spot-rgb: 240, 242, 245;
+  --spot-core: rgba(240, 242, 245, 0.25);
+  --spot-mid: rgba(240, 242, 245, 0.12);
+  --spot-edge: rgba(240, 242, 245, 0.045);
+  --beam-accent: #e5b455;
+  --glow-cool: #e6e9ee;
+  --glow-gold: #e5b455;
+  --glow-gold-soft: #eece90;
   --font-display: 'Deck Display', 'BIZ UDPGothic', 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', sans-serif;
   --font-body: 'Deck Body', 'BIZ UDPGothic', 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', sans-serif;
 }
@@ -513,33 +514,33 @@ Linear 風の極限ミニマル設計。`#08090a` の漆黒に光学アイスホ
 
 ### Theme 14: Deep Teal Lab（`deep-teal-lab`）
 
-深海や光学研究室を思わせる極暗ティール（`#050c0e`）に、冷澄なティール白光（`130, 232, 228`）とバイオシアン光軸（`#5ce1d6`）を合わせたテーマ。同心円目盛り（`radial-rings`）や波紋光（`.lg-ripple`）と相性が極めて高い。
+無彩色の黒（`#08090a`）に白い光を落とし、強調だけを淡いティール（`#82c8c2`）で示すテーマ。細いゴシックと同心円の光（`.lg-ripple`）が合い、実験・医療・環境の説明に向く。
 
 - **適した用途**: AI / ML 実験報告、バイオ・医療研究、気象・環境テック、データサイエンス、アルゴリズム解説
 - **書体の声**: クリーン細ゴシック（IBM Plex Sans JP 500 / 400）
-- **既定の造形・背景・ビーム**: `data-surface="optical"` / `data-backdrop="radial-rings"` / `data-spot-style="circle"`
+- **既定の造形・背景・ビーム**: `data-surface="optical"` / `data-backdrop="void"` / `data-spot-style="circle"`
 - **既定の光の文法**: 波紋光（`.lg-ripple`）＋軌道光（`.lg-orbit`）
 - **得意な構図**: 29 構成比リング / 25 折れ線推移 / 19 関係図 / 26 2×2象限 / 30 因果ツリー
-- **光軸運用**: `--beam-accent`（`#5ce1d6`）は実測曲線・有意差マーカー・観測コアに限定する。
+- **光軸運用**: `--beam-accent`（`#82c8c2`）は実測曲線・有意差マーカー・観測コアに限定する。
 - **埋め込む書体**: IBM Plex Sans JP Medium（500）・Regular（400）。`ofl/ibmplexsansjp/`
 
 ```css
 [data-theme="deep-teal-lab"] {
-  --bg-void: #020608;
-  --slide-bg: #050c0e;
-  --ink: #ecf8f7;
-  --mute: #87a9a8;
+  --bg-void: #040505;
+  --slide-bg: #08090a;
+  --ink: #f7f8f8;
+  --mute: #9a9fa8;
   --dim-opacity: 0.14;
-  --hair: rgba(130, 232, 228, 0.14);
-  --surface: #0a171b;
-  --spot-rgb: 130, 232, 228;
-  --spot-core: rgba(130, 232, 228, 0.24);
-  --spot-mid: rgba(130, 232, 228, 0.11);
-  --spot-edge: rgba(130, 232, 228, 0.045);
-  --beam-accent: #5ce1d6;
-  --glow-cool: #b8f2ee;
-  --glow-gold: #5ce1d6;
-  --glow-gold-soft: #96ece5;
+  --hair: rgba(255, 255, 255, 0.11);
+  --surface: #101112;
+  --spot-rgb: 240, 242, 245;
+  --spot-core: rgba(240, 242, 245, 0.24);
+  --spot-mid: rgba(240, 242, 245, 0.11);
+  --spot-edge: rgba(240, 242, 245, 0.045);
+  --beam-accent: #82c8c2;
+  --glow-cool: #e6e9ee;
+  --glow-gold: #82c8c2;
+  --glow-gold-soft: #aedbd7;
   --font-display: 'Deck Display', 'IBM Plex Sans JP', 'Hiragino Kaku Gothic ProN', sans-serif;
   --font-body: 'Deck Body', 'IBM Plex Sans JP', 'Hiragino Kaku Gothic ProN', sans-serif;
 }
@@ -549,7 +550,7 @@ Linear 風の極限ミニマル設計。`#08090a` の漆黒に光学アイスホ
 
 ### Theme 15: Sumi Gold Craft（`sumi-gold-craft`）
 
-わずかに温もりを帯びた墨黒（`#0c0b0a`）に、和紙越しの行灯のような柔らかな白光（`242, 234, 218`）と抑えた金箔色（`#e2be6d`）を添える和モダン工芸テーマ。帯スキャン（`band`）と余白中心のエディトリアル造形により、静謐で説得力のある空気を作る。
+無彩色の黒（`#08090a`）に、和紙越しの行灯のような柔らかな白い光を当て、強調だけを抑えた金箔色（`#e2be6d`）で示す和モダン工芸テーマ。帯スキャン（`band`）と余白中心のエディトリアル造形で、静謐で説得力のある空気を作る。
 
 - **適した用途**: デザイン哲学、クラフト・ものづくり、日本発ブランド紹介、文化事業、エグゼクティブ向け提案
 - **書体の声**: 風格ある和文明朝（Zen Old Mincho 700 / 400）
@@ -561,21 +562,21 @@ Linear 風の極限ミニマル設計。`#08090a` の漆黒に光学アイスホ
 
 ```css
 [data-theme="sumi-gold-craft"] {
-  --bg-void: #060605;
-  --slide-bg: #0c0b0a;
-  --ink: #f5f0e6;
-  --mute: #a69e90;
+  --bg-void: #040505;
+  --slide-bg: #08090a;
+  --ink: #f7f8f8;
+  --mute: #9a9fa8;
   --dim-opacity: 0.14;
-  --hair: rgba(242, 234, 218, 0.13);
-  --surface: #151412;
-  --spot-rgb: 242, 234, 218;
-  --spot-core: rgba(242, 234, 218, 0.24);
-  --spot-mid: rgba(242, 234, 218, 0.11);
-  --spot-edge: rgba(242, 234, 218, 0.045);
+  --hair: rgba(255, 255, 255, 0.11);
+  --surface: #101112;
+  --spot-rgb: 240, 242, 245;
+  --spot-core: rgba(240, 242, 245, 0.24);
+  --spot-mid: rgba(240, 242, 245, 0.11);
+  --spot-edge: rgba(240, 242, 245, 0.045);
   --beam-accent: #e2be6d;
-  --glow-cool: #ede3cf;
+  --glow-cool: #e6e9ee;
   --glow-gold: #e2be6d;
-  --glow-gold-soft: #eed498;
+  --glow-gold-soft: #ecd5a0;
   --font-display: 'Deck Display', 'Zen Old Mincho', 'Shippori Mincho', 'Hiragino Mincho ProN', serif;
   --font-body: 'Deck Body', 'Zen Old Mincho', 'Shippori Mincho', 'Hiragino Mincho ProN', serif;
 }
@@ -585,33 +586,33 @@ Linear 風の極限ミニマル設計。`#08090a` の漆黒に光学アイスホ
 
 ### Theme 16: Graphite Mono Bold（`graphite-mono-bold`）
 
-純黒より一段だけ明るいチャコールグラファイト（`#0e0f10`）に、極太ディスプレイゴシックと鋭い純白光（`244, 246, 248`）をぶつけ、決定的な 1 点だけをシグナルライム（`#c6f135`）で射抜く高エネルギー・ピッチ向けテーマ。斜めマイクロハッチング（`diagonal-hatch`）と重厚なモノリス造形で圧倒的な記憶残存を生む。
+無彩色の黒（`#08090a`）に、極太ディスプレイゴシックと鋭い白い光をぶつけるテーマ。決定的な 1 点だけを明るい白（`#e6e6e6`）の面で示し、色は使わない。高熱量のピッチ向けで、重厚なモノリス造形で記憶に残す。
 
 - **適した用途**: スタートアップピッチ、デモデイ、プロダクト刷新、デザインスプリント、ハッカソン決勝
 - **書体の声**: 極太ディスプレイゴシック（Zen Kaku Gothic New 900 / 500）＋等幅ラベル
-- **既定の造形・背景・ビーム**: `data-surface="monolith"` / `data-backdrop="diagonal-hatch"` / `data-spot-style="frame"`
+- **既定の造形・背景・ビーム**: `data-surface="monolith"` / `data-backdrop="void"` / `data-spot-style="frame"`
 - **既定の光の文法**: 枠追従光（`frame`）＋プリズム光（`.lg-prism`）＋柱光
 - **得意な構図**: 24 数値表紙 / 31 光学スプリット比較 / 27 ファネル / 32 マルチデバイス / 20 指標の壁
-- **光軸運用**: `--beam-accent`（`#c6f135`）は極めて視認性が高いため、**面積比 3% 未満（1 数値・1 トップライン・1 CTA のみ）**を厳守する。
+- **光軸運用**: `--beam-accent`（`#e6e6e6`）は極めて視認性が高いため、**面積比 3% 未満（1 数値・1 トップライン・1 CTA のみ）**を厳守する。
 - **埋め込む書体**: Zen Kaku Gothic New Black（900）・Medium（500）。`ofl/zenkakugothicnew/`
 
 ```css
 [data-theme="graphite-mono-bold"] {
-  --bg-void: #070809;
-  --slide-bg: #0e0f10;
-  --ink: #f5f6f7;
-  --mute: #a2a6ad;
+  --bg-void: #040505;
+  --slide-bg: #08090a;
+  --ink: #f7f8f8;
+  --mute: #9a9fa8;
   --dim-opacity: 0.14;
-  --hair: rgba(244, 246, 248, 0.14);
-  --surface: #17191c;
-  --spot-rgb: 244, 246, 248;
-  --spot-core: rgba(244, 246, 248, 0.24);
-  --spot-mid: rgba(244, 246, 248, 0.11);
-  --spot-edge: rgba(244, 246, 248, 0.045);
-  --beam-accent: #c6f135;
-  --glow-cool: #e8ecf2;
-  --glow-gold: #c6f135;
-  --glow-gold-soft: #dbf878;
+  --hair: rgba(255, 255, 255, 0.11);
+  --surface: #101112;
+  --spot-rgb: 240, 242, 245;
+  --spot-core: rgba(240, 242, 245, 0.24);
+  --spot-mid: rgba(240, 242, 245, 0.11);
+  --spot-edge: rgba(240, 242, 245, 0.045);
+  --beam-accent: #e6e6e6;
+  --glow-cool: #e6e9ee;
+  --glow-gold: #e6e6e6;
+  --glow-gold-soft: #efefef;
   --font-display: 'Deck Display', 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', sans-serif;
   --font-body: 'Deck Body', 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', sans-serif;
 }
@@ -653,22 +654,22 @@ Linear 風の極限ミニマル設計。`#08090a` の漆黒に光学アイスホ
 
 | テーマ ID | 光源色 (`--spot-rgb`) | 光軸 (`--beam-accent`) | 書体の声 | 既定の光の文法 | 推奨造形 / 背景 | 推奨シーン |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `fluorite-ice` | `223, 232, 255` | `#ffd23f` | ゴシック（Noto Sans JP） | 点光＋縁光 | `optical` / `void` | 汎用デフォルト、Linear 風ミニマル、成果報告 |
-| `amber-stage` | `255, 210, 125` | `#ffb94d` | ゴシック（Noto Sans JP） | 斜光 | `optical` / `void` | エグゼクティブ報告、建築、デザインレビュー |
-| `emerald-optical` | `110, 235, 190` | `#4ce0a8` | ゴシック（Noto Sans JP） | 走査光 | `instrument` / `scanlines` | エンジニアリング、セキュリティ、データ分析 |
-| `crimson-keynote` | `255, 115, 130` | `#ff6476` | ゴシック（Noto Sans JP） | 縁光＋柱光 | `monolith` / `void` | プロダクトローンチ、ピッチ、課題提起 |
-| `monochrome-editorial` | `255, 255, 255` | `#ffffff` | ゴシック（Noto Sans JP） | 点光 | `editorial` / `void` | 論文発表、ゼミ輪講、写真ポートフォリオ |
-| `noir-editorial` | `240, 228, 208` | `#d6b46a` | 明朝（Shippori Mincho） | 斜光＋縁光 | `editorial` / `editorial-columns` | 講演、ブランドストーリー、引用中心の発表 |
-| `cyan-terminal` | `120, 222, 255` | `#6be4ff` | 日本語等幅（M PLUS 1 Code） | 走査光＋点光 | `instrument` / `scanlines` | 開発者向け、障害報告、手順書 |
-| `copper-forge` | `255, 160, 100` | `#ff8a4c` | 極太ゴシック（Zen Kaku Gothic New） | 縁光＋柱光 | `monolith` / `diagonal-hatch` | 製造・ハード、スタートアップのピッチ、実績 |
-| `moss-observatory` | `196, 226, 140` | `#c8e07a` | 明朝＋ゴシック（Noto Serif/Sans JP） | 軌道光＋点光 | `optical` / `radial-rings` | 研究発表、自然科学、サステナビリティ |
-| `silver-fog` | `200, 208, 222` | `#e9eef7` | 細ゴシック（IBM Plex Sans JP） | 地平光＋縁光 | `architect` / `editorial-columns` | 建築・金融・公的機関、取締役会 |
-| `cobalt-blueprint` | `150, 200, 255` | `#7cc4ff` | 幾何学ゴシック（IBM Plex Sans JP） | 照準光＋走査光 | `architect` / `arch-grid` | システム設計、建築、インフラ構成図 |
-| `burgundy-salon` | `248, 218, 210` | `#e8c488` | 明朝（Shippori Mincho） | 円錐光＋斜光 | `editorial` / `editorial-columns` | 経営ビジョン、ブランド発表、文化・講演 |
-| `slate-instrument` | `212, 224, 238` | `#f5b841` | 計器ゴシック（BIZ UDPGothic） | 枠追従光＋縁光 | `instrument` / `dot-matrix` | KPI レビュー、運用監視、事業分析 |
-| `deep-teal-lab` | `130, 232, 228` | `#5ce1d6` | 細ゴシック（IBM Plex Sans JP） | 波紋光＋軌道光 | `optical` / `radial-rings` | AI/ML 実験、バイオ・医療、環境テック |
-| `sumi-gold-craft` | `242, 234, 218` | `#e2be6d` | 和文明朝（Zen Old Mincho） | 地平光＋帯スキャン | `editorial` / `void` | 工芸・日本発ブランド、デザイン哲学 |
-| `graphite-mono-bold` | `244, 246, 248` | `#c6f135` | 極太ゴシック（Zen Kaku Gothic New） | 枠追従光＋プリズム光 | `monolith` / `diagonal-hatch` | デモデイ、リブランディング、高熱量ピッチ |
+| `fluorite-ice` | `240, 242, 245` | `#ffd23f` | ゴシック（Noto Sans JP） | 点光＋縁光 | `optical` / `void` | 汎用デフォルト、Linear 風ミニマル、成果報告 |
+| `amber-stage` | `240, 242, 245` | `#e6b565` | ゴシック（Noto Sans JP） | 斜光 | `optical` / `void` | エグゼクティブ報告、建築、デザインレビュー |
+| `emerald-optical` | `240, 242, 245` | `#7fcfa6` | ゴシック（Noto Sans JP） | 走査光 | `instrument` / `void` | エンジニアリング、セキュリティ、データ分析 |
+| `crimson-keynote` | `240, 242, 245` | `#e87f8b` | ゴシック（Noto Sans JP） | 縁光＋柱光 | `monolith` / `void` | プロダクトローンチ、ピッチ、課題提起 |
+| `monochrome-editorial` | `240, 242, 245` | `#ffffff` | ゴシック（Noto Sans JP） | 点光 | `editorial` / `void` | 論文発表、ゼミ輪講、写真ポートフォリオ |
+| `noir-editorial` | `240, 242, 245` | `#d6b46a` | 明朝（Shippori Mincho） | 斜光＋縁光 | `editorial` / `void` | 講演、ブランドストーリー、引用中心の発表 |
+| `cyan-terminal` | `240, 242, 245` | `#86c9dc` | 日本語等幅（M PLUS 1 Code） | 走査光＋点光 | `instrument` / `void` | 開発者向け、障害報告、手順書 |
+| `copper-forge` | `240, 242, 245` | `#e0906a` | 極太ゴシック（Zen Kaku Gothic New） | 縁光＋柱光 | `monolith` / `void` | 製造・ハード、スタートアップのピッチ、実績 |
+| `moss-observatory` | `240, 242, 245` | `#bccf8e` | 明朝＋ゴシック（Noto Serif/Sans JP） | 軌道光＋点光 | `optical` / `void` | 研究発表、自然科学、サステナビリティ |
+| `silver-fog` | `240, 242, 245` | `#e8e8ea` | 細ゴシック（IBM Plex Sans JP） | 地平光＋縁光 | `architect` / `void` | 建築・金融・公的機関、取締役会 |
+| `cobalt-blueprint` | `240, 242, 245` | `#93b9dc` | 幾何学ゴシック（IBM Plex Sans JP） | 照準光＋走査光 | `architect` / `void` | システム設計、建築、インフラ構成図 |
+| `burgundy-salon` | `240, 242, 245` | `#e0bd8a` | 明朝（Shippori Mincho） | 円錐光＋斜光 | `editorial` / `void` | 経営ビジョン、ブランド発表、文化・講演 |
+| `slate-instrument` | `240, 242, 245` | `#e5b455` | 計器ゴシック（BIZ UDPGothic） | 枠追従光＋縁光 | `instrument` / `void` | KPI レビュー、運用監視、事業分析 |
+| `deep-teal-lab` | `240, 242, 245` | `#82c8c2` | 細ゴシック（IBM Plex Sans JP） | 波紋光＋軌道光 | `optical` / `void` | AI/ML 実験、バイオ・医療、環境テック |
+| `sumi-gold-craft` | `240, 242, 245` | `#e2be6d` | 和文明朝（Zen Old Mincho） | 地平光＋帯スキャン | `editorial` / `void` | 工芸・日本発ブランド、デザイン哲学 |
+| `graphite-mono-bold` | `240, 242, 245` | `#e6e6e6` | 極太ゴシック（Zen Kaku Gothic New） | 枠追従光＋プリズム光 | `monolith` / `void` | デモデイ、リブランディング、高熱量ピッチ |
 
 ---
 
@@ -870,30 +871,30 @@ Fluorite のコントラスト設計は、「**明転時の絶対的な可読性
 | テーマ ID | 背景 (`--slide-bg`) | 明転本文 (`--ink`) | 補助文字 (`--mute`) | 光軸 (`--beam-accent`) | 暗転時 (`opacity: 0.14` 合成色) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `fluorite-ice` | `#08090a` | `#f7f8f8` (**18.73:1** / AAA) | `#9a9fa8` (**7.50:1** / AAA) | `#ffd23f` (**13.80:1** / AAA) | `#292a2b` (**1.39:1** 意図的暗転) |
-| `amber-stage` | `#090807` | `#faf6f0` (**18.59:1** / AAA) | `#a89f93` (**7.67:1** / AAA) | `#ffb94d` (**11.72:1** / AAA) | `#2b2928` (**1.38:1** 意図的暗転) |
-| `emerald-optical` | `#060a09` | `#f2faf7` (**18.76:1** / AAA) | `#8fa8a0` (**7.84:1** / AAA) | `#4ce0a8` (**11.88:1** / AAA) | `#272c2a` (**1.40:1** 意図的暗転) |
-| `crimson-keynote` | `#0a0708` | `#faf5f6` (**18.59:1** / AAA) | `#a8969a` (**7.16:1** / AAA) | `#ff6476` (**7.01:1** / AAA) | `#2c2829` (**1.38:1** 意図的暗転) |
-| `monochrome-editorial` | `#050505` | `#fafafa` (**19.53:1** / AAA) | `#9c9c9c` (**7.42:1** / AAA) | `#ffffff` (**20.38:1** / AAA) | `#272727` (**1.36:1** 意図的暗転) |
-| `noir-editorial` | `#0b0a09` | `#f4efe6` (**17.27:1** / AAA) | `#a39b8e` (**7.19:1** / AAA) | `#d6b46a` (**9.98:1** / AAA) | `#2c2a28` (**1.38:1** 意図的暗転) |
-| `cyan-terminal` | `#060a0c` | `#eaf6f8` (**18.02:1** / AAA) | `#86a0a6` (**7.19:1** / AAA) | `#6be4ff` (**13.41:1** / AAA) | `#262b2d` (**1.39:1** 意図的暗転) |
-| `copper-forge` | `#0a0807` | `#f6eee8` (**17.43:1** / AAA) | `#a8978b` (**7.10:1** / AAA) | `#ff8a4c` (**8.56:1** / AAA) | `#2b2826` (**1.37:1** 意図的暗転) |
-| `moss-observatory` | `#070a08` | `#eef3ea` (**17.66:1** / AAA) | `#94a08f` (**7.28:1** / AAA) | `#c8e07a` (**13.64:1** / AAA) | `#272b28` (**1.38:1** 意図的暗転) |
-| `silver-fog` | `#090a0c` | `#eceef2` (**17.05:1** / AAA) | `#9aa1ad` (**7.62:1** / AAA) | `#e9eef7` (**17.01:1** / AAA) | `#292a2c` (**1.38:1** 意図的暗転) |
-| `cobalt-blueprint` | `#060b14` | `#eef4fc` (**17.81:1** / AAA) | `#8ea3bf` (**7.64:1** / AAA) | `#7cc4ff` (**10.51:1** / AAA) | `#262c34` (**1.40:1** 意図的暗転) |
-| `burgundy-salon` | `#0d0608` | `#f7eff0` (**17.73:1** / AAA) | `#b2989e` (**7.53:1** / AAA) | `#e8c488` (**12.12:1** / AAA) | `#2e2728` (**1.37:1** 意図的暗転) |
-| `slate-instrument` | `#0a0d11` | `#f0f4f8` (**17.62:1** / AAA) | `#93a0b0` (**7.32:1** / AAA) | `#f5b841` (**10.95:1** / AAA) | `#2a2d31` (**1.41:1** 意図的暗転) |
-| `deep-teal-lab` | `#050c0e` | `#ecf8f7` (**18.15:1** / AAA) | `#87a9a8` (**7.76:1** / AAA) | `#5ce1d6` (**12.39:1** / AAA) | `#252d2f` (**1.40:1** 意図的暗転) |
-| `sumi-gold-craft` | `#0c0b0a` | `#f5f0e6` (**17.31:1** / AAA) | `#a69e90` (**7.41:1** / AAA) | `#e2be6d` (**11.07:1** / AAA) | `#2d2b29` (**1.39:1** 意図的暗転) |
-| `graphite-mono-bold` | `#0e0f10` | `#f5f6f7` (**17.73:1** / AAA) | `#a2a6ad` (**7.85:1** / AAA) | `#c6f135` (**14.65:1** / AAA) | `#2e2f30` (**1.43:1** 意図的暗転) |
+| `amber-stage` | `#08090a` | `#f7f8f8` (**18.73:1** / AAA) | `#9a9fa8` (**7.50:1** / AAA) | `#e6b565` (**10.59:1** / AAA) | `#292a2b` (**1.39:1** 意図的暗転) |
+| `emerald-optical` | `#08090a` | `#f7f8f8` (**18.73:1** / AAA) | `#9a9fa8` (**7.50:1** / AAA) | `#7fcfa6` (**10.80:1** / AAA) | `#292a2b` (**1.39:1** 意図的暗転) |
+| `crimson-keynote` | `#08090a` | `#f7f8f8` (**18.73:1** / AAA) | `#9a9fa8` (**7.50:1** / AAA) | `#e87f8b` (**7.44:1** / AAA) | `#292a2b` (**1.39:1** 意図的暗転) |
+| `monochrome-editorial` | `#08090a` | `#f7f8f8` (**18.73:1** / AAA) | `#9a9fa8` (**7.50:1** / AAA) | `#ffffff` (**19.93:1** / AAA) | `#292a2b` (**1.39:1** 意図的暗転) |
+| `noir-editorial` | `#08090a` | `#f7f8f8` (**18.73:1** / AAA) | `#9a9fa8` (**7.50:1** / AAA) | `#d6b46a` (**10.06:1** / AAA) | `#292a2b` (**1.39:1** 意図的暗転) |
+| `cyan-terminal` | `#08090a` | `#f7f8f8` (**18.73:1** / AAA) | `#9a9fa8` (**7.50:1** / AAA) | `#86c9dc` (**10.82:1** / AAA) | `#292a2b` (**1.39:1** 意図的暗転) |
+| `copper-forge` | `#08090a` | `#f7f8f8` (**18.73:1** / AAA) | `#9a9fa8` (**7.50:1** / AAA) | `#e0906a` (**7.94:1** / AAA) | `#292a2b` (**1.39:1** 意図的暗転) |
+| `moss-observatory` | `#08090a` | `#f7f8f8` (**18.73:1** / AAA) | `#9a9fa8` (**7.50:1** / AAA) | `#bccf8e` (**11.82:1** / AAA) | `#292a2b` (**1.39:1** 意図的暗転) |
+| `silver-fog` | `#08090a` | `#f7f8f8` (**18.73:1** / AAA) | `#9a9fa8` (**7.50:1** / AAA) | `#e8e8ea` (**16.29:1** / AAA) | `#292a2b` (**1.39:1** 意図的暗転) |
+| `cobalt-blueprint` | `#08090a` | `#f7f8f8` (**18.73:1** / AAA) | `#9a9fa8` (**7.50:1** / AAA) | `#93b9dc` (**9.69:1** / AAA) | `#292a2b` (**1.39:1** 意図的暗転) |
+| `burgundy-salon` | `#08090a` | `#f7f8f8` (**18.73:1** / AAA) | `#9a9fa8` (**7.50:1** / AAA) | `#e0bd8a` (**11.21:1** / AAA) | `#292a2b` (**1.39:1** 意図的暗転) |
+| `slate-instrument` | `#08090a` | `#f7f8f8` (**18.73:1** / AAA) | `#9a9fa8` (**7.50:1** / AAA) | `#e5b455` (**10.43:1** / AAA) | `#292a2b` (**1.39:1** 意図的暗転) |
+| `deep-teal-lab` | `#08090a` | `#f7f8f8` (**18.73:1** / AAA) | `#9a9fa8` (**7.50:1** / AAA) | `#82c8c2` (**10.43:1** / AAA) | `#292a2b` (**1.39:1** 意図的暗転) |
+| `sumi-gold-craft` | `#08090a` | `#f7f8f8` (**18.73:1** / AAA) | `#9a9fa8` (**7.50:1** / AAA) | `#e2be6d` (**11.22:1** / AAA) | `#292a2b` (**1.39:1** 意図的暗転) |
+| `graphite-mono-bold` | `#08090a` | `#f7f8f8` (**18.73:1** / AAA) | `#9a9fa8` (**7.50:1** / AAA) | `#e6e6e6` (**15.97:1** / AAA) | `#292a2b` (**1.39:1** 意図的暗転) |
 
 ### 5.2 二層コントラストによる視線誘導メカニズム
 
 1. **明転時（フォーカス中・`opacity: 1`）**:
-   - 全テーマで `--ink` は **17.05:1〜19.53:1**（設計下限 `14:1` を大幅に超過）、`--mute` もすべて **7.10:1〜7.84:1**（WCAG AAA 基準 `7:1` 以上）を満たす。
+   - 全テーマで `--ink` は **18.73:1**（設計下限 `14:1` を大幅に超過）、`--mute` は **7.50:1**（WCAG AAA 基準 `7:1` 以上）を満たす。背景・文字は共通なので，テーマ間で変わるのは強調色（`--beam-accent`）のコントラストだけ。
    - 照明の落ちた発表会場でも、逆に明るい会議室のプロジェクター環境でも、文字のエッジが潰れず遠距離から即座に判読できる。
    - スポットライト直下（`--spot-core` が背景に重なる領域）でも、`--spot-core` の不透明度を `0.24`〜`0.28` に制限しているため、`--ink` とのコントラスト比は依然として **10:1 以上（AAA）** を維持する。
 2. **暗転時（非フォーカス・`--dim-opacity: 0.14`）**:
-   - 未登場または説明済み要素を `opacity: 0.14` へ落とすと、背景合成後のコントラスト比は **1.36:1〜1.40:1** になる。
+   - 未登場または説明済み要素を `opacity: 0.14` へ落とすと、背景合成後のコントラスト比は **約 1.39:1** になる。
    - 「そこに要素が存在する構造（文脈・全体像）」だけは観客の周辺視野に残しつつ、文字を読もうとする意識を自動的に遮断し、明転している要素（`18.5:1+`）との **約 13 倍以上のコントラスト落差** によって強制的に視線を一点へ誘導する。
 3. **アクセシビリティ・印刷時のセーフティ**:
    - `--dim-opacity: 0.14` はあくまで**プレゼンテーション進行中の演出状態**であり、最終状態・配布 PDF・印刷時（`@media print`）には `.lit { opacity: 1 !important; }` で全要素を明転状態へ復帰させること。

@@ -127,10 +127,10 @@ python3 scripts/export-pptx.py path/to/deck.html --slides 1,3-5 --scale 1.5
 
 ## 検証スクリプト・実レンダリング視覚検査・正本同期
 
-`scripts/validate-deck.py`（12 項目の静的チェック＋正本同期）に加え、`scripts/visual-check.py` で Headless Chrome (CDP) による**実レンダリング上のはみ出し・枠切り欠き・円リング内径干渉・テキスト重なり・数値の意図しない改行**を自動検出できます。
+`scripts/validate-deck.py`（13 項目の静的チェック＋正本同期）に加え、`scripts/visual-check.py` で Headless Chrome (CDP) による**実レンダリング上のはみ出し・枠切り欠き・円リング内径干渉・テキスト重なり・数値の意図しない改行**を自動検出できます。
 
 ```bash
-# 静的検証（12 項目。FAIL があれば終了コード 1）
+# 静的検証（13 項目。FAIL があれば終了コード 1）
 python3 scripts/validate-deck.py path/to/deck.html
 python3 scripts/validate-deck.py templates/deck-template.html examples/*.html
 
@@ -149,7 +149,7 @@ python3 scripts/validate-deck.py --sync-fix   templates/deck-template.html examp
 
 GitHub Actions（`.github/workflows/ci.yml`）では Push / PR ごとに静的検証・正本同期・JS/Python 単体テストに加え、**Headless Chrome + 日本語フォントによる全デッキの実レンダリング視覚検査**が自動実行されます（失敗時は赤枠付きコンタクトシートをアーティファクト保存）。
 
-### 検証項目一覧（12 項目）
+### 検証項目一覧（13 項目）
 
 1. **1920×1080 固定ステージ構造**: `.deck-viewport`, `.deck-stage`, `#deckStage`, `1920` / `1080` の存在確認
 2. **`section.slide` の存在と枚数**: スライド要素の有無と総枚数のカウント
@@ -163,6 +163,9 @@ GitHub Actions（`.github/workflows/ci.yml`）では Push / PR ごとに静的�
 10. **JS 400ms ホットゾーン**: `mouseenter` / `mouseleave` と 400ms タイマー制御の確認
 11. **`.is-active` の付与整合**: CSS が `.is-active` を発火条件にしている場合の JS 側整合チェック
 12. **構図のリズム**: 38 種のアーキタイプに対し、同一型の連続・同一系統の 4 枚連続・6 枚以上で 4 種類未満を警告
+13. **AI っぽさ**: 背景・面・スポットが無彩色か（テーマの背景トークンの彩度）、紫〜マゼンタ系グラデーション、グラデーション文字、画面に出るテーマ名・型名・番号付き英語見出し、16px 未満の文字を警告（WARN のみ。お手本 `成果報告_東京B_最終版.html` で PASS するよう較正）
+
+> 「AI っぽさを消す」考え方（強調を 1 つに絞る，発光・グラデーションを使わない，画面に出す文字は実際の言葉だけ，など）は Damir Sokolovsky 氏（[@heydamir](https://x.com/heydamir)）の `unslop`（CC BY 4.0）を参考にしています．
 
 ---
 
@@ -177,7 +180,7 @@ Fluorite-slides/
 ├── docs/
 │   └── previews/                       # README 用プレビュー画像
 ├── scripts/
-│   ├── validate-deck.py                # 生成 HTML の自動検証（12 項目）と正本同期（標準ライブラリのみ）
+│   ├── validate-deck.py                # 生成 HTML の自動検証（13 項目）と正本同期（標準ライブラリのみ）
 │   ├── visual-check.py                 # 実レンダリングはみ出し・重なり・リング干渉の自動検査（Chrome CDP）
 │   └── export-pptx.py                  # HTML -> PowerPoint (.pptx) ハイブリッド変換（Chrome CDP + python-pptx）
 ├── tests/

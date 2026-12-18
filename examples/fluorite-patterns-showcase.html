@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja" data-theme="cobalt-blueprint" data-surface="architect" data-backdrop="arch-grid">
+<html lang="ja" data-theme="cobalt-blueprint" data-surface="architect" data-backdrop="void">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -18,7 +18,7 @@
       --stage-h: 1080px;
 
       /* サーフェス & タイポグラフィカラー */
-      --bg-void: #040507;
+      --bg-void: #040505;
       --slide-bg: #08090a;
       --ink: #f7f8f8;
       --mute: #9a9fa8;
@@ -30,7 +30,7 @@
       --surface: #ffffff0a;
 
       /* スポットライト光彩 */
-      --spot-rgb: 223, 232, 255;
+      --spot-rgb: 240, 242, 245;
       --spot-core: rgba(var(--spot-rgb), 0.24);
       --spot-mid: rgba(var(--spot-rgb), 0.10);
       --spot-edge: rgba(var(--spot-rgb), 0.42);
@@ -42,7 +42,7 @@
       --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
       /* アーキタイプ（slide-archetypes.md）が参照する共通トークン。未宣言だと box-shadow や transition が無効になる */
-      --glow-cool: #cfdcff;
+      --glow-cool: #e6e9ee;
       --glow-gold: #ffd23f;
       --glow-gold-soft: #ffe48f;
       --edge-light: 0 0 0 1px #ffffff24, 0 -1px 0 #ffffffa6, 0 -12px 64px -8px color-mix(in srgb, var(--glow-cool) 30%, transparent);
@@ -1050,7 +1050,7 @@
       bottom: -15px;
       height: 2px;
       background: var(--beam-accent);
-      box-shadow: 0 0 12px color-mix(in srgb, var(--beam-accent) 45%, transparent);
+      box-shadow: none;
     }
 
     /* === 6. デッキコントロールHUD === */
@@ -1369,159 +1369,159 @@
 
     /* === 拡張テーマ定義（ショーケース用に複数テーマを個別スライドで比較表示） === */
     [data-theme="cobalt-blueprint"] {
-      --bg-void: #03060b;
-      --slide-bg: #060b14;
-      --ink: #eef4fc;
-      --mute: #8ea3bf;
-      --dim-opacity: 0.14;
-      --hair: rgba(150, 200, 255, 0.16);
-      --surface: #0b1424;
-      --spot-rgb: 150, 200, 255;
-      --spot-core: rgba(150, 200, 255, 0.24);
-      --spot-mid: rgba(150, 200, 255, 0.11);
-      --spot-edge: rgba(150, 200, 255, 0.05);
-      --beam-accent: #7cc4ff;
-      --glow-cool: #b8dcff;
-      --glow-gold: #7cc4ff;
-      --glow-gold-soft: #b2dcff;
-      --font-display: 'IBM Plex Sans JP', 'Hiragino Kaku Gothic ProN', 'Inter', sans-serif;
-      --font-body: 'IBM Plex Sans JP', 'Hiragino Kaku Gothic ProN', 'Inter', sans-serif;
-    }
-
-    [data-theme="slate-instrument"] {
-      --bg-void: #050709;
-      --slide-bg: #0a0d11;
-      --ink: #f0f4f8;
-      --mute: #93a0b0;
-      --dim-opacity: 0.14;
-      --hair: rgba(212, 224, 238, 0.14);
-      --surface: #12171e;
-      --spot-rgb: 212, 224, 238;
-      --spot-core: rgba(212, 224, 238, 0.25);
-      --spot-mid: rgba(212, 224, 238, 0.12);
-      --spot-edge: rgba(212, 224, 238, 0.045);
-      --beam-accent: #f5b841;
-      --glow-cool: #d4e0ee;
-      --glow-gold: #f5b841;
-      --glow-gold-soft: #f9d17b;
-      --font-display: 'BIZ UDPGothic', 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', sans-serif;
-      --font-body: 'BIZ UDPGothic', 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', sans-serif;
-    }
-
-    [data-theme="deep-teal-lab"] {
-      --bg-void: #020608;
-      --slide-bg: #050c0e;
-      --ink: #ecf8f7;
-      --mute: #87a9a8;
-      --dim-opacity: 0.14;
-      --hair: rgba(130, 232, 228, 0.14);
-      --surface: #0a171b;
-      --spot-rgb: 130, 232, 228;
-      --spot-core: rgba(130, 232, 228, 0.24);
-      --spot-mid: rgba(130, 232, 228, 0.11);
-      --spot-edge: rgba(130, 232, 228, 0.045);
-      --beam-accent: #5ce1d6;
-      --glow-cool: #b8f2ee;
-      --glow-gold: #5ce1d6;
-      --glow-gold-soft: #96ece5;
-      --font-display: 'IBM Plex Sans JP', 'Hiragino Kaku Gothic ProN', sans-serif;
-      --font-body: 'IBM Plex Sans JP', 'Hiragino Kaku Gothic ProN', sans-serif;
-    }
-
-    [data-theme="graphite-mono-bold"] {
-      --bg-void: #070809;
-      --slide-bg: #0e0f10;
-      --ink: #f5f6f7;
-      --mute: #a2a6ad;
-      --dim-opacity: 0.14;
-      --hair: rgba(244, 246, 248, 0.14);
-      --surface: #17191c;
-      --spot-rgb: 244, 246, 248;
-      --spot-core: rgba(244, 246, 248, 0.24);
-      --spot-mid: rgba(244, 246, 248, 0.11);
-      --spot-edge: rgba(244, 246, 248, 0.045);
-      --beam-accent: #c6f135;
-      --glow-cool: #e8ecf2;
-      --glow-gold: #c6f135;
-      --glow-gold-soft: #dbf878;
-      --font-display: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', sans-serif;
-      --font-body: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', sans-serif;
-    }
-
-    [data-theme="sumi-gold-craft"] {
-      --bg-void: #060605;
-      --slide-bg: #0c0b0a;
-      --ink: #f5f0e6;
-      --mute: #a69e90;
-      --dim-opacity: 0.14;
-      --hair: rgba(242, 234, 218, 0.13);
-      --surface: #151412;
-      --spot-rgb: 242, 234, 218;
-      --spot-core: rgba(242, 234, 218, 0.24);
-      --spot-mid: rgba(242, 234, 218, 0.11);
-      --spot-edge: rgba(242, 234, 218, 0.045);
-      --beam-accent: #e2be6d;
-      --glow-cool: #ede3cf;
-      --glow-gold: #e2be6d;
-      --glow-gold-soft: #eed498;
-      --font-display: 'Zen Old Mincho', 'Shippori Mincho', 'Hiragino Mincho ProN', serif;
-      --font-body: 'Zen Old Mincho', 'Shippori Mincho', 'Hiragino Mincho ProN', serif;
-    }
-
-    [data-theme="emerald-optical"] {
-      --bg-void: #030605;
-      --slide-bg: #060a09;
-      --ink: #f2faf7;
-      --mute: #8fa8a0;
-      --dim-opacity: 0.14;
-      --hair: rgba(180, 245, 220, 0.12);
-      --surface: #0b1210;
-      --spot-rgb: 110, 235, 190;
-      --spot-core: rgba(110, 235, 190, 0.24);
-      --spot-mid: rgba(110, 235, 190, 0.12);
-      --spot-edge: rgba(110, 235, 190, 0.045);
-      --beam-accent: #4ce0a8;
-      --glow-cool: #c4f5e2;
-      --glow-gold: #4ce0a8;
-      --glow-gold-soft: #9af0cf;
-    }
-
-    [data-theme="burgundy-salon"] {
-      --bg-void: #070304;
-      --slide-bg: #0d0608;
-      --ink: #f7eff0;
-      --mute: #b2989e;
-      --dim-opacity: 0.14;
-      --hair: rgba(248, 218, 210, 0.14);
-      --surface: #170c10;
-      --spot-rgb: 248, 218, 210;
-      --spot-core: rgba(248, 218, 210, 0.24);
-      --spot-mid: rgba(248, 218, 210, 0.11);
-      --spot-edge: rgba(248, 218, 210, 0.045);
-      --beam-accent: #e8c488;
-      --glow-cool: #f5dcd4;
-      --glow-gold: #e8c488;
-      --glow-gold-soft: #f2d9ae;
-      --font-display: 'Shippori Mincho', 'Hiragino Mincho ProN', serif;
-      --font-body: 'Shippori Mincho', 'Hiragino Mincho ProN', serif;
-    }
-
-    [data-theme="fluorite-ice"] {
-      --bg-void: #040506;
+      --bg-void: #040505;
       --slide-bg: #08090a;
       --ink: #f7f8f8;
       --mute: #9a9fa8;
       --dim-opacity: 0.14;
       --hair: rgba(255, 255, 255, 0.11);
-      --surface: #0f1013;
-      --spot-rgb: 223, 232, 255;
-      --spot-core: rgba(223, 232, 255, 0.28);
-      --spot-mid: rgba(223, 232, 255, 0.14);
-      --spot-edge: rgba(223, 232, 255, 0.05);
+      --surface: #101112;
+      --spot-rgb: 240, 242, 245;
+      --spot-core: rgba(240, 242, 245, 0.24);
+      --spot-mid: rgba(240, 242, 245, 0.11);
+      --spot-edge: rgba(240, 242, 245, 0.05);
+      --beam-accent: #93b9dc;
+      --glow-cool: #e6e9ee;
+      --glow-gold: #93b9dc;
+      --glow-gold-soft: #b9d2e8;
+      --font-display: 'IBM Plex Sans JP', 'Hiragino Kaku Gothic ProN', 'Inter', sans-serif;
+      --font-body: 'IBM Plex Sans JP', 'Hiragino Kaku Gothic ProN', 'Inter', sans-serif;
+    }
+
+    [data-theme="slate-instrument"] {
+      --bg-void: #040505;
+      --slide-bg: #08090a;
+      --ink: #f7f8f8;
+      --mute: #9a9fa8;
+      --dim-opacity: 0.14;
+      --hair: rgba(255, 255, 255, 0.11);
+      --surface: #101112;
+      --spot-rgb: 240, 242, 245;
+      --spot-core: rgba(240, 242, 245, 0.25);
+      --spot-mid: rgba(240, 242, 245, 0.12);
+      --spot-edge: rgba(240, 242, 245, 0.045);
+      --beam-accent: #e5b455;
+      --glow-cool: #e6e9ee;
+      --glow-gold: #e5b455;
+      --glow-gold-soft: #eece90;
+      --font-display: 'BIZ UDPGothic', 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', sans-serif;
+      --font-body: 'BIZ UDPGothic', 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', sans-serif;
+    }
+
+    [data-theme="deep-teal-lab"] {
+      --bg-void: #040505;
+      --slide-bg: #08090a;
+      --ink: #f7f8f8;
+      --mute: #9a9fa8;
+      --dim-opacity: 0.14;
+      --hair: rgba(255, 255, 255, 0.11);
+      --surface: #101112;
+      --spot-rgb: 240, 242, 245;
+      --spot-core: rgba(240, 242, 245, 0.24);
+      --spot-mid: rgba(240, 242, 245, 0.11);
+      --spot-edge: rgba(240, 242, 245, 0.045);
+      --beam-accent: #82c8c2;
+      --glow-cool: #e6e9ee;
+      --glow-gold: #82c8c2;
+      --glow-gold-soft: #aedbd7;
+      --font-display: 'IBM Plex Sans JP', 'Hiragino Kaku Gothic ProN', sans-serif;
+      --font-body: 'IBM Plex Sans JP', 'Hiragino Kaku Gothic ProN', sans-serif;
+    }
+
+    [data-theme="graphite-mono-bold"] {
+      --bg-void: #040505;
+      --slide-bg: #08090a;
+      --ink: #f7f8f8;
+      --mute: #9a9fa8;
+      --dim-opacity: 0.14;
+      --hair: rgba(255, 255, 255, 0.11);
+      --surface: #101112;
+      --spot-rgb: 240, 242, 245;
+      --spot-core: rgba(240, 242, 245, 0.24);
+      --spot-mid: rgba(240, 242, 245, 0.11);
+      --spot-edge: rgba(240, 242, 245, 0.045);
+      --beam-accent: #e6e6e6;
+      --glow-cool: #e6e9ee;
+      --glow-gold: #e6e6e6;
+      --glow-gold-soft: #efefef;
+      --font-display: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', sans-serif;
+      --font-body: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', sans-serif;
+    }
+
+    [data-theme="sumi-gold-craft"] {
+      --bg-void: #040505;
+      --slide-bg: #08090a;
+      --ink: #f7f8f8;
+      --mute: #9a9fa8;
+      --dim-opacity: 0.14;
+      --hair: rgba(255, 255, 255, 0.11);
+      --surface: #101112;
+      --spot-rgb: 240, 242, 245;
+      --spot-core: rgba(240, 242, 245, 0.24);
+      --spot-mid: rgba(240, 242, 245, 0.11);
+      --spot-edge: rgba(240, 242, 245, 0.045);
+      --beam-accent: #e2be6d;
+      --glow-cool: #e6e9ee;
+      --glow-gold: #e2be6d;
+      --glow-gold-soft: #ecd5a0;
+      --font-display: 'Zen Old Mincho', 'Shippori Mincho', 'Hiragino Mincho ProN', serif;
+      --font-body: 'Zen Old Mincho', 'Shippori Mincho', 'Hiragino Mincho ProN', serif;
+    }
+
+    [data-theme="emerald-optical"] {
+      --bg-void: #040505;
+      --slide-bg: #08090a;
+      --ink: #f7f8f8;
+      --mute: #9a9fa8;
+      --dim-opacity: 0.14;
+      --hair: rgba(255, 255, 255, 0.11);
+      --surface: #101112;
+      --spot-rgb: 240, 242, 245;
+      --spot-core: rgba(240, 242, 245, 0.24);
+      --spot-mid: rgba(240, 242, 245, 0.12);
+      --spot-edge: rgba(240, 242, 245, 0.045);
+      --beam-accent: #7fcfa6;
+      --glow-cool: #e6e9ee;
+      --glow-gold: #7fcfa6;
+      --glow-gold-soft: #ace0c5;
+    }
+
+    [data-theme="burgundy-salon"] {
+      --bg-void: #040505;
+      --slide-bg: #08090a;
+      --ink: #f7f8f8;
+      --mute: #9a9fa8;
+      --dim-opacity: 0.14;
+      --hair: rgba(255, 255, 255, 0.11);
+      --surface: #101112;
+      --spot-rgb: 240, 242, 245;
+      --spot-core: rgba(240, 242, 245, 0.24);
+      --spot-mid: rgba(240, 242, 245, 0.11);
+      --spot-edge: rgba(240, 242, 245, 0.045);
+      --beam-accent: #e0bd8a;
+      --glow-cool: #e6e9ee;
+      --glow-gold: #e0bd8a;
+      --glow-gold-soft: #ebd4b3;
+      --font-display: 'Shippori Mincho', 'Hiragino Mincho ProN', serif;
+      --font-body: 'Shippori Mincho', 'Hiragino Mincho ProN', serif;
+    }
+
+    [data-theme="fluorite-ice"] {
+      --bg-void: #040505;
+      --slide-bg: #08090a;
+      --ink: #f7f8f8;
+      --mute: #9a9fa8;
+      --dim-opacity: 0.14;
+      --hair: rgba(255, 255, 255, 0.11);
+      --surface: #101112;
+      --spot-rgb: 240, 242, 245;
+      --spot-core: rgba(240, 242, 245, 0.28);
+      --spot-mid: rgba(240, 242, 245, 0.14);
+      --spot-edge: rgba(240, 242, 245, 0.05);
       --beam-accent: #ffd23f;
-      --glow-cool: #cfdcff;
+      --glow-cool: #e6e9ee;
       --glow-gold: #ffd23f;
-      --glow-gold-soft: #ffe48f;
+      --glow-gold-soft: #ffe282;
     }
 
     /* === 環境光・新規モーション・光の文法部品 === */
@@ -1597,7 +1597,7 @@
       stroke-linejoin: round;
       stroke-dasharray: 1;
       stroke-dashoffset: 1;
-      filter: drop-shadow(0 0 12px color-mix(in srgb, var(--beam-accent) 55%, transparent));
+      filter: none;
     }
     .slide.visible .trace {
       stroke-dashoffset: 0;
@@ -1712,20 +1712,6 @@
     }
 
     /* 各スライド右上に現在の世界（テーマ / 造形 / ビーム / 切替）を小さく添えるショーケースバッジ */
-    .spec-pill {
-      position: absolute;
-      right: 120px;
-      top: 96px;
-      z-index: 4;
-      font-family: var(--font-mono);
-      font-size: 13px;
-      letter-spacing: 0.08em;
-      padding: 7px 14px;
-      border-radius: var(--radius-pill);
-      background: rgba(var(--spot-rgb), 0.06);
-      border: 1px solid var(--hair);
-      color: var(--mute);
-    }
 
     /* === 4. CUSTOM SLIDE STYLES（アーキタイプ 23〜32 共通＋専用） === */
     :is(.arch-linechart, .arch-quadrant, .arch-funnel, .arch-vtimeline, .arch-donut, .arch-tree, .arch-compare-curtain, .arch-devices) .slide-head {
@@ -1737,9 +1723,9 @@
     }
     :is(.arch-linechart, .arch-quadrant, .arch-funnel, .arch-vtimeline, .arch-donut, .arch-tree, .arch-compare-curtain, .arch-devices) .kicker {
       display: block;
-      font-family: var(--font-mono);
-      font-size: 17px;
-      letter-spacing: 0.2em;
+      font-family: var(--font-body);
+      font-size: 20px;
+      letter-spacing: 0.04em;
       color: var(--mute);
       margin-bottom: 12px;
     }
@@ -1764,9 +1750,9 @@
     .arch-cover-editorial.is-active .ce-axis { transform: scaleY(1); }
     .arch-cover-editorial .ce-left { position: absolute; left: 120px; top: 210px; width: 980px; z-index: 2; }
     .arch-cover-editorial .ce-kicker {
-      font-family: var(--font-mono);
-      font-size: 18px;
-      letter-spacing: 0.22em;
+      font-family: var(--font-body);
+      font-size: 20px;
+      letter-spacing: 0.04em;
       color: var(--beam-accent);
       margin: 0 0 36px;
     }
@@ -1795,9 +1781,9 @@
       z-index: 2;
     }
     .arch-cover-editorial .ce-issue {
-      font-family: var(--font-mono);
-      font-size: 19px;
-      letter-spacing: 0.22em;
+      font-family: var(--font-body);
+      font-size: 20px;
+      letter-spacing: 0.04em;
       color: var(--mute);
       margin-bottom: 40px;
     }
@@ -1822,9 +1808,9 @@
       gap: 16px;
     }
     .arch-cover-editorial .ce-meta dt {
-      font-family: var(--font-mono);
-      font-size: 15px;
-      letter-spacing: 0.16em;
+      font-family: var(--font-body);
+      font-size: 20px;
+      letter-spacing: 0.04em;
       color: var(--mute);
     }
     .arch-cover-editorial .ce-meta dd { margin: 0; font-size: 21px; color: var(--ink); }
@@ -1849,7 +1835,7 @@
     .arch-linechart .lc-xlabels text {
       fill: var(--mute);
       font-family: var(--font-mono);
-      font-size: 16px;
+      font-size: 20px;
       font-variant-numeric: tabular-nums;
     }
     .arch-linechart .lc-ylabels text { text-anchor: end; }
@@ -1869,9 +1855,9 @@
     .arch-linechart .lc-card { padding: 26px 30px; }
     .arch-linechart .lc-step {
       display: block;
-      font-family: var(--font-mono);
-      font-size: 15px;
-      letter-spacing: 0.14em;
+      font-family: var(--font-body);
+      font-size: 20px;
+      letter-spacing: 0.04em;
       color: var(--mute);
       margin-bottom: 8px;
     }
@@ -1923,7 +1909,7 @@
     }
     .arch-donut .dn-ring .ring-fill.is-accent {
       stroke: var(--beam-accent);
-      filter: drop-shadow(0 0 14px color-mix(in srgb, var(--beam-accent) 45%, transparent));
+      filter: none;
     }
     .arch-donut .dn-card.is-lit .ring-fill,
     .arch-donut .dn-card.is-past .ring-fill,
@@ -1965,9 +1951,9 @@
       text-align: right;
     }
     .arch-quadrant .qd-sweet span {
-      font-family: var(--font-mono);
-      font-size: 14px;
-      letter-spacing: 0.18em;
+      font-family: var(--font-body);
+      font-size: 20px;
+      letter-spacing: 0.04em;
       color: var(--beam-accent);
       opacity: 0.85;
     }
@@ -1975,9 +1961,9 @@
     .arch-quadrant .qd-axis-y { position: absolute; top: 44px; bottom: 44px; left: 50%; width: 1px; background: var(--hair); }
     .arch-quadrant .qd-lbl {
       position: absolute;
-      font-family: var(--font-mono);
-      font-size: 16px;
-      letter-spacing: 0.08em;
+      font-family: var(--font-body);
+      font-size: 20px;
+      letter-spacing: 0.04em;
       color: var(--mute);
     }
     .arch-quadrant .qd-top { left: 50%; top: 18px; transform: translateX(-50%); }
@@ -1999,13 +1985,13 @@
     .arch-quadrant .qd-pin i { width: 12px; height: 12px; border-radius: 50%; background: var(--ink); }
     .arch-quadrant .qd-pin span { font-size: 21px; font-weight: 600; color: var(--ink); }
     .arch-quadrant .qd-pin.is-hero {
-      box-shadow: 0 0 0 1.5px var(--beam-accent), 0 0 32px color-mix(in srgb, var(--beam-accent) 34%, transparent);
+      box-shadow: 0 0 0 1.5px var(--beam-accent);
     }
     .arch-quadrant .qd-pin.is-hero i {
       width: 14px;
       height: 14px;
       background: var(--beam-accent);
-      box-shadow: 0 0 16px var(--beam-accent);
+      box-shadow: none;
     }
     .arch-quadrant .qd-legend {
       position: absolute;
@@ -2019,9 +2005,9 @@
     }
     .arch-quadrant .qd-note { padding: 28px 30px; }
     .arch-quadrant .qd-note h4 {
-      font-family: var(--font-mono);
-      font-size: 17px;
-      letter-spacing: 0.1em;
+      font-family: var(--font-body);
+      font-size: 20px;
+      letter-spacing: 0.04em;
       color: var(--beam-accent);
       margin: 0 0 10px;
     }
@@ -2044,8 +2030,8 @@
     }
     .arch-compare-curtain .cc-slit {
       position: relative;
-      background: linear-gradient(180deg, transparent 0%, var(--beam-accent) 22%, var(--ink) 50%, var(--beam-accent) 78%, transparent 100%);
-      box-shadow: 0 0 28px 4px color-mix(in srgb, var(--beam-accent) 45%, transparent);
+      background: linear-gradient(180deg, transparent 0%, var(--ink) 22%, var(--ink) 78%, transparent 100%);
+      box-shadow: none;
       transform: scaleY(0);
       transition: transform 0.9s var(--ease-expo) 0.2s;
     }
@@ -2059,9 +2045,9 @@
       border-radius: var(--radius-pill);
       background: var(--slide-bg);
       border: 1px solid var(--beam-accent);
-      font-family: var(--font-mono);
-      font-size: 14px;
-      letter-spacing: 0.14em;
+      font-family: var(--font-body);
+      font-size: 20px;
+      letter-spacing: 0.04em;
       color: var(--beam-accent);
     }
     .arch-compare-curtain .cc-pane { padding: 56px 64px; display: flex; flex-direction: column; }
@@ -2070,9 +2056,9 @@
     }
     .arch-compare-curtain .cc-badge {
       align-self: flex-start;
-      font-family: var(--font-mono);
-      font-size: 15px;
-      letter-spacing: 0.18em;
+      font-family: var(--font-body);
+      font-size: 20px;
+      letter-spacing: 0.04em;
       padding: 6px 14px;
       border-radius: var(--radius-pill);
       border: 1px solid var(--hair);
@@ -2160,7 +2146,7 @@
     .arch-funnel.is-active .fn-bar { transform: scaleX(1); }
     .arch-funnel .fn-row.is-lit .fn-bar { box-shadow: var(--edge-light); }
     .arch-funnel .fn-row.is-final .fn-bar {
-      background: linear-gradient(90deg, color-mix(in srgb, var(--beam-accent) 26%, transparent), color-mix(in srgb, var(--beam-accent) 52%, transparent), color-mix(in srgb, var(--beam-accent) 26%, transparent));
+      background: color-mix(in srgb, var(--beam-accent) 40%, transparent);
       box-shadow: 0 0 0 1px color-mix(in srgb, var(--beam-accent) 70%, transparent);
     }
     .arch-funnel .fn-bar b {
@@ -2219,9 +2205,9 @@
     .arch-tree .tr-root p { font-size: 20px; line-height: 1.5; color: var(--mute); margin: 0; }
     .arch-tree .tr-tag {
       display: block;
-      font-family: var(--font-mono);
-      font-size: 14px;
-      letter-spacing: 0.16em;
+      font-family: var(--font-body);
+      font-size: 20px;
+      letter-spacing: 0.04em;
       color: var(--beam-accent);
       margin-bottom: 10px;
     }
@@ -2301,7 +2287,7 @@
     }
     .arch-vtimeline .vt-item.is-resolved.is-lit .vt-node {
       background: var(--beam-accent);
-      box-shadow: 0 0 0 5px color-mix(in srgb, var(--beam-accent) 26%, transparent), 0 0 28px var(--beam-accent);
+      box-shadow: 0 0 0 5px color-mix(in srgb, var(--beam-accent) 26%, transparent);
     }
     .arch-vtimeline .vt-body { padding-left: 16px; }
     .arch-vtimeline .vt-body h3 { font-size: 34px; margin: 0 0 8px; color: var(--ink); }
@@ -2338,7 +2324,7 @@
       border-bottom: 1px solid var(--hair);
     }
     .arch-devices .dv-bar i { width: 10px; height: 10px; border-radius: 50%; background: rgba(var(--spot-rgb), 0.25); }
-    .arch-devices .dv-bar span { margin-left: 14px; font-family: var(--font-mono); font-size: 14px; color: var(--mute); }
+    .arch-devices .dv-bar span { margin-left: 14px; font-family: var(--font-mono); font-size: 20px; color: var(--mute); }
     .arch-devices .dv-screen { flex: 1; padding: 36px; display: flex; flex-direction: column; gap: 28px; }
     .arch-devices .dv-mock-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
     .arch-devices .dv-mock-kpi {
@@ -2349,9 +2335,9 @@
     }
     .arch-devices .dv-mock-kpi span {
       display: block;
-      font-family: var(--font-mono);
-      font-size: 13px;
-      letter-spacing: 0.14em;
+      font-family: var(--font-body);
+      font-size: 20px;
+      letter-spacing: 0.04em;
       color: var(--mute);
       margin-bottom: 8px;
     }
@@ -2372,7 +2358,7 @@
     .arch-devices .dv-mock-row.is-on { border-color: color-mix(in srgb, var(--beam-accent) 48%, transparent); color: var(--ink); }
     .arch-devices .dv-mock-row i { width: 10px; height: 10px; border-radius: 50%; background: var(--hair); }
     .arch-devices .dv-mock-row.is-on i { background: var(--beam-accent); }
-    .arch-devices .dv-mock-row em { font-style: normal; font-family: var(--font-mono); font-size: 16px; }
+    .arch-devices .dv-mock-row em { font-style: normal; font-family: var(--font-mono); font-size: 20px; }
     .arch-devices .dv-mobile {
       position: absolute;
       right: 0;
@@ -2388,15 +2374,15 @@
     }
     .arch-devices .dv-notch { width: 96px; height: 14px; border-radius: 999px; background: rgba(var(--spot-rgb), 0.14); margin: 0 auto 36px; }
     .arch-devices .dv-mscreen { flex: 1; display: flex; flex-direction: column; }
-    .arch-devices .dv-mtag { font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.18em; color: var(--beam-accent); margin-bottom: 14px; }
+    .arch-devices .dv-mtag { font-family: var(--font-body); font-size: 20px; letter-spacing: 0.04em; color: var(--beam-accent); margin-bottom: 14px; }
     .arch-devices .dv-mscreen h4 { font-size: 28px; margin: 0 0 14px; color: var(--ink); }
-    .arch-devices .dv-mscreen p { font-size: 19px; line-height: 1.6; color: var(--mute); margin: 0; }
+    .arch-devices .dv-mscreen p { font-size: 20px; line-height: 1.6; color: var(--mute); margin: 0; }
     .arch-devices .dv-mbtn {
       margin-top: auto;
       padding: 16px;
       border-radius: var(--radius-sm);
       text-align: center;
-      font-size: 19px;
+      font-size: 20px;
       font-weight: 700;
       color: var(--slide-bg);
       background: var(--beam-accent);
@@ -2414,9 +2400,9 @@
     .arch-devices .dv-note { padding: 26px 30px; }
     .arch-devices .dv-note span {
       display: block;
-      font-family: var(--font-mono);
-      font-size: 14px;
-      letter-spacing: 0.16em;
+      font-family: var(--font-body);
+      font-size: 20px;
+      letter-spacing: 0.04em;
       color: var(--beam-accent);
       margin-bottom: 8px;
     }
@@ -2427,8 +2413,8 @@
     .arch-cover-data .cd-hero { position: absolute; left: 120px; right: 120px; top: 144px; z-index: 2; }
     .arch-cover-data .cd-tag {
       font-family: var(--font-mono);
-      font-size: 18px;
-      letter-spacing: 0.2em;
+      font-size: 20px;
+      letter-spacing: 0.04em;
       color: var(--mute);
       margin: 0 0 36px;
     }
@@ -2472,7 +2458,7 @@
       font-variant-numeric: tabular-nums;
       color: var(--ink);
     }
-    .arch-cover-data .cd-stat > span { font-size: 19px; color: var(--mute); }
+    .arch-cover-data .cd-stat > span { font-size: 20px; color: var(--mute); }
 
     @media print, (prefers-reduced-motion: reduce) {
       .trace,
@@ -2503,31 +2489,29 @@
         data-chapter-label="01 造形・表紙"
         data-theme="cobalt-blueprint"
         data-surface="architect"
-        data-backdrop="arch-grid"
+        data-backdrop="void"
         data-transition="fade"
         data-spot-mode="auto"
         data-no="false">
         <div class="light-dawn" style="--d: 0.25s" aria-hidden="true"></div>
         <div class="ce-axis" aria-hidden="true"></div>
-        <span class="spec-pill">cobalt-blueprint / architect / arch-grid</span>
 
         <div class="ce-left">
-          <p class="ce-kicker r-track" style="--d: 0.15s; --track-end: 0.22em">FLUORITE SLIDES / PATTERN SHOWCASE</p>
           <h1 class="ce-title r-mask" style="--d: 0.3s">
-            光と造形を掛け合わせ、<br>表現の引き出しを<br>拡張する。
+            テーマと造形と光の<br>組み合わせで，<br>構図を選ぶ。
           </h1>
           <div class="ce-rule r-wipe" style="--d: 0.6s" aria-hidden="true"></div>
         </div>
 
         <aside class="ce-right">
-          <div class="ce-issue r" style="--d: 0.45s">EDITION 2026</div>
+          <div class="ce-issue r" style="--d: 0.45s">2026 年版</div>
           <p class="ce-summary r" style="--d: 0.58s">
             深暗ステージの美学を保ちながら、16 テーマ・5 造形系統・7 背景質感・6 ビーム形状・7 遷移・32 構図を組み合わせる拡張ショーケースです。
           </p>
           <dl class="ce-meta r" style="--d: 0.72s">
-            <div><dt>THEMES</dt><dd>16 種（深暗・WCAG AAA）</dd></div>
-            <div><dt>ARCHETYPES</dt><dd>32 種（言葉・構造・物）</dd></div>
-            <div><dt>CONTROLS</dt><dd>→ 進む / Shift+→ スキップ / R 再生</dd></div>
+            <div><dt>テーマ</dt><dd>16 種（深暗・WCAG AAA）</dd></div>
+            <div><dt>構図</dt><dd>32 種（言葉・構造・物）</dd></div>
+            <div><dt>操作</dt><dd>→ 進む / Shift+→ スキップ / R 再生</dd></div>
           </dl>
         </aside>
       </section>
@@ -2538,7 +2522,7 @@
         data-chapter-label="02 推移・計器"
         data-theme="slate-instrument"
         data-surface="instrument"
-        data-backdrop="dot-matrix"
+        data-backdrop="void"
         data-spot-style="reticle"
         data-transition="glide"
         data-spot-mode="manual"
@@ -2546,10 +2530,8 @@
         data-spot-keep="true"
         data-spot-overview="true">
         <div class="light-pool" aria-hidden="true"></div>
-        <span class="spec-pill">slate-instrument / instrument / reticle / glide</span>
 
         <header class="slide-head r-mask">
-          <span class="kicker">25 / LINE TREND TRACE</span>
           <h2>切替後 3 か月で、p95 応答時間は 78% 短縮</h2>
         </header>
 
@@ -2557,8 +2539,8 @@
           <svg class="lc-svg" viewBox="0 0 1080 540" role="img" aria-label="4月から10月までのp95応答時間推移。820msから180msへ短縮">
             <defs>
               <linearGradient id="lcGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="var(--beam-accent)" stop-opacity="0.28" />
-                <stop offset="100%" stop-color="var(--beam-accent)" stop-opacity="0" />
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.10" />
+                <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
               </linearGradient>
             </defs>
             <g class="lc-grid">
@@ -2614,7 +2596,7 @@
         data-chapter-label="02 推移・計器"
         data-theme="deep-teal-lab"
         data-surface="optical"
-        data-backdrop="radial-rings"
+        data-backdrop="void"
         data-spot-style="frame"
         data-transition="zoom"
         data-spot-mode="manual"
@@ -2622,10 +2604,8 @@
         data-spot-keep="true"
         data-spot-overview="true">
         <div class="light-pool" aria-hidden="true"></div>
-        <span class="spec-pill">deep-teal-lab / radial-rings / frame / zoom</span>
 
         <header class="slide-head r-mask">
-          <span class="kicker">29 / DONUT GAUGE RINGS</span>
           <h2>3 領域すべてで目標カバレッジを突破</h2>
         </header>
 
@@ -2675,23 +2655,21 @@
         data-chapter-label="03 戦略・対比"
         data-theme="cobalt-blueprint"
         data-surface="architect"
-        data-backdrop="arch-grid"
+        data-backdrop="void"
         data-spot-style="reticle"
         data-transition="iris"
         data-spot-mode="manual"
         data-spot-start="1"
         data-spot-keep="true"
         data-spot-overview="true">
-        <span class="spec-pill">cobalt-blueprint / reticle / radar / iris</span>
 
         <header class="slide-head r-mask">
-          <span class="kicker">26 / POSITIONING QUADRANT</span>
           <h2>高自動化 × 低運用負荷の空白領域を取る</h2>
         </header>
 
         <div class="qd-board">
           <div class="radar" aria-hidden="true"></div>
-          <div class="qd-sweet" aria-hidden="true"><span>TARGET ZONE</span></div>
+          <div class="qd-sweet" aria-hidden="true"><span>狙う領域</span></div>
           <div class="qd-axis-x" aria-hidden="true"></div>
           <div class="qd-axis-y" aria-hidden="true"></div>
 
@@ -2716,15 +2694,15 @@
 
         <aside class="qd-legend">
           <div class="qd-note surface-card spot-item" data-spot-step="1" data-spot-radius="360">
-            <h4>STEP 1 / 現状の停滞域</h4>
+            <h4>手順 1: 現状の停滞域</h4>
             <p>手作業と個別台帳が重なり、拡張のたびに負荷が線形増加。</p>
           </div>
           <div class="qd-note surface-card spot-item" data-spot-step="2" data-spot-radius="360">
-            <h4>STEP 2 / 部分解の限界</h4>
+            <h4>手順 2: 部分解の限界</h4>
             <p>速度か標準化のどちらか一方しか満たせず、横展開で破綻。</p>
           </div>
           <div class="qd-note surface-card spot-item" data-spot-step="3" data-spot-radius="360">
-            <h4>STEP 3 / 本案の到達点</h4>
+            <h4>手順 3: 本案の到達点</h4>
             <p>宣言的テンプレートと自動監査で、低負荷と標準化を両立。</p>
           </div>
         </aside>
@@ -2736,22 +2714,20 @@
         data-chapter-label="03 戦略・対比"
         data-theme="graphite-mono-bold"
         data-surface="monolith"
-        data-backdrop="diagonal-hatch"
+        data-backdrop="void"
         data-spot-style="frame"
         data-transition="wipe"
         data-spot-mode="manual"
         data-spot-start="1"
         data-spot-overview="true">
-        <span class="spec-pill">graphite-mono-bold / monolith / lg-prism / wipe</span>
 
         <header class="slide-head r-mask">
-          <span class="kicker">31 / OPTICAL SPLIT COMPARISON</span>
           <h2>6 画面の往復から、1 画面の完結フローへ</h2>
         </header>
 
         <div class="cc-frame lg-prism">
           <div class="cc-pane cc-before spot-item" data-spot-step="1" data-spot-radius="620">
-            <span class="cc-badge">BEFORE / 旧運用</span>
+            <span class="cc-badge">旧運用</span>
             <h3>分断された 6 ツール</h3>
             <ul class="cc-list">
               <li>申請・承認・台帳が別画面で二重入力が発生</li>
@@ -2764,7 +2740,7 @@
           <div class="cc-slit" aria-hidden="true"><span>VS</span></div>
 
           <div class="cc-pane cc-after spot-item" data-spot-step="2" data-spot-radius="620">
-            <span class="cc-badge is-accent">AFTER / 新基盤</span>
+            <span class="cc-badge is-accent">新基盤</span>
             <h3>単一コンソール完結</h3>
             <ul class="cc-list">
               <li>入力と同時に自動チェックと差分ハイライト</li>
@@ -2789,10 +2765,8 @@
         data-spot-start="1"
         data-spot-keep="true"
         data-spot-overview="true">
-        <span class="spec-pill">sumi-gold-craft / editorial / band / lift</span>
 
         <header class="slide-head r-focus">
-          <span class="kicker">27 / CONVERSION FUNNEL</span>
           <h2>4 段階の絞り込みで、定着率は 3.2 倍へ改善</h2>
         </header>
 
@@ -2830,17 +2804,15 @@
         data-chapter-label="04 構造・時系列"
         data-theme="emerald-optical"
         data-surface="instrument"
-        data-backdrop="scanlines"
+        data-backdrop="void"
         data-spot-style="frame"
         data-transition="focus"
         data-spot-mode="manual"
         data-spot-start="1"
         data-spot-keep="true"
         data-spot-overview="true">
-        <span class="spec-pill">emerald-optical / scanlines / frame / focus</span>
 
         <header class="slide-head r-mask">
-          <span class="kicker">30 / ROOT CAUSE TREE</span>
           <h2>リードタイム遅延を 3 つの構造要因へ分解する</h2>
         </header>
 
@@ -2855,24 +2827,24 @@
           </svg>
 
           <div class="tr-root surface-card spot-item" data-spot-step="1" data-spot-radius="420">
-            <span class="tr-tag">ROOT ISSUE</span>
+            <span class="tr-tag">根本課題</span>
             <h3>承認完了まで<br>平均 5.4 日</h3>
             <p>現場の着手遅れと手戻りが累積</p>
           </div>
 
           <div class="tr-col tr-mid">
             <div class="tr-node surface-card spot-item" data-spot-step="2" data-spot-radius="440">
-              <span class="tr-tag">CAUSE 01</span>
+              <span class="tr-tag">要因 1</span>
               <h4>書式の不統一</h4>
               <p>部門ごとに必須項目が異なり差戻し多発</p>
             </div>
             <div class="tr-node surface-card spot-item" data-spot-step="3" data-spot-radius="440">
-              <span class="tr-tag">CAUSE 02</span>
+              <span class="tr-tag">要因 2</span>
               <h4>承認者の滞留</h4>
               <p>確認依頼がメールに埋もれ平均 42 時間待機</p>
             </div>
             <div class="tr-node surface-card spot-item" data-spot-step="4" data-spot-radius="440">
-              <span class="tr-tag">CAUSE 03</span>
+              <span class="tr-tag">要因 3</span>
               <h4>転記の手作業</h4>
               <p>承認後に 3 システムへ手動で再入力</p>
             </div>
@@ -2898,17 +2870,15 @@
         data-chapter-label="04 構造・時系列"
         data-theme="burgundy-salon"
         data-surface="editorial"
-        data-backdrop="editorial-columns"
+        data-backdrop="void"
         data-spot-style="spotlight-cone"
         data-transition="glide"
         data-spot-mode="manual"
         data-spot-start="1"
         data-spot-keep="true"
         data-spot-overview="true">
-        <span class="spec-pill">burgundy-salon / editorial-columns / spotlight-cone</span>
 
         <header class="slide-head r-focus">
-          <span class="kicker">28 / VERTICAL CHRONICLE</span>
           <h2>検知から完全復旧まで、わずか 14 分で収束</h2>
         </header>
 
@@ -2959,7 +2929,7 @@
         data-chapter-label="05 製品・総括"
         data-theme="fluorite-ice"
         data-surface="optical"
-        data-backdrop="dot-matrix"
+        data-backdrop="void"
         data-spot-style="frame"
         data-transition="zoom"
         data-spot-mode="manual"
@@ -2967,10 +2937,8 @@
         data-spot-keep="true"
         data-spot-overview="true">
         <div class="light-pool" aria-hidden="true"></div>
-        <span class="spec-pill">fluorite-ice / optical / dot-matrix / frame</span>
 
         <header class="slide-head r-mask">
-          <span class="kicker">32 / MULTI-DEVICE SHOWCASE</span>
           <h2>デスクの俯瞰と、現場の 1 タップ承認を同期</h2>
         </header>
 
@@ -2979,9 +2947,9 @@
             <div class="dv-bar" aria-hidden="true"><i></i><i></i><i></i><span>workspace.internal / overview</span></div>
             <div class="dv-screen">
               <div class="dv-mock-grid">
-                <div class="dv-mock-kpi"><span>ACTIVE</span><b>48</b></div>
+                <div class="dv-mock-kpi"><span>稼働中</span><b>48</b></div>
                 <div class="dv-mock-kpi"><span>SLA</span><b>99.4%</b></div>
-                <div class="dv-mock-kpi"><span>QUEUE</span><b>0</b></div>
+                <div class="dv-mock-kpi"><span>待ち件数</span><b>0</b></div>
               </div>
               <div class="dv-mock-rows">
                 <div class="dv-mock-row is-on"><i></i><span>Q4 予算申請 #408</span><em>自動検証済</em></div>
@@ -2994,7 +2962,7 @@
           <div class="dv-mobile spot-item" data-spot-step="2,3" data-spot-radius="340">
             <div class="dv-notch" aria-hidden="true"></div>
             <div class="dv-mscreen">
-              <span class="dv-mtag">APPROVAL</span>
+              <span class="dv-mtag">承認</span>
               <h4>#408 予算申請</h4>
               <p>差分検証パス済み。<br>ワンタップで即時反映。</p>
               <div class="dv-mbtn">承認して同期</div>
@@ -3004,17 +2972,17 @@
 
         <aside class="dv-notes">
           <div class="dv-note surface-card spot-item" data-spot-step="1" data-spot-radius="360">
-            <span>01 / DESKTOP</span>
+            <span>デスクトップ</span>
             <h4>全体状況の即時俯瞰</h4>
             <p>全案件の進行と異常を 1 画面でモニタリング</p>
           </div>
           <div class="dv-note surface-card spot-item" data-spot-step="2" data-spot-radius="360">
-            <span>02 / MOBILE</span>
+            <span>モバイル</span>
             <h4>外出先からの 3 秒承認</h4>
             <p>要約とリスク判定だけを手元にプッシュ通知</p>
           </div>
           <div class="dv-note surface-card spot-item" data-spot-step="3" data-spot-radius="360">
-            <span>03 / REALTIME SYNC</span>
+            <span>リアルタイム同期</span>
             <h4>状態ズレゼロの双方向同期</h4>
             <p>モバイル承認の瞬間にデスクトップ台帳へ反映</p>
           </div>
@@ -3027,18 +2995,16 @@
         data-chapter-label="05 製品・総括"
         data-theme="graphite-mono-bold"
         data-surface="monolith"
-        data-backdrop="diagonal-hatch"
+        data-backdrop="void"
         data-transition="focus"
         data-spot-mode="auto">
         <div class="light-noon" style="--d: 0.2s" aria-hidden="true"></div>
-        <span class="spec-pill">graphite-mono-bold / monolith / count-up / focus</span>
 
         <div class="cd-hero">
-          <p class="cd-tag r-track" style="--d: 0.15s; --track-end: 0.2em">24 / METRIC HERO — COMPLETE SYSTEM</p>
           <div class="cd-big">
-            <span class="cd-val" data-count-to="32" data-count-duration="1000" data-count-delay="180">32</span><em class="cd-unit">ARCHETYPES</em>
+            <span class="cd-val" data-count-to="32" data-count-duration="1000" data-count-delay="180">32</span><em class="cd-unit">構図</em>
           </div>
-          <h1 class="cd-headline r-mask" style="--d: 0.42s">6 つの軸で、プレゼンの世界を自在に組む</h1>
+          <h1 class="cd-headline r-mask" style="--d: 0.42s">6 つの軸の組み合わせで構図を選ぶ</h1>
           <p class="cd-sub r" style="--d: 0.62s">ゼロ依存・1920×1080 固定ステージ・ライブ編集（E）・クリーン保存（Ctrl+S）完備</p>
         </div>
 

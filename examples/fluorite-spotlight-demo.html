@@ -18,7 +18,7 @@
       --stage-h: 1080px;
 
       /* サーフェス & タイポグラフィカラー */
-      --bg-void: #040507;
+      --bg-void: #040505;
       --slide-bg: #08090a;
       --ink: #f7f8f8;
       --mute: #9a9fa8;
@@ -30,7 +30,7 @@
       --surface: #ffffff0a;
 
       /* スポットライト光彩 */
-      --spot-rgb: 223, 232, 255;
+      --spot-rgb: 240, 242, 245;
       --spot-core: rgba(var(--spot-rgb), 0.24);
       --spot-mid: rgba(var(--spot-rgb), 0.10);
       --spot-edge: rgba(var(--spot-rgb), 0.42);
@@ -42,7 +42,7 @@
       --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
       /* アーキタイプ（slide-archetypes.md）が参照する共通トークン。未宣言だと box-shadow や transition が無効になる */
-      --glow-cool: #cfdcff;
+      --glow-cool: #e6e9ee;
       --glow-gold: #ffd23f;
       --glow-gold-soft: #ffe48f;
       --edge-light: 0 0 0 1px #ffffff24, 0 -1px 0 #ffffffa6, 0 -12px 64px -8px color-mix(in srgb, var(--glow-cool) 30%, transparent);
@@ -1050,7 +1050,7 @@
       bottom: -15px;
       height: 2px;
       background: var(--beam-accent);
-      box-shadow: 0 0 12px color-mix(in srgb, var(--beam-accent) 45%, transparent);
+      box-shadow: none;
     }
 
     /* === 6. デッキコントロールHUD === */
@@ -1381,17 +1381,17 @@
     [data-theme="fluorite-ice"] {
       --stage-bg: #040506;
       --slide-bg: #08090a;
-      --surface: #0d0f12;
+      --surface: #101112;
       --surface-elevated: #12151a;
       --ink: #f7f8f8;
       --ink-soft: #cfd5df;
-      --mute: #8a919e;
+      --mute: #9a9fa8;
       --dim: #4c525e;
       --hair: rgba(255, 255, 255, 0.11);
       --hair-strong: rgba(255, 255, 255, 0.22);
 
       /* 光学アイスホワイト光 */
-      --spot-rgb: 223, 232, 255;
+      --spot-rgb: 240, 242, 245;
       --ice: #dfe8ff;
       --ice-bright: #f2f6ff;
 
@@ -2345,7 +2345,7 @@
 
     .dot-caption {
       font-family: var(--font-mono);
-      font-size: 15px;
+      font-size: 18px;
       color: var(--mute);
       letter-spacing: 0.06em;
     }
@@ -2435,7 +2435,7 @@
       align-items: center;
       justify-content: space-between;
       font-family: var(--font-mono);
-      font-size: 14px;
+      font-size: 18px;
       color: var(--mute);
     }
 
@@ -2464,7 +2464,7 @@
 
     .demo-mini-kicker {
       font-family: var(--font-mono);
-      font-size: 15px;
+      font-size: 18px;
       letter-spacing: 0.2em;
       color: rgba(var(--spot-rgb), 0.75);
     }
@@ -2494,7 +2494,7 @@
       flex-direction: column;
       justify-content: space-between;
       font-family: var(--font-mono);
-      font-size: 15px;
+      font-size: 18px;
       color: var(--mute);
     }
 
@@ -2512,7 +2512,7 @@
       padding-top: 18px;
       border-top: 1px solid var(--hair);
       font-family: var(--font-mono);
-      font-size: 14px;
+      font-size: 18px;
       color: var(--mute);
     }
 
@@ -2734,7 +2734,7 @@
       <section class="slide" data-slide="2" data-chapter="01" data-chapter-label="設計思想" data-spot-mode="manual" data-spot-overview="true">
         <div class="spot-beam" aria-hidden="true"></div>
         <div class="slide-inner">
-          <div class="slide-kicker r">01 / AGENDA</div>
+          <div class="slide-kicker r">01 / 目次</div>
           <h2 class="slide-title r" style="--d: 0.08s;" data-editable>光が導く、3つの構成パート</h2>
           <p class="slide-lead r" style="--d: 0.16s;" data-editable>すべての要素を一度に見せず、語る順にスポットライトを当てて理解の負荷を削ぎ落とす。</p>
 
@@ -2764,7 +2764,7 @@
       <section class="slide" data-slide="3" data-chapter="01" data-spot-mode="manual" data-spot-overview="true">
         <div class="spot-beam" aria-hidden="true"></div>
         <div class="slide-inner">
-          <div class="slide-kicker r">01 / DESIGN PHILOSOPHY</div>
+          <div class="slide-kicker r">01 / 設計思想</div>
           <h2 class="slide-title r" style="--d: 0.08s;" data-editable>なぜ黒背景＋スポットライトなのか</h2>
           <p class="slide-lead r" style="--d: 0.16s;" data-editable>白い紙の延長ではなく、舞台照明の文法でスライドを再設計する。</p>
 
@@ -2808,7 +2808,7 @@
       <section class="slide" data-slide="4" data-chapter="02" data-chapter-label="動きと演出" data-spot-mode="hybrid">
         <div class="spot-beam" aria-hidden="true"></div>
         <div class="slide-inner">
-          <div class="slide-kicker r">02 / MOTION CHOREOGRAPHY</div>
+          <div class="slide-kicker r">02 / 光と動き</div>
           <h2 class="slide-title r" style="--d: 0.08s;" data-editable>散らばった情報を1つに束ねる</h2>
           <p class="slide-lead r" style="--d: 0.16s;" data-editable>自動収束（.mv）で混沌から秩序をつくり、続く手動スポットライトで要点を1つずつ照らすハイブリッド制御。</p>
 
@@ -2818,22 +2818,22 @@
               <div class="gather-rail" aria-hidden="true"></div>
               <div class="frag-node mv" style="--x: -180px; --y: -90px; --a: -8deg; --d: 0.12s;">
                 <span class="frag-dot"></span>
-                <span class="frag-tag">RAW 01</span>
+                <span class="frag-tag">元データ 1</span>
                 <span class="frag-text" data-editable>議事録に埋もれた意思決定の根拠</span>
               </div>
               <div class="frag-node mv" style="--x: 210px; --y: -40px; --a: 6deg; --d: 0.24s;">
                 <span class="frag-dot"></span>
-                <span class="frag-tag">RAW 02</span>
+                <span class="frag-tag">元データ 2</span>
                 <span class="frag-text" data-editable>別ファイルに分散したKPIと検証ログ</span>
               </div>
               <div class="frag-node mv" style="--x: -140px; --y: 75px; --a: 5deg; --d: 0.36s;">
                 <span class="frag-dot"></span>
-                <span class="frag-tag">RAW 03</span>
+                <span class="frag-tag">元データ 3</span>
                 <span class="frag-text" data-editable>システム構成図と運用手順の差分</span>
               </div>
               <div class="frag-node mv" style="--x: 170px; --y: 120px; --a: -7deg; --d: 0.48s;">
                 <span class="frag-dot"></span>
-                <span class="frag-tag">RAW 04</span>
+                <span class="frag-tag">元データ 4</span>
                 <span class="frag-text" data-editable>発表直前に加わった最新フィードバック</span>
               </div>
             </div>
@@ -2863,7 +2863,7 @@
       <section class="slide" data-slide="5" data-chapter="02" data-spot-mode="manual" data-spot-keep="true">
         <div class="spot-beam" aria-hidden="true"></div>
         <div class="slide-inner">
-          <div class="slide-kicker r">02 / TIME COMPRESSION</div>
+          <div class="slide-kicker r">02 / 時間の短縮</div>
           <h2 class="slide-title r" style="--d: 0.08s;" data-editable>時間・工数圧縮の可視化</h2>
           <p class="slide-lead r" style="--d: 0.16s;" data-editable>従来の手作業レイアウトを破線の残像として残し、光学バーのメルト演出で劇的な短縮を体感させる。</p>
 
@@ -2967,7 +2967,7 @@
               <!-- Layer 1 (Top): Motion Layer -->
               <div class="ly" style="--ty: 18px; --hit: 0.52s; z-index: 6;">
                 <div class="ly-face dim">
-                  <div class="ly-head"><span>LAYER 03</span><span>CHOREOGRAPHY</span></div>
+                  <div class="ly-head"><span>第 3 層</span><span>CHOREOGRAPHY</span></div>
                   <div class="ly-title">Motion Layer</div>
                   <div class="ly-grid">
                     <div class="ly-chip">.cv / .mv</div>
@@ -2976,7 +2976,7 @@
                   </div>
                 </div>
                 <div class="ly-face lit">
-                  <div class="ly-head"><span>LAYER 03</span><span>CHOREOGRAPHY</span></div>
+                  <div class="ly-head"><span>第 3 層</span><span>CHOREOGRAPHY</span></div>
                   <div class="ly-title">Motion Layer</div>
                   <div class="ly-grid">
                     <div class="ly-chip">.cv / .mv</div>
@@ -2996,7 +2996,7 @@
               <!-- Layer 2 (Middle): Spotlight Engine -->
               <div class="ly" style="--ty: 178px; --hit: 0.92s; z-index: 4;">
                 <div class="ly-face dim">
-                  <div class="ly-head"><span>LAYER 02</span><span>FOCUS CONTROL</span></div>
+                  <div class="ly-head"><span>第 2 層</span><span>FOCUS CONTROL</span></div>
                   <div class="ly-title">Spotlight Engine</div>
                   <div class="ly-grid">
                     <div class="ly-chip">manual / auto</div>
@@ -3005,7 +3005,7 @@
                   </div>
                 </div>
                 <div class="ly-face lit">
-                  <div class="ly-head"><span>LAYER 02</span><span>FOCUS CONTROL</span></div>
+                  <div class="ly-head"><span>第 2 層</span><span>FOCUS CONTROL</span></div>
                   <div class="ly-title">Spotlight Engine</div>
                   <div class="ly-grid">
                     <div class="ly-chip">manual / auto</div>
@@ -3025,7 +3025,7 @@
               <!-- Layer 3 (Bottom): Stage -->
               <div class="ly" style="--ty: 338px; --hit: 1.32s; z-index: 2;">
                 <div class="ly-face dim">
-                  <div class="ly-head"><span>LAYER 01</span><span>FOUNDATION</span></div>
+                  <div class="ly-head"><span>第 1 層</span><span>FOUNDATION</span></div>
                   <div class="ly-title">Stage (1920 × 1080)</div>
                   <div class="ly-grid">
                     <div class="ly-chip">Uniform Scale</div>
@@ -3034,7 +3034,7 @@
                   </div>
                 </div>
                 <div class="ly-face lit">
-                  <div class="ly-head"><span>LAYER 01</span><span>FOUNDATION</span></div>
+                  <div class="ly-head"><span>第 1 層</span><span>FOUNDATION</span></div>
                   <div class="ly-title">Stage (1920 × 1080)</div>
                   <div class="ly-grid">
                     <div class="ly-chip">Uniform Scale</div>
@@ -3061,7 +3061,7 @@
       <section class="slide" data-slide="7" data-chapter="03" data-chapter-label="効果と運用" data-spot-mode="manual" data-spot-keep="true">
         <div class="spot-beam" aria-hidden="true"></div>
         <div class="slide-inner">
-          <div class="slide-kicker r">03 / MEASURED IMPACT</div>
+          <div class="slide-kicker r">03 / 効果の実測</div>
           <h2 class="slide-title r" style="--d: 0.08s;" data-editable>定量的インパクトの段階照射</h2>
           <p class="slide-lead r" style="--d: 0.16s;" data-editable>累積点灯（data-spot-keep）と単位ドットマトリクスで、数字の意味を1つずつ積み上げる。</p>
 
@@ -3111,7 +3111,7 @@
       <section class="slide" data-slide="8" data-chapter="03" data-spot-mode="manual">
         <div class="spot-beam" aria-hidden="true"></div>
         <div class="slide-inner">
-          <div class="slide-kicker r">03 / PRESENTER EXPERIENCE</div>
+          <div class="slide-kicker r">03 / 発表者の体験</div>
           <h2 class="slide-title r" style="--d: 0.08s;" data-editable>発表者ツールと操作性</h2>
           <p class="slide-lead r" style="--d: 0.16s;" data-editable>本番の進行・演出リプレイ・直前の文言修正・クリーン保存まで、すべてキーボードだけで完結する。</p>
 
@@ -3143,15 +3143,15 @@
                   <div class="demo-mini-title">光で視線を導く、迷いのない操作系</div>
                   <div class="demo-mini-bars">
                     <div class="demo-mini-bar">
-                      <span>STEP 01</span>
+                      <span>手順 1</span>
                       <strong>DIM</strong>
                     </div>
                     <div class="demo-mini-bar is-active">
-                      <span>STEP 02</span>
+                      <span>手順 2</span>
                       <strong>SPOTLIGHT</strong>
                     </div>
                     <div class="demo-mini-bar">
-                      <span>STEP 03</span>
+                      <span>手順 3</span>
                       <strong>DIM</strong>
                     </div>
                   </div>
@@ -3192,7 +3192,7 @@
               <path class="tick" pathLength="1" d="M12 28 L23 39 L43 16"></path>
             </svg>
           </div>
-          <div class="slide-kicker r" style="--d: 0.1s;">04 / CLOSING</div>
+          <div class="slide-kicker r" style="--d: 0.1s;">04 / まとめ</div>
           <h2 class="closing-title r" style="--d: 0.2s;" data-editable>光が導く、迷いのないプレゼンテーションへ。</h2>
           <p class="closing-sub r" style="--d: 0.34s;" data-editable>黒背景の静けさ・光学スポットライト・ゼロ依存の単一HTMLで、伝わる密度を最大化する。</p>
           <div class="closing-actions r" style="--d: 0.5s;">

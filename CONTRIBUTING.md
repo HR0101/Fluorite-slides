@@ -56,7 +56,7 @@ python3 scripts/validate-deck.py --sync-check templates/deck-template.html examp
 ローカルで次のコマンドをすべて実行し、グリーンであることを確認してから PR を作成してください。
 
 ```bash
-# 1. 全デッキの静的検証（12 項目）
+# 1. 全デッキの静的検証（13 項目）
 python3 -I scripts/validate-deck.py templates/deck-template.html examples/*.html
 
 # 2. 正本と内包コピーの同期検証

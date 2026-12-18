@@ -33,6 +33,27 @@ VC = load_script("_test_visual_check", "scripts/visual-check.py")
 
 
 class TestValidateDeck(unittest.TestCase):
+    def test_ai_look_check_warns_on_tint_gradient_text_and_labels(self) -> None:
+        """13 項目目: 色味のある背景・グラデーション文字・内部ラベル・小さい文字を警告し，無彩色の黒は通す。"""
+        bad_css = (
+            '[data-theme="cobalt"] { --slide-bg: #060b14; --spot-rgb: 150, 200, 255; }'
+            ".t { background-clip: text; } .s { font-size: 13px; }"
+        )
+        bad_html = "<p>cobalt-blueprint / architect / arch-grid</p><p>25 / LINE TREND TRACE</p>"
+        result = VD.check_ai_look(bad_html, bad_css)
+        self.assertEqual(result.check_id, 13)
+        self.assertEqual(result.status, "WARN")
+        for keyword in ("色味", "グラデーション文字", "テーマ名", "未満の文字"):
+            self.assertTrue(any(keyword in part for part in result.detail.split("；")), keyword)
+
+        good_css = '[data-theme="ice"] { --slide-bg: #08090a; --surface: #101112; --spot-rgb: 240, 242, 245; } .t { font-size: 24px; }'
+        self.assertEqual(VD.check_ai_look("<p>第 4 四半期の成果</p>", good_css).status, "PASS")
+
+    def test_ai_look_check_uses_last_default_background(self) -> None:
+        """:root の旧値を後続の .slide が無彩色に上書きしているデッキは，有効値で判定して通す。"""
+        css = ":root { --slide-bg: #070d1f; } .slide { --slide-bg: #08090a; }"
+        self.assertEqual(VD.check_ai_look("", css).status, "PASS")
+
     def test_archetype_catalog_completeness(self) -> None:
         self.assertEqual(len(VD.ARCH_FAMILY), 38)
         self.assertTrue(set(VD.ARCH_FAMILY.values()).issubset({"words", "structure", "things"}))

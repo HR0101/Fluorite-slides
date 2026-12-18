@@ -4,7 +4,7 @@ Fluorite-slides は**深暗ステージに光で視線を導く**という世界
 
 | 軸 | 何を決めるか | どこに定義があるか |
 | :--- | :--- | :--- |
-| ① テーマ（16 種） | 光の色・深暗背景の色味・**書体の声**（ゴシック／明朝／等幅／極太／細字） | `spotlight-themes.md` §3 |
+| ① テーマ（16 種） | 強調色・**書体の声**（ゴシック／明朝／等幅／極太／細字） | `spotlight-themes.md` §3 |
 | ② 造形・背景質感 | カード・枠の造形（`data-surface` 5 系統）× ステージ背景（`data-backdrop` 7 種） | `spotlight-themes.md` §3.5 / `viewport-base.css` |
 | ③ 光の文法 & ビーム形状 | 光り方（10 種）× スポットライトビーム形状（`data-spot-style` 6 種） | `motion-choreography.md` §7・§8 / `spotlight-engine.md` |
 | ④ 構図（32 種） | 1 枚ごとの組み立て（言葉 7 / 構造 14 / 物 11）と，その並べ方（リズム） | `slide-archetypes.md`（1〜10），`slide-archetypes-2.md`（11〜22），`slide-archetypes-3.md`（23〜32） |
@@ -29,9 +29,9 @@ Fluorite-slides は**深暗ステージに光で視線を導く**という世界
 | 経営会議 | `amber-stage` | `optical` / `void` | `spotlight-cone` / `glide` | 斜光＋円錐光 | 1 → 2 → 26 → 7 → 8 → 10 | 経営層への報告，空間・クラフト系 |
 | 論文・輪講 | `monochrome-editorial` | `editorial` / `void` | `circle` / `fade` | 点光 | 2 → 3 → 25 → 30 → 18 → 12 | 論文発表，ゼミ，数式・図の解説 |
 | データ・セキュリティ | `emerald-optical` | `instrument` / `scanlines` | `reticle` / `wipe` | 走査光＋枠追従光 | 1 → 6 → 25 → 29 → 15 → 10 | データ分析，インフラ，セキュリティ報告 |
-| 設計図・アーキテクチャ | `cobalt-blueprint` | `architect` / `arch-grid` | `reticle` / `wipe` | 照準光＋走査光 | 23 → 30 → 6 → 26 → 15 → 10 | システム設計，建築，インフラ・ハード仕様 |
+| 設計図・アーキテクチャ | `cobalt-blueprint` | `architect` / `void` | `reticle` / `wipe` | 照準光＋走査光 | 23 → 30 → 6 → 26 → 15 → 10 | システム設計，建築，インフラ・ハード仕様 |
 | ビジョン・ブランド | `burgundy-salon` | `editorial` / `editorial-columns` | `spotlight-cone` / `focus` | 円錐光＋斜光 | 23 → 11 → 28 → 12 → 17 → 10 | 経営ビジョン，ブランド発表，記念講演 |
-| 運用・KPI レビュー | `slate-instrument` | `instrument` / `dot-matrix` | `frame` / `glide` | 枠追従光＋縁光 | 24 → 29 → 25 → 20 → 14 → 10 | 定例 KPI，SRE 監視，事業・プロダクト分析 |
+| 運用・KPI レビュー | `slate-instrument` | `instrument` / `void` | `frame` / `glide` | 枠追従光＋縁光 | 24 → 29 → 25 → 20 → 14 → 10 | 定例 KPI，SRE 監視，事業・プロダクト分析 |
 | AI・実験ラボ | `deep-teal-lab` | `optical` / `radial-rings` | `circle` / `iris` | 波紋光＋軌道光 | 1 → 25 → 29 → 26 → 30 → 10 | AI/ML 実験報告，バイオ・医療，環境テック |
 | 工芸・和モダン | `sumi-gold-craft` | `editorial` / `void` | `band` / `focus` | 地平光＋下線光 | 23 → 11 → 12 → 28 → 17 → 10 | デザイン哲学，日本発ブランド，工芸・文化 |
 | デモデイ・刷新ピッチ | `graphite-mono-bold` | `monolith` / `diagonal-hatch` | `frame` / `zoom` | 枠追従光＋プリズム光 | 24 → 31 → 27 → 32 → 20 → 10 | スタートアップピッチ，大規模リニューアル，ハッカソン |

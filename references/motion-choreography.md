@@ -384,7 +384,7 @@ function replayCurrentSlide(slideEl) {
 ### HTML
 ```html
 <header>
-  <p class="eyebrow r-track" style="--i: 0; --track-end: 0.16em">ARCHITECTURE</p>
+  <p class="eyebrow r-track" style="--i: 0; --track-end: 0.04em">構成</p>
   <h2 class="r-mask" style="--i: 1">光と順序で視線を導く</h2>
 </header>
 
@@ -651,7 +651,7 @@ function replayCurrentSlide(slideEl) {
   stroke-linejoin: round;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  filter: drop-shadow(0 0 12px color-mix(in srgb, var(--beam-accent, #ffd23f) 55%, transparent));
+  filter: none;
 }
 .slide.visible .trace {
   stroke-dashoffset: 0;
@@ -695,7 +695,7 @@ function replayCurrentSlide(slideEl) {
   stroke-dashoffset: 1;
   transform: rotate(-90deg);
   transform-origin: center;
-  filter: drop-shadow(0 0 14px color-mix(in srgb, var(--beam-accent, #ffd23f) 42%, transparent));
+  filter: none;
 }
 .slide.visible .ring-fill,
 .spot-item.is-lit .ring-fill {
@@ -779,7 +779,7 @@ function replayCurrentSlide(slideEl) {
 .slide.visible .sift-item.is-pick {
   opacity: 1;
   transform: scale(1.06);
-  box-shadow: 0 0 28px color-mix(in srgb, var(--beam-accent, #ffd23f) 38%, transparent);
+  box-shadow: none;
 }
 ```
 
@@ -834,7 +834,7 @@ function replayCurrentSlide(slideEl) {
   left: 0;
   width: 2px;
   background: var(--beam-accent, #ffd23f);
-  box-shadow: 0 0 24px 4px color-mix(in srgb, var(--beam-accent, #ffd23f) 55%, transparent);
+  box-shadow: none;
   transition: left 1.15s var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)) var(--d, 0.25s);
 }
 .slide.visible .curtain-split.is-open .cs-after,

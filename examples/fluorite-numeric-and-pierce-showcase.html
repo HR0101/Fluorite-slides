@@ -18,7 +18,7 @@
       --stage-h: 1080px;
 
       /* サーフェス & タイポグラフィカラー */
-      --bg-void: #040507;
+      --bg-void: #040505;
       --slide-bg: #08090a;
       --ink: #f7f8f8;
       --mute: #9a9fa8;
@@ -30,7 +30,7 @@
       --surface: #ffffff0a;
 
       /* スポットライト光彩 */
-      --spot-rgb: 223, 232, 255;
+      --spot-rgb: 240, 242, 245;
       --spot-core: rgba(var(--spot-rgb), 0.24);
       --spot-mid: rgba(var(--spot-rgb), 0.10);
       --spot-edge: rgba(var(--spot-rgb), 0.42);
@@ -42,7 +42,7 @@
       --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
       /* アーキタイプ（slide-archetypes.md）が参照する共通トークン。未宣言だと box-shadow や transition が無効になる */
-      --glow-cool: #cfdcff;
+      --glow-cool: #e6e9ee;
       --glow-gold: #ffd23f;
       --glow-gold-soft: #ffe48f;
       --edge-light: 0 0 0 1px #ffffff24, 0 -1px 0 #ffffffa6, 0 -12px 64px -8px color-mix(in srgb, var(--glow-cool) 30%, transparent);
@@ -1050,7 +1050,7 @@
       bottom: -15px;
       height: 2px;
       background: var(--beam-accent);
-      box-shadow: 0 0 12px color-mix(in srgb, var(--beam-accent) 45%, transparent);
+      box-shadow: none;
     }
 
     /* === 6. デッキコントロールHUD === */
@@ -1421,9 +1421,9 @@
     }
     :is(.arch-unit-surge, .arch-tile-tally, .arch-scale-crowd, .arch-dual-units, .arch-equation-bar, .arch-stack-pierce, .arch-closing) .kicker {
       display: block;
-      font-family: var(--font-mono);
-      font-size: 17px;
-      letter-spacing: 0.2em;
+      font-family: var(--font-body);
+      font-size: 20px;
+      letter-spacing: 0.04em;
       color: var(--mute);
       margin-bottom: 10px;
     }
@@ -1453,9 +1453,9 @@
     .arch-cover-editorial.is-active .ce-axis { transform: scaleY(1); }
     .arch-cover-editorial .ce-left { position: absolute; left: 120px; top: 204px; width: 980px; z-index: 2; }
     .arch-cover-editorial .ce-kicker {
-      font-family: var(--font-mono);
-      font-size: 18px;
-      letter-spacing: 0.22em;
+      font-family: var(--font-body);
+      font-size: 20px;
+      letter-spacing: 0.04em;
       color: var(--beam-accent);
       margin: 0 0 34px;
     }
@@ -1484,9 +1484,9 @@
       z-index: 2;
     }
     .arch-cover-editorial .ce-issue {
-      font-family: var(--font-mono);
-      font-size: 18px;
-      letter-spacing: 0.22em;
+      font-family: var(--font-body);
+      font-size: 20px;
+      letter-spacing: 0.04em;
       color: var(--mute);
       margin-bottom: 36px;
     }
@@ -1511,9 +1511,9 @@
       gap: 16px;
     }
     .arch-cover-editorial .ce-meta dt {
-      font-family: var(--font-mono);
-      font-size: 15px;
-      letter-spacing: 0.16em;
+      font-family: var(--font-body);
+      font-size: 20px;
+      letter-spacing: 0.04em;
       color: var(--mute);
     }
     .arch-cover-editorial .ce-meta dd { margin: 0; font-size: 21px; color: var(--ink); }
@@ -1531,10 +1531,10 @@
     }
     .arch-unit-surge .us-amt small {
       display: block;
-      font-family: var(--font-mono);
+      font-family: var(--font-body);
       font-size: 26px;
       font-weight: 500;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.04em;
       color: var(--mute);
       margin-bottom: 14px;
     }
@@ -1640,7 +1640,7 @@
       top: 52px;
       width: 280px;
       height: 2px;
-      background: linear-gradient(90deg, rgba(var(--spot-rgb), 0.35), var(--beam-accent));
+      background: linear-gradient(90deg, transparent, var(--beam-accent));
       transform: scaleX(0);
       transform-origin: right center;
       transition: transform 0.6s var(--ease-expo) 0.15s;
@@ -1673,7 +1673,7 @@
       border-radius: 16px;
       transform: rotateX(62deg) rotateZ(-35deg);
       background:
-        radial-gradient(circle 280px at 310px 305px, color-mix(in srgb, var(--beam-accent) 26%, transparent) 0%, transparent 72%),
+        radial-gradient(circle 280px at 310px 305px, rgba(var(--spot-rgb), 0.12) 0%, transparent 72%),
         linear-gradient(155deg, rgba(var(--spot-rgb), 0.16) 0%, rgba(16, 20, 30, 0.94) 55%, rgba(8, 10, 16, 0.98) 100%);
       border: 1.5px solid rgba(var(--spot-rgb), 0.36);
       padding: 24px 28px;
@@ -1692,9 +1692,9 @@
     .arch-stack-pierce .sp-ui-bar i { width: 10px; height: 10px; border-radius: 50%; background: rgba(var(--spot-rgb), 0.34); }
     .arch-stack-pierce .sp-ui-bar span {
       margin-left: 12px;
-      font-family: var(--font-mono);
-      font-size: 16px;
-      letter-spacing: 0.16em;
+      font-family: var(--font-body);
+      font-size: 20px;
+      letter-spacing: 0.04em;
       color: var(--ink);
       opacity: 0.85;
     }
@@ -1719,7 +1719,7 @@
     }
     .arch-stack-pierce .sp-ui-bars span {
       border-radius: 6px 6px 0 0;
-      background: linear-gradient(180deg, var(--beam-accent), rgba(var(--spot-rgb), 0.25));
+      background: linear-gradient(180deg, var(--beam-accent), transparent);
     }
     .arch-stack-pierce .sp-ui-bars span:nth-child(1) { height: 42%; }
     .arch-stack-pierce .sp-ui-bars span:nth-child(2) { height: 64%; }
@@ -1736,7 +1736,7 @@
       width: 220px;
       height: 220px;
       border-radius: 50%;
-      background: radial-gradient(circle, #fffdf5e6 0%, color-mix(in srgb, var(--beam-accent) 55%, transparent) 22%, transparent 68%);
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.28) 22%, transparent 68%);
     }
     .arch-stack-pierce .sp-src::after {
       content: "";
@@ -1747,7 +1747,7 @@
       height: 24px;
       border-radius: 50%;
       background: #ffffff;
-      box-shadow: 0 0 0 3px var(--beam-accent), 0 0 32px 8px var(--beam-accent);
+      box-shadow: 0 0 0 3px var(--beam-accent);
     }
     .arch-stack-pierce .sp-key-pill {
       position: absolute;
@@ -1765,8 +1765,8 @@
       position: absolute;
       left: 1237px;
       width: 6px;
-      background: linear-gradient(180deg, #ffffff, var(--beam-accent));
-      box-shadow: 0 0 0 1.5px rgba(8, 9, 13, 0.5), 0 0 22px 4px color-mix(in srgb, var(--beam-accent) 68%, transparent);
+      background: var(--ink);
+      box-shadow: 0 0 0 1.5px rgba(8, 9, 13, 0.5);
       clip-path: inset(0 -40px 100% -40px);
       transition: clip-path 0.55s cubic-bezier(0.5, 0, 0.8, 0.6) calc(0.55s + var(--k) * 0.35s);
     }
@@ -1790,7 +1790,7 @@
       border-radius: 50%;
       border: 4px solid var(--beam-accent);
       background: color-mix(in srgb, var(--beam-accent) 22%, transparent);
-      box-shadow: 0 0 18px 2px color-mix(in srgb, var(--beam-accent) 60%, transparent);
+      box-shadow: none;
     }
     .arch-stack-pierce .sp-ring::after {
       content: "";
@@ -1824,9 +1824,9 @@
       z-index: 2;
     }
     .arch-tile-tally .tt-grp {
-      font-family: var(--font-mono);
+      font-family: var(--font-body);
       font-size: 20px;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.04em;
       color: var(--mute);
       padding: 18px 0 10px;
     }
@@ -2017,7 +2017,7 @@
     }
     .arch-equation-bar.is-active .eb-bar-slice {
       transform: none;
-      box-shadow: 0 0 56px 14px color-mix(in srgb, var(--beam-accent) 55%, transparent);
+      box-shadow: none;
     }
     .arch-equation-bar .eb-cap { position: absolute; top: 76px; font-size: 24px; color: var(--mute); white-space: nowrap; }
     .arch-equation-bar .eb-cap-left { left: 0; }
@@ -2061,7 +2061,7 @@
     }
     .arch-dual-units .du-sep { background: var(--hair); }
     .arch-dual-units .du-col { display: flex; flex-direction: column; }
-    .arch-dual-units .du-tag { font-family: var(--font-mono); font-size: 20px; letter-spacing: 0.08em; color: var(--mute); margin: 0 0 8px; }
+    .arch-dual-units .du-tag { font-family: var(--font-body); font-size: 20px; letter-spacing: 0.04em; color: var(--mute); margin: 0 0 8px; }
     .arch-dual-units .du-hd { font-size: 40px; font-weight: 700; line-height: 1.25; color: var(--ink); margin: 0 0 26px; white-space: nowrap; }
     .arch-dual-units .du-hd em { font-style: normal; color: var(--beam-accent); }
     .arch-dual-units .du-tiles { display: grid; grid-template-columns: repeat(19, 1fr); gap: 8px; margin-bottom: 28px; }
@@ -2157,8 +2157,8 @@
       top: 52px;
       width: 6px;
       height: 394px;
-      background: linear-gradient(180deg, #ffffff, var(--beam-accent));
-      box-shadow: 0 0 22px 4px color-mix(in srgb, var(--beam-accent) 65%, transparent);
+      background: var(--ink);
+      box-shadow: none;
     }
     .arch-closing .mg-src {
       position: absolute;
@@ -2168,7 +2168,7 @@
       height: 24px;
       border-radius: 50%;
       background: #ffffff;
-      box-shadow: 0 0 0 3px var(--beam-accent), 0 0 34px 8px var(--beam-accent);
+      box-shadow: 0 0 0 3px var(--beam-accent);
     }
     .arch-closing .mg-key {
       position: absolute;
@@ -2263,19 +2263,18 @@
         <div class="light-dawn" style="--d: 0.2s" aria-hidden="true"></div>
         <div class="ce-axis" aria-hidden="true"></div>
         <div class="ce-left">
-          <p class="ce-kicker r-track" style="--d: 0.15s; --track-end: 0.22em">FLUORITE SLIDES / NUMERIC &amp; 3D PIERCE</p>
           <h1 class="ce-title r-mask" style="--d: 0.3s">数字に量感を、<br>構造に光の軸を。</h1>
           <div class="ce-rule r-wipe" style="--d: 0.6s" aria-hidden="true"></div>
         </div>
         <aside class="ce-right">
-          <div class="ce-issue r" style="--d: 0.45s">ARCHETYPES 33–38</div>
+          <div class="ce-issue r" style="--d: 0.45s">構図 33〜38</div>
           <p class="ce-summary r" style="--d: 0.58s">
             1 単位 ＝ 1 図形で伝える数値ストーリーテリング 5 種と、3 層画面を共通キーの垂直光軸で貫通する看板アーキタイプの実働ショーケースです。
           </p>
           <dl class="ce-meta r" style="--d: 0.72s">
-            <div><dt>NUMERIC</dt><dd>縦棒急増・タイル整列・ドット群・数式帯</dd></div>
-            <div><dt>3D PIERCE</dt><dd>3 層貫通・左引き出し線・統合ベジェ分岐</dd></div>
-            <div><dt>QUALITY</dt><dd>visual-check.py ではみ出し 0 件検証済</dd></div>
+            <div><dt>数値</dt><dd>縦棒急増・タイル整列・ドット群・数式帯</dd></div>
+            <div><dt>3D 貫通</dt><dd>3 層貫通・左引き出し線・統合ベジェ分岐</dd></div>
+            <div><dt>品質</dt><dd>visual-check.py ではみ出し 0 件検証済</dd></div>
           </dl>
         </aside>
       </section>
@@ -2288,7 +2287,6 @@
         data-spot-mode="auto">
         <div class="light-dawn" style="--d: 1.0s" aria-hidden="true"></div>
         <header class="slide-head r-mask">
-          <span class="kicker">33 / UNIT-RODS SURGE</span>
           <h2>問い合わせは 2 年で約 2 倍。<br><em>やり方は、Excel と電話のまま</em></h2>
         </header>
 
@@ -2328,7 +2326,6 @@
         data-transition="zoom">
         <div class="sp-halo" aria-hidden="true"></div>
         <header class="slide-head r-mask">
-          <span class="kicker">38 / 3D ISOMETRIC LIGHT-AXIS PIERCE</span>
           <h2>3 つの業務が、<br>加盟店 ID で 1 つにつながる</h2>
         </header>
 
@@ -2353,7 +2350,7 @@
         <div class="sp-stage" aria-hidden="true">
           <div class="sp-layer" style="top: 676px; --k: 2; --dx: 160px; --dy: 36px; --dr: 4deg">
             <div class="sp-card">
-              <div class="sp-ui-bar"><i></i><i></i><i></i><span>REVENUE DASHBOARD</span></div>
+              <div class="sp-ui-bar"><i></i><i></i><i></i><span>売上ダッシュボード</span></div>
               <div class="sp-ui-bars"><span></span><span></span><span></span><span></span><span></span></div>
             </div>
           </div>
@@ -2362,7 +2359,7 @@
 
           <div class="sp-layer" style="top: 492px; --k: 1; --dx: -150px; --dy: 12px; --dr: -5deg">
             <div class="sp-card">
-              <div class="sp-ui-bar"><i></i><i></i><i></i><span>INQUIRY TICKETS</span></div>
+              <div class="sp-ui-bar"><i></i><i></i><i></i><span>問い合わせ</span></div>
               <div class="sp-ui-rows"><span></span><span class="is-key"></span><span></span></div>
             </div>
           </div>
@@ -2371,7 +2368,7 @@
 
           <div class="sp-layer" style="top: 308px; --k: 0; --dx: 120px; --dy: -40px; --dr: 3deg">
             <div class="sp-card">
-              <div class="sp-ui-bar"><i></i><i></i><i></i><span>MERCHANT LEDGER</span></div>
+              <div class="sp-ui-bar"><i></i><i></i><i></i><span>加盟店台帳</span></div>
               <div class="sp-ui-rows"><span class="is-key"></span><span></span><span></span></div>
             </div>
           </div>
@@ -2396,7 +2393,6 @@
         data-spot-style="band"
         data-transition="glide">
         <header class="slide-head r-mask">
-          <span class="kicker">34 / SCATTERED-TILES ROW TALLY</span>
           <h2>5 人から 38 件の声。困りごとは、数字で表せる</h2>
         </header>
 
@@ -2478,7 +2474,6 @@
         data-spot-style="column"
         data-transition="lift">
         <header class="slide-head r-mask">
-          <span class="kicker">35 / SCALE CONTRAST &amp; DOT-CROWD</span>
           <h2>いまの手作業にかかる時間は、約 10 人分</h2>
         </header>
 
@@ -2523,7 +2518,6 @@
         data-spot-style="frame"
         data-transition="wipe">
         <header class="slide-head r-mask">
-          <span class="kicker">37 / EQUATION &amp; PROPORTIONAL SPLIT BAR</span>
           <h2>内訳が見えれば、この問い合わせは不要だった</h2>
         </header>
 
@@ -2572,7 +2566,6 @@
         data-spot-style="frame"
         data-transition="zoom">
         <header class="slide-head r-mask">
-          <span class="kicker">36 / DUAL COVERAGE TILES &amp; 60-UNIT MATRIX</span>
           <h2>社内は「早く答える」、加盟店は「聞かなくて済む」</h2>
         </header>
 
@@ -2630,7 +2623,6 @@
         data-spot-style="frame"
         data-transition="focus">
         <header class="slide-head r-mask">
-          <span class="kicker">38-MERGE / UNIFIED IMPACT</span>
           <h2>部署ごとに、仕事がこう変わる</h2>
         </header>
 
