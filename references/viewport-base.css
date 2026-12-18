@@ -1042,7 +1042,7 @@ button {
   bottom: -15px;
   height: 2px;
   background: var(--beam-accent);
-  box-shadow: 0 0 12px color-mix(in srgb, var(--beam-accent) 45%, transparent);
+  box-shadow: none;
 }
 
 /* === 6. デッキコントロールHUD === */

@@ -47,7 +47,7 @@ description: |
 | `examples/fluorite-spotlight-demo.html` | 動作確認用フルデモデッキ（基本路線・9枚） | 構造・演出の基準確認時 |
 | `examples/fluorite-patterns-showcase.html` | 拡張デザイン＆モーション・ショーケース（新テーマ・造形・背景質感・ビーム形状・切替・新アーキタイプ23〜32の10枚デモ） | 拡張パターンの実動作確認時 |
 | `examples/fluorite-numeric-and-pierce-showcase.html` | 数値ストーリーテリング＆3D 画面貫通ショーケース（アーキタイプ 33〜38・貫通／分断／統合分岐の 8 枚デモ） | 数値可視化・貫通演出の基準確認時 |
-| `scripts/validate-deck.py` | HTMLデッキの自動検証（12項目・全38アーキタイプ対応）と，テンプレート／デモの正本コピーの同期確認（`--sync-check` / `--sync-fix`） | Phase 5（納品前の必須検証） |
+| `scripts/validate-deck.py` | HTMLデッキの自動検証（13項目・全38アーキタイプ対応）と，テンプレート／デモの正本コピーの同期確認（`--sync-check` / `--sync-fix`） | Phase 5（納品前の必須検証） |
 | `scripts/visual-check.py` | Headless Chrome (CDP) による**実レンダリングはみ出し・枠切れ・リング内径干渉・テキスト重なり・数値改行の自動検査**＋レビューシート生成（`--sheet`） | Phase 5（納品前の視覚品質ゲート） |
 | `scripts/export-pptx.py` | 生成した Fluorite HTML デッキを PowerPoint（`.pptx`）へ書き出すハイブリッド変換ツール（Chrome CDP + `python-pptx`、`--mode hybrid|image` / `--steps` 対応） | 納品・共有時の任意書き出し |
 
@@ -127,14 +127,16 @@ description: |
    - 書体の声を変えるもの: `noir-editorial`（明朝）/ `cyan-terminal`（日本語等幅）/ `copper-forge`（極太ゴシック）/ `moss-observatory`（明朝＋ゴシック）/ `silver-fog`（細ゴシック）
    - 深色ステージ＆造形一体型: `cobalt-blueprint`（濃紺設計図）/ `burgundy-salon`（深臙脂サロン）/ `slate-instrument`（スレート計器）/ `deep-teal-lab`（深海ラボ）/ `sumi-gold-craft`（墨と金箔）/ `graphite-mono-bold`（グラファイト極太）
    - 造形 (`data-surface`): `optical` / `architect` / `instrument` / `editorial` / `monolith`
-   - 背景質感 (`data-backdrop`): `void` / `dot-matrix` / `arch-grid` / `scanlines` / `editorial-columns` / `radial-rings` / `diagonal-hatch`
+   - 背景質感 (`data-backdrop`): 既定は `void`（なし）。`dot-matrix` / `arch-grid` / `scanlines` / `editorial-columns` / `radial-rings` / `diagonal-hatch` は方眼・ドットなどの装飾なので，ユーザーが求めたときだけ使う
 3. **光の文法（10種）・ビーム形状（6種）・スライド切替（7種）を決める**（`motion-choreography.md` §7・§8）。テーマの既定を使い、1スライドに追加で足す光の文法は1種まで。
-4. **ベースキャンバス**: `#050505`〜`#0e0f10` の、わずかな色味（漆黒・濃紺・深緑・深臙脂・墨・スレート）を持つ深暗背景（完全な純黒 `#000` にしない）。テーマごとに黒の色味が違う。
+4. **ベースキャンバス**: `#050505`〜`#0e0f10` の、テーマごとの**単色深暗背景**（漆黒・濃紺・深緑・深臙脂・墨・スレート。純黒 `#000` にしない）。背景にグラデーションやオーロラ塗りを敷かず、光はスポットライト（`.spot-beam` / `.light-*`）の単色減衰だけに留める。
 5. **厳格なアンチパターン（禁止事項）**:
-   - 汎用AIスライドにありがちな紫〜青のグラデーション背景・虹色アクセント・過剰なネオン発光（`box-shadow` の乱発）。
+   - 汎用AIスライドにありがちなグラデーション背景（`linear-gradient` / オーロラ・メッシュ背景）・虹色アクセント・過剰なネオン発光（`box-shadow` / `drop-shadow` の乱発）・過度なグラスモーフィズム（強すぎる `backdrop-filter: blur()`）。
    - 情報を囲うだけの無意味な実線ボーダーやカード枠の乱用（必要な場合も極細ヘアライン `--hair` に留める）。
    - 長文の箇条書き（1項目は簡潔なフレーズに抑え、数値は `font-variant-numeric: tabular-nums`、日本語は `word-break: auto-phrase; line-break: strict;` を適用）。
    - 1デッキの中でテーマを混ぜる（テーマは1デッキ1つ。混ぜたいときは色と書体を別々に選ぶ）。
+   - **AI っぽさ**: スライド／ステージのグラデーション背景・2色以上の色相遷移グラデーション・グラデーション文字（`background-clip: text`）・カードやグラフの色付きネオン発光枠・過剰な `backdrop-filter: blur()`・既定でのグリッドやドット背景装飾・画面に出るテーマ名や型名（`cobalt-blueprint / architect` のようなラベル）・番号付きの英語見出し（`25 / LINE TREND TRACE`）・広い字間の小さい大文字ラベル・16px 未満の文字・宣伝調のコピー。強調は 1 スライドに 1 か所の単色面または線で示す（検証の 13 項目目が警告する）。
+   - 「AI っぽさを消す」考え方（強調を 1 つに絞る，発光・グラデーションを使わない，画面に出す文字は実際の言葉だけ，など）は Damir Sokolovsky 氏（[@heydamir](https://x.com/heydamir)）の `unslop`（CC BY 4.0）を参考にしています．
 
 ---
 
@@ -169,7 +171,7 @@ description: |
    python3 scripts/validate-deck.py <出力HTMLファイルパス>
    python3 scripts/visual-check.py <出力HTMLファイルパス>
    ```
-   - `validate-deck.py` で 12 項目（1920×1080 固定ステージ、`display: none` 非使用、`prefers-reduced-motion` / `@media print`、`data-spot-step` 連番整合、単一HTML完結、JS 400ms ホットゾーン、`.is-active` 整合、禁止構文、構図のリズム）に FAIL が無いことを確認する。
+   - `validate-deck.py` で 13 項目（1920×1080 固定ステージ、`display: none` 非使用、`prefers-reduced-motion` / `@media print`、`data-spot-step` 連番整合、単一HTML完結、JS 400ms ホットゾーン、`.is-active` 整合、禁止構文、構図のリズム、AI っぽさ）に FAIL が無いことを確認する。
    - `visual-check.py` で Headless Chrome 上の実レンダリング検査（ステージ外はみ出し・枠外逸脱・`overflow: hidden` 切り欠き・円リング内径への文字干渉・テキスト同士の衝突・数値塊の途中改行）が **FAIL 0 件** であることを確認する（Chrome 利用可能環境で必須。`--sheet review.png` で一覧目視も可能）。
    - 外部書体の WARN は「書体を埋め込む」で解消する。動画の外部ファイル参照の WARN は，同梱が前提なので意図どおりなら残してよい。
    - エラー・警告が出た場合は原因を修正し、再検証でグリーンになるまで繰り返す。

@@ -1050,7 +1050,7 @@
       bottom: -15px;
       height: 2px;
       background: var(--beam-accent);
-      box-shadow: 0 0 12px color-mix(in srgb, var(--beam-accent) 45%, transparent);
+      box-shadow: none;
     }
 
     /* === 6. デッキコントロールHUD === */
@@ -1509,11 +1509,10 @@
       display: inline-flex;
       align-items: center;
       gap: 12px;
-      font-family: var(--font-mono);
-      font-size: 16px;
-      letter-spacing: 0.14em;
-      color: var(--ice-tint);
-      text-transform: uppercase;
+      font-family: var(--font-body);
+      font-size: 18px;
+      letter-spacing: 0.04em;
+      color: var(--mute);
       margin-bottom: 18px;
     }
 
@@ -1549,9 +1548,9 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-family: var(--font-mono);
-      font-size: 16px;
-      letter-spacing: 0.14em;
+      font-family: var(--font-body);
+      font-size: 18px;
+      letter-spacing: 0.04em;
       color: var(--faint);
     }
 
@@ -1561,10 +1560,10 @@
     }
 
     .cover-eyebrow {
-      font-family: var(--font-mono);
-      font-size: 17px;
-      letter-spacing: 0.18em;
-      color: var(--ice-tint);
+      font-family: var(--font-body);
+      font-size: 20px;
+      letter-spacing: 0.04em;
+      color: var(--mute);
       margin-bottom: 28px;
     }
 
@@ -1621,10 +1620,10 @@
     }
 
     .pillar-index {
-      font-family: var(--font-mono);
-      font-size: 16px;
-      letter-spacing: 0.14em;
-      color: var(--ice-tint);
+      font-family: var(--font-body);
+      font-size: 18px;
+      letter-spacing: 0.04em;
+      color: var(--mute);
       margin-bottom: 24px;
     }
 
@@ -1688,12 +1687,12 @@
       align-self: flex-start;
       padding: 6px 14px;
       border-radius: 999px;
-      background: rgba(207, 224, 255, 0.08);
-      border: 1px solid rgba(207, 224, 255, 0.18);
-      font-family: var(--font-mono);
-      font-size: 14px;
-      letter-spacing: 0.1em;
-      color: var(--ice-tint);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--hair);
+      font-family: var(--font-body);
+      font-size: 18px;
+      letter-spacing: 0.04em;
+      color: var(--ink);
       margin-bottom: 24px;
     }
 
@@ -1748,10 +1747,10 @@
     }
 
     .closing-eyebrow {
-      font-family: var(--font-mono);
-      font-size: 16px;
-      letter-spacing: 0.2em;
-      color: var(--ice-tint);
+      font-family: var(--font-body);
+      font-size: 18px;
+      letter-spacing: 0.04em;
+      color: var(--mute);
       margin-bottom: 28px;
     }
 
@@ -1801,12 +1800,12 @@
         <div class="light-dawn" aria-hidden="true"></div>
         <div class="slide-inner">
           <div class="cover-top r">
-            <span>CHAPTER 00</span>
-            <span>FLUORITE ICE // 1920×1080</span>
+            <span>第 0 章</span>
+            <span>発表資料</span>
           </div>
 
           <div class="cover-center">
-            <p class="cover-eyebrow r" style="--i:1">FLUORITE SLIDES STARTER</p>
+            <p class="cover-eyebrow r" style="--i:1">スターター</p>
             <h1 class="cover-title r" style="--i:2">光の導線で、<br>要点だけを際立たせる。</h1>
             <p class="cover-subtitle r" style="--i:3">
               漆黒のキャンバスと光学白光のスポットライトで視線を誘導する、ゼロ依存・単一HTMLプレゼンテーションテンプレート。
@@ -1847,7 +1846,7 @@
           <div class="grid-3col">
             <article class="pillar-card spot-item r" style="--i:1" data-spot-step="1">
               <div>
-                <p class="pillar-index">PRINCIPLE 01</p>
+                <p class="pillar-index">原則 1</p>
                 <h3 class="pillar-title">固定16:9ステージ</h3>
                 <p class="pillar-desc">
                   すべてのスライドを1920×1080で厳密に設計し、画面サイズに応じてステージ全体を等倍スケーリングします。
@@ -1861,7 +1860,7 @@
 
             <article class="pillar-card spot-item r" style="--i:2" data-spot-step="2">
               <div>
-                <p class="pillar-index">PRINCIPLE 02</p>
+                <p class="pillar-index">原則 2</p>
                 <h3 class="pillar-title">段階的な光学フォーカス</h3>
                 <p class="pillar-desc">
                   説明中の要素だけに白い光を当て、他を静かに減光することで聴衆の視線迷子をなくします。
@@ -1875,7 +1874,7 @@
 
             <article class="pillar-card spot-item r" style="--i:3" data-spot-step="3">
               <div>
-                <p class="pillar-index">PRINCIPLE 03</p>
+                <p class="pillar-index">原則 3</p>
                 <h3 class="pillar-title">単一HTML・ゼロ依存</h3>
                 <p class="pillar-desc">
                   外部ライブラリなしでブラウザ単体動作。ライブ編集・クリーン保存・PDF印刷まで標準搭載しています。
@@ -1913,7 +1912,7 @@
 
           <div class="grid-2col">
             <article class="compare-panel spot-item r" style="--i:1" data-spot-step="1">
-              <span class="panel-badge">STEP 01 // BEFORE</span>
+              <span class="panel-badge">導入前</span>
               <h3 class="panel-title">情報を一度に並べるスライド</h3>
               <ul class="panel-list">
                 <li>画面全体が均一な明るさになり、今どこを話しているか伝わりにくい</li>
@@ -1924,7 +1923,7 @@
             </article>
 
             <article class="compare-panel spot-item r" style="--i:2" data-spot-step="2">
-              <span class="panel-badge">STEP 02 // AFTER</span>
+              <span class="panel-badge">導入後</span>
               <h3 class="panel-title">Fluorite スポットライト構成</h3>
               <ul class="panel-list">
                 <li>話の流れに連動して光が移動し、前の文脈を保ちつつ次の要点へ誘導</li>

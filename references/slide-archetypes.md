@@ -110,7 +110,7 @@
   </div>
 
   <div class="arch-cover-copy spot-item" data-spot-step="1" data-spot-radius="680">
-    <p class="eyebrow r" style="--d:0.55s">2026 ANNUAL REPORT / PROJECT FLUORITE</p>
+    <p class="eyebrow r" style="--d:0.55s">2026 年 成果報告</p>
     <h1 class="hero-title r" style="--d:0.7s">
       散逸した業務を、<br>一本の光へ統合する。
     </h1>
@@ -194,7 +194,7 @@
 }
 .arch-cover .eyebrow {
   font-size: 20px;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.04em;
   color: var(--mute);
   margin: 0 0 28px;
 }
@@ -242,7 +242,6 @@
   <div class="light-dawn" aria-hidden="true"></div>
 
   <header class="slide-head r">
-    <span class="kicker">01 / AGENDA</span>
     <h2>本日の構成</h2>
   </header>
 
@@ -287,8 +286,8 @@
 }
 .arch-toc .kicker {
   display: block;
-  font-size: 18px;
-  letter-spacing: 0.2em;
+  font-size: 20px;
+  letter-spacing: 0.04em;
   color: var(--mute);
   margin-bottom: 14px;
 }
@@ -383,7 +382,6 @@
   <div class="light-noon" aria-hidden="true"></div>
 
   <header class="slide-head r">
-    <span class="kicker">02 / CORE APPROACH</span>
     <h2>改善を支える 3 つの設計原則</h2>
   </header>
 
@@ -422,8 +420,8 @@
 }
 .arch-3col .kicker {
   display: block;
-  font-size: 18px;
-  letter-spacing: 0.2em;
+  font-size: 20px;
+  letter-spacing: 0.04em;
   color: var(--mute);
   margin-bottom: 14px;
 }
@@ -462,7 +460,7 @@
 
 .arch-3col .col3-index {
   font-size: 20px;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.04em;
   color: var(--mute);
   margin-bottom: 32px;
 }
@@ -518,7 +516,6 @@
   <div class="light-pool arch-gather-pool" aria-hidden="true"></div>
 
   <header class="slide-head r">
-    <span class="kicker">03 / UNIFICATION</span>
     <h2>散在する 6 つの接点を、ひとつの流れへ</h2>
   </header>
 
@@ -562,8 +559,8 @@
 }
 .arch-gather .kicker {
   display: block;
-  font-size: 18px;
-  letter-spacing: 0.2em;
+  font-size: 20px;
+  letter-spacing: 0.04em;
   color: var(--mute);
   margin-bottom: 12px;
 }
@@ -616,7 +613,7 @@
   border-radius: 18px;
   font-size: 28px;
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.04em;
   color: var(--ink);
   background: linear-gradient(180deg, #ffffff12 0%, #ffffff04 100%);
   box-shadow: var(--edge-light);
@@ -694,7 +691,7 @@
   <div class="split-compare">
     <!-- 左：現状（暗め） -->
     <div class="pane pane-before spot-item" data-spot-step="1" data-spot-radius="540">
-      <span class="pane-tag">BEFORE</span>
+      <span class="pane-tag">導入前</span>
       <div class="big-stat">12<span>時間 / 月</span></div>
       <div class="rods" aria-label="従来工程の内訳">
         <div class="rod" style="--w:100%"><span>データ収集・転記</span><em>5.5h</em></div>
@@ -705,7 +702,7 @@
 
     <!-- 右：改善後（メルト演出） -->
     <div class="pane pane-after spot-item" data-spot-step="2" data-spot-radius="560">
-      <span class="pane-tag">AFTER</span>
+      <span class="pane-tag">導入後</span>
       <div class="big-stat accent">15<span>分 / 月</span></div>
 
       <div class="melt" aria-label="12時間から15分への短縮可視化">
@@ -735,8 +732,8 @@
 }
 .arch-melt .kicker {
   display: block;
-  font-size: 18px;
-  letter-spacing: 0.2em;
+  font-size: 20px;
+  letter-spacing: 0.04em;
   color: var(--mute);
   margin-bottom: 12px;
 }
@@ -776,8 +773,8 @@
 }
 
 .arch-melt .pane-tag {
-  font-size: 18px;
-  letter-spacing: 0.22em;
+  font-size: 20px;
+  letter-spacing: 0.04em;
   color: var(--mute);
   margin-bottom: 20px;
 }
@@ -902,7 +899,6 @@
   <div class="light-pool arch-stack-pool" aria-hidden="true"></div>
 
   <header class="slide-head r">
-    <span class="kicker">05 / SYSTEM ARCHITECTURE</span>
     <h2>3 層構造を貫く、単一データパイプライン</h2>
   </header>
 
@@ -919,17 +915,17 @@
   <!-- 右：各層に対応する順次スポットライト解説 -->
   <div class="stack-notes">
     <div class="stack-note spot-item" data-spot-step="1" data-spot-radius="420">
-      <span class="note-kicker">LAYER 03</span>
+      <span class="note-kicker">第 3 層</span>
       <h3>意思決定インターフェース</h3>
       <p>リアルタイム指標と承認アクションを単一画面に統合</p>
     </div>
     <div class="stack-note spot-item" data-spot-step="2" data-spot-radius="420">
-      <span class="note-kicker">LAYER 02</span>
+      <span class="note-kicker">第 2 層</span>
       <h3>自律オーケストレーション</h3>
       <p>バリデーション・変換・通知をイベント駆動で非同期実行</p>
     </div>
     <div class="stack-note spot-item" data-spot-step="3" data-spot-radius="420">
-      <span class="note-kicker">LAYER 01</span>
+      <span class="note-kicker">第 1 層</span>
       <h3>正規化データ基盤</h3>
       <p>全業務ログをバージョン管理付きで永続化</p>
     </div>
@@ -947,8 +943,8 @@
 }
 .arch-stack .kicker {
   display: block;
-  font-size: 18px;
-  letter-spacing: 0.2em;
+  font-size: 20px;
+  letter-spacing: 0.04em;
   color: var(--mute);
   margin-bottom: 12px;
 }
@@ -986,7 +982,7 @@
   width: 4px;
   transform: translateX(-50%);
   background: linear-gradient(180deg, transparent 0%, var(--glow-gold-soft) 18%, var(--glow-gold) 55%, transparent 100%);
-  box-shadow: 0 0 28px 6px #ffd23f66;
+  box-shadow: none;
   clip-path: inset(0 -40px 100% -40px);
   transition: clip-path 1.2s var(--ease-expo) 0.45s;
   z-index: 3;
@@ -1021,8 +1017,8 @@
   opacity: 0;
 }
 .arch-stack .layer span {
-  font-size: 18px;
-  letter-spacing: 0.14em;
+  font-size: 20px;
+  letter-spacing: 0.04em;
   color: var(--ink);
 }
 
@@ -1054,8 +1050,8 @@
 }
 .arch-stack .note-kicker {
   display: block;
-  font-size: 16px;
-  letter-spacing: 0.18em;
+  font-size: 20px;
+  letter-spacing: 0.04em;
   color: var(--glow-gold-soft);
   margin-bottom: 8px;
 }
@@ -1101,7 +1097,6 @@
   <div class="light-noon" aria-hidden="true"></div>
 
   <header class="slide-head r">
-    <span class="kicker">06 / QUANTITATIVE IMPACT</span>
     <h2>対象 60 業務のうち、48 業務を完全自動化</h2>
   </header>
 
@@ -1155,8 +1150,8 @@
 }
 .arch-kpi .kicker {
   display: block;
-  font-size: 18px;
-  letter-spacing: 0.2em;
+  font-size: 20px;
+  letter-spacing: 0.04em;
   color: var(--mute);
   margin-bottom: 12px;
 }
@@ -1229,7 +1224,7 @@
   margin-top: 28px;
   display: flex;
   gap: 32px;
-  font-size: 19px;
+  font-size: 20px;
   color: var(--mute);
 }
 .arch-kpi .unit-legend .dot {
@@ -1277,7 +1272,6 @@
   <div class="light-dawn" aria-hidden="true"></div>
 
   <header class="slide-head r">
-    <span class="kicker">07 / ROADMAP</span>
     <h2>全社展開に向けた 4 フェーズ計画</h2>
   </header>
 
@@ -1329,8 +1323,8 @@
 }
 .arch-roadmap .kicker {
   display: block;
-  font-size: 18px;
-  letter-spacing: 0.2em;
+  font-size: 20px;
+  letter-spacing: 0.04em;
   color: var(--mute);
   margin-bottom: 12px;
 }
@@ -1384,8 +1378,8 @@
 
 .arch-roadmap .phase-time {
   display: block;
-  font-size: 18px;
-  letter-spacing: 0.14em;
+  font-size: 20px;
+  letter-spacing: 0.04em;
   color: var(--mute);
   margin-bottom: 14px;
 }
@@ -1429,7 +1423,6 @@ Web アプリの操作デモ（`<video>`）や UI スクリーンショットを
   <div class="light-pool arch-demo-pool" aria-hidden="true"></div>
 
   <header class="demo-head r">
-    <span class="kicker">08 / LIVE WALKTHROUGH</span>
     <h2>1 クリックで完結する承認ワークフロー</h2>
   </header>
 
@@ -1476,8 +1469,8 @@ Web アプリの操作デモ（`<video>`）や UI スクリーンショットを
 }
 .arch-demo .kicker {
   display: block;
-  font-size: 16px;
-  letter-spacing: 0.2em;
+  font-size: 20px;
+  letter-spacing: 0.04em;
   color: var(--mute);
   margin-bottom: 8px;
 }
@@ -1559,8 +1552,8 @@ Web アプリの操作デモ（`<video>`）や UI スクリーンショットを
 }
 .arch-demo .c-num {
   display: block;
-  font-size: 16px;
-  letter-spacing: 0.16em;
+  font-size: 20px;
+  letter-spacing: 0.04em;
   color: var(--mute);
   margin-bottom: 8px;
 }
@@ -1570,7 +1563,7 @@ Web アプリの操作デモ（`<video>`）や UI スクリーンショットを
   color: var(--ink);
 }
 .arch-demo .callout p {
-  font-size: 19px;
+  font-size: 20px;
   line-height: 1.55;
   margin: 0;
   color: var(--mute);
@@ -1614,7 +1607,7 @@ Web アプリの操作デモ（`<video>`）や UI スクリーンショットを
   </div>
 
   <div class="closing-copy spot-item" data-spot-step="1" data-spot-radius="720">
-    <p class="eyebrow r" style="--d:0.4s">NEXT ACTION</p>
+    <p class="eyebrow r" style="--d:0.4s">次の一手</p>
     <h2 class="closing-title r" style="--d:0.55s">
       来月より、全拠点のオンボーディングを開始します。
     </h2>
@@ -1679,8 +1672,8 @@ Web アプリの操作デモ（`<video>`）や UI スクリーンショットを
   text-align: center;
 }
 .arch-closing .eyebrow {
-  font-size: 19px;
-  letter-spacing: 0.24em;
+  font-size: 20px;
+  letter-spacing: 0.04em;
   color: var(--mute);
   margin: 0 0 28px;
 }

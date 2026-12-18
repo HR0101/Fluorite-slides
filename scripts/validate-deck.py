@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 from dataclasses import dataclass, field
+import colorsys
 from html.parser import HTMLParser
 from pathlib import Path
 import re
@@ -624,8 +625,514 @@ def check_archetype_rhythm(parser: DeckHTMLParser) -> CheckResult:
     return CheckResult(12, name, "PASS", f"{len(archs)} 枚・{len(distinct)} 種類の型で，連続や偏りなし")
 
 
+# --- 13 項目目: AI っぽさ（背景グラデ・多色グラデ・ネオン発光・内部ラベル・小さい文字） ---
+MIN_BODY_FONT_PX = 16           # スライド本文の文字サイズの下限
+MAX_REPORTED_SAMPLES = 3        # 警告に例として挙げる件数
+CHROME_SELECTOR_RE = re.compile(
+    r"deck-controls|edit-|nav-btn|agenda|hotzone|counter|progress|\.no\b|speaker|print",
+    re.IGNORECASE,
+)
+OPTICAL_BEAM_SELECTOR_RE = re.compile(
+    r"(?:^|[\s,>+~])\.(?:spot-beam|light-(?:dawn|noon|horizon|pool|calm)|lg-[a-z0-9_-]+|ax|src|ring|fl|bar18)(?![a-zA-Z0-9_-])",
+    re.IGNORECASE,
+)
+CANVAS_TARGET_RE = re.compile(
+    r"^(?:html|body|section\.slide(?:\.[a-zA-Z0-9_-]+)*|\.deck-viewport|\.deck-stage|\.slide(?:\.[a-zA-Z0-9_-]+)*)$",
+    re.IGNORECASE,
+)
+ATTR_SUFFIX_RE = re.compile(r"\[[^\]]*\]")
+PSEUDO_SUFFIX_RE = re.compile(r"::?[a-zA-Z-]+(?:\([^)]*\))?")
+GRADIENT_START_RE = re.compile(r"(?:repeating-)?(linear|radial|conic)-gradient\s*\(", re.IGNORECASE)
+DROP_SHADOW_START_RE = re.compile(r"drop-shadow\s*\(", re.IGNORECASE)
+BACKDROP_BLUR_RE = re.compile(
+    r"(?:-webkit-)?backdrop-filter\s*:[^;{}]*?blur\(\s*(\d+(?:\.\d+)?)px\s*\)",
+    re.IGNORECASE,
+)
+GRADIENT_TEXT_RE = re.compile(
+    r"(?:-webkit-)?background-clip\s*:\s*text|-webkit-text-fill-color\s*:\s*transparent",
+    re.IGNORECASE,
+)
+HEX_COLOR_RE = re.compile(r"#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})(?![0-9a-fA-F])")
+RGB_FUNC_RE = re.compile(
+    r"rgba?\(\s*([0-9.]+%?)\s*[,\s]\s*([0-9.]+%?)\s*[,\s]\s*([0-9.]+%?)(?:\s*[,/]\s*([0-9.]+%?))?\s*\)",
+    re.IGNORECASE,
+)
+HSL_FUNC_RE = re.compile(
+    r"hsla?\(\s*([0-9.]+)(?:deg)?\s*[,\s]\s*([0-9.]+)%\s*[,\s]\s*([0-9.]+)%(?:\s*[,/]\s*([0-9.]+%?))?\s*\)",
+    re.IGNORECASE,
+)
+VAR_FUNC_RE = re.compile(r"var\([^)]*\)", re.IGNORECASE)
+FUNC_CALL_RE = re.compile(r"[a-zA-Z_-]+\([^()]*\)")
+MICRO_DOT_RADIAL_RE = re.compile(r"\b(?:0?\.\d+|[12](?:\.\d+)?)px\b", re.IGNORECASE)
+NEON_ACCENT_VAR_RE = re.compile(r"--(?:beam-accent|glow-gold)\b")
+INLINE_STYLE_ATTR_RE = re.compile(r"""\bstyle\s*=\s*(?:"([^"]*)"|'([^']*)')""", re.IGNORECASE)
+CANVAS_TAG_RE = re.compile(r"<(body|main|section|div)\b([^>]*)>", re.IGNORECASE)
+CLASS_ATTR_RE = re.compile(r"""\bclass\s*=\s*(?:"([^"]*)"|'([^']*)')""", re.IGNORECASE)
+SCRIPT_STYLE_RE = re.compile(r"<(script|style)\b.*?</\1>", re.IGNORECASE | re.DOTALL)
+HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
+
+KNOWN_INTERNAL_TOKENS: Set[str] = {
+    # 16 themes
+    "fluorite-ice", "amber-stage", "emerald-optical", "crimson-keynote", "monochrome-editorial",
+    "noir-editorial", "cyan-terminal", "copper-forge", "moss-observatory", "silver-fog",
+    "cobalt-blueprint", "burgundy-salon", "slate-instrument", "deep-teal-lab",
+    "sumi-gold-craft", "graphite-mono-bold",
+    # 5 surfaces
+    "optical", "architect", "instrument", "editorial", "monolith",
+    # 7 backdrops
+    "void", "dot-matrix", "arch-grid", "scanlines", "editorial-columns", "radial-rings", "diagonal-hatch",
+    # 6 spot styles
+    "circle", "frame", "band", "column", "reticle", "spotlight-cone",
+    # 7 transitions
+    "fade", "glide", "lift", "zoom", "wipe", "iris", "focus",
+}
+SLASH_TOKEN_LABEL_RE = re.compile(
+    r">\s*([a-z][a-z0-9-]*(?:\s*/\s*[a-z0-9][a-z0-9-]*)+)\s*<"
+)
+DOUBLE_SLASH_META_RE = re.compile(
+    r">\s*([A-Z][A-Z0-9 -]{2,}\s*//\s*(?:1920[^\s<]*|BEFORE|AFTER|STEP\b[^<]*|THEME\b[^<]*|SLIDE\b[^<]*))\s*<"
+)
+NUMBERED_CAPS_LABEL_RE = re.compile(r">\s*(\d{1,2}(?:-[A-Z]+)? / [A-Z][A-Za-z0-9&; \-]{3,})\s*<")
+
+VIOLET_HUE_RANGE = (250.0, 330.0)     # 紫〜マゼンタの色相（度）
+VIOLET_MIN_SATURATION = 0.50
+VIOLET_MIN_VALUE = 0.25
+VIOLET_MIN_ALPHA = 0.15
+MULTIHUE_MIN_SATURATION = 0.40
+MULTIHUE_MIN_VALUE = 0.25
+MULTIHUE_MIN_ALPHA = 0.20
+MULTIHUE_MIN_DELTA_DEG = 35.0
+NEON_BLUR_MIN_PX = 14.0
+NEON_MIN_SATURATION = 0.45
+NEON_MIN_VALUE = 0.30
+NEON_MIN_ALPHA = 0.25
+MAX_GLASS_BLUR_PX = 16.0
+
+
+def _parse_alpha(raw: Optional[str]) -> float:
+    if not raw:
+        return 1.0
+    s = raw.strip()
+    if s.endswith("%"):
+        return max(0.0, min(1.0, float(s[:-1]) / 100.0))
+    return max(0.0, min(1.0, float(s)))
+
+
+def _parse_rgb_channel(raw: str) -> float:
+    s = raw.strip()
+    if s.endswith("%"):
+        return max(0.0, min(1.0, float(s[:-1]) / 100.0))
+    return max(0.0, min(1.0, float(s) / 255.0))
+
+
+def hex_to_hsva(raw: str) -> Tuple[float, float, float, float]:
+    """#rgb / #rgba / #rrggbb / #rrggbbaa を (色相[度], 彩度, 明度, 不透明度) へ変換する。"""
+    if len(raw) == 3:
+        digits, alpha = "".join(c * 2 for c in raw), 1.0
+    elif len(raw) == 4:
+        digits = "".join(c * 2 for c in raw[:3])
+        alpha = int(raw[3] * 2, 16) / 255.0
+    elif len(raw) == 6:
+        digits, alpha = raw, 1.0
+    else:
+        digits, alpha = raw[:6], int(raw[6:8], 16) / 255.0
+    r, g, b = (int(digits[i : i + 2], 16) / 255.0 for i in (0, 2, 4))
+    h, s, v = colorsys.rgb_to_hsv(r, g, b)
+    return h * 360.0, s, v, alpha
+
+
+def parse_css_colors(text: str) -> List[Tuple[float, float, float, float]]:
+    """CSS 値文字列からリテラル色（hex / rgb / rgba / hsl / hsla）を (H, S, V, A) で抽出する。"""
+    colors: List[Tuple[float, float, float, float]] = []
+    for m in HEX_COLOR_RE.finditer(text):
+        colors.append(hex_to_hsva(m.group(1)))
+    for m in RGB_FUNC_RE.finditer(text):
+        r = _parse_rgb_channel(m.group(1))
+        g = _parse_rgb_channel(m.group(2))
+        b = _parse_rgb_channel(m.group(3))
+        a = _parse_alpha(m.group(4))
+        h, s, v = colorsys.rgb_to_hsv(r, g, b)
+        colors.append((h * 360.0, s, v, a))
+    for m in HSL_FUNC_RE.finditer(text):
+        h_deg = float(m.group(1)) % 360.0
+        s_hsl = max(0.0, min(1.0, float(m.group(2)) / 100.0))
+        l_hsl = max(0.0, min(1.0, float(m.group(3)) / 100.0))
+        a = _parse_alpha(m.group(4))
+        r, g, b = colorsys.hls_to_rgb(h_deg / 360.0, l_hsl, s_hsl)
+        h, s, v = colorsys.rgb_to_hsv(r, g, b)
+        colors.append((h * 360.0, s, v, a))
+    return colors
+
+
+def _extract_balanced_parens(text: str, open_paren_idx: int) -> Tuple[str, int]:
+    """open_paren_idx ('(') から対応する ')' までの内部文字列と終端インデックスを返す。"""
+    depth = 1
+    i = open_paren_idx + 1
+    n = len(text)
+    quote: Optional[str] = None
+    while i < n and depth > 0:
+        ch = text[i]
+        if quote:
+            if ch == quote and (i == 0 or text[i - 1] != "\\"):
+                quote = None
+        else:
+            if ch in ("'", '"'):
+                quote = ch
+            elif ch == "(":
+                depth += 1
+            elif ch == ")":
+                depth -= 1
+        i += 1
+    return text[open_paren_idx + 1 : i - 1], i
+
+
+def extract_gradients(css_text: str) -> List[Tuple[str, str]]:
+    """ネストした括弧（rgba / color-mix / var 等）を考慮して CSS グラデーションを抽出する。"""
+    found: List[Tuple[str, str]] = []
+    pos = 0
+    while True:
+        m = GRADIENT_START_RE.search(css_text, pos)
+        if not m:
+            break
+        inner, end = _extract_balanced_parens(css_text, m.end() - 1)
+        found.append((m.group(1).lower(), inner))
+        pos = end
+    return found
+
+
+def parse_css_declarations(body: str) -> List[Tuple[str, str]]:
+    """宣言ブロック（末尾セミコロン省略可）を (property_lower, value) のリストへ分解する。"""
+    decls: List[Tuple[str, str]] = []
+    parts: List[str] = []
+    buf: List[str] = []
+    depth = 0
+    quote: Optional[str] = None
+    for idx, ch in enumerate(body):
+        if quote:
+            buf.append(ch)
+            if ch == quote and (idx == 0 or body[idx - 1] != "\\"):
+                quote = None
+            continue
+        if ch in ("'", '"'):
+            quote = ch
+            buf.append(ch)
+        elif ch == "(":
+            depth += 1
+            buf.append(ch)
+        elif ch == ")":
+            depth = max(0, depth - 1)
+            buf.append(ch)
+        elif ch == ";" and depth == 0:
+            parts.append("".join(buf))
+            buf = []
+        else:
+            buf.append(ch)
+    if buf:
+        parts.append("".join(buf))
+    for part in parts:
+        if ":" not in part:
+            continue
+        prop, val = part.split(":", 1)
+        prop_clean = prop.strip().lower()
+        val_clean = val.strip()
+        if prop_clean and val_clean:
+            decls.append((prop_clean, val_clean))
+    return decls
+
+
+def split_top_level_commas(value: str) -> List[str]:
+    """括弧外のカンマで CSS 値リスト（box-shadow 層など）を分割する。"""
+    items: List[str] = []
+    buf: List[str] = []
+    depth = 0
+    for ch in value:
+        if ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth = max(0, depth - 1)
+        if ch == "," and depth == 0:
+            items.append("".join(buf).strip())
+            buf = []
+        else:
+            buf.append(ch)
+    tail = "".join(buf).strip()
+    if tail:
+        items.append(tail)
+    return items
+
+
+def _strip_nested_funcs(text: str) -> str:
+    prev = text
+    while True:
+        nxt = FUNC_CALL_RE.sub(" ", prev)
+        if nxt == prev:
+            return nxt
+        prev = nxt
+
+
+def _has_neon_shadow_layer(layer: str) -> bool:
+    """単一の box-shadow / drop-shadow 層が有彩色ネオン発光か判定する。"""
+    no_funcs = _strip_nested_funcs(layer)
+    lengths = re.findall(r"(?<![a-zA-Z0-9_-])-?(?:\d+(?:\.\d+)?px|0\b)", no_funcs)
+    if len(lengths) < 3:
+        return False
+    blur_token = lengths[2]
+    blur_px = 0.0 if blur_token == "0" else float(blur_token[:-2])
+    if blur_px < NEON_BLUR_MIN_PX:
+        return False
+    if NEON_ACCENT_VAR_RE.search(layer):
+        return True
+    for _h, s, v, a in parse_css_colors(VAR_FUNC_RE.sub("", layer)):
+        if s >= NEON_MIN_SATURATION and v >= NEON_MIN_VALUE and a >= NEON_MIN_ALPHA:
+            return True
+    return False
+
+
+def _is_ai_canvas_gradient_value(bg_val: str) -> bool:
+    """スライド／ステージ背景の background / background-image 値が AI っぽいグラデ背景か判定する。"""
+    grads = extract_gradients(bg_val)
+    if not grads:
+        return False
+    if len(grads) >= 2:
+        return True
+    kind, args = grads[0]
+    if kind in ("linear", "conic"):
+        return True
+    # 単一の radial-gradient: 極薄の無彩色マイクロドット（1〜2px）だけは除外し、面塗り・色ウォッシュを検知
+    colors = parse_css_colors(VAR_FUNC_RE.sub("", args))
+    is_micro_dot = bool(MICRO_DOT_RADIAL_RE.search(args)) and "/" in bg_val
+    has_chromatic = any(s >= 0.35 and v >= 0.20 and a >= 0.20 for _h, s, v, a in colors)
+    has_strong_wash = any(a >= 0.30 for _h, _s, _v, a in colors)
+    if has_chromatic or has_strong_wash:
+        return True
+    return not is_micro_dot
+
+
+def _classify_gradient(args: str) -> Tuple[bool, bool]:
+    """グラデーション引数から (紫〜マゼンタ系か, 2色以上の色相遷移か) を返す。"""
+    colors = parse_css_colors(VAR_FUNC_RE.sub("", args))
+    is_violet = any(
+        VIOLET_HUE_RANGE[0] <= h <= VIOLET_HUE_RANGE[1]
+        and s >= VIOLET_MIN_SATURATION
+        and v >= VIOLET_MIN_VALUE
+        and a >= VIOLET_MIN_ALPHA
+        for h, s, v, a in colors
+    )
+    chromatic_hues = [
+        h
+        for h, s, v, a in colors
+        if s >= MULTIHUE_MIN_SATURATION and v >= MULTIHUE_MIN_VALUE and a >= MULTIHUE_MIN_ALPHA
+    ]
+    is_multihue = False
+    for i, h1 in enumerate(chromatic_hues):
+        for h2 in chromatic_hues[i + 1 :]:
+            diff = abs(h1 - h2)
+            if min(diff, 360.0 - diff) >= MULTIHUE_MIN_DELTA_DEG:
+                is_multihue = True
+                break
+        if is_multihue:
+            break
+    return is_violet, is_multihue
+
+
+def _is_internal_slash_label(text: str) -> bool:
+    tokens = [t.strip().lower() for t in text.split("/") if t.strip()]
+    if len(tokens) < 2:
+        return False
+    if any(t in KNOWN_INTERNAL_TOKENS or t.startswith("arch-") for t in tokens):
+        return True
+    return len(tokens) >= 3 and sum(1 for t in tokens if "-" in t) >= 2
+
+
+def _is_canvas_selector(part: str) -> bool:
+    """セレクタ片がステージ／スライド背景自身（子要素や [data-backdrop] 定義を除く）を指すか判定する。"""
+    if not part or "[data-backdrop" in part:
+        return False
+    tail = re.split(r"[\s>+~]+", part.strip())[-1]
+    cleaned = PSEUDO_SUFFIX_RE.sub("", ATTR_SUFFIX_RE.sub("", tail)).strip()
+    return bool(cleaned and CANVAS_TARGET_RE.match(cleaned))
+
+
+def check_ai_look(
+    raw_html: str,
+    all_css: str,
+    inline_styles: Optional[List[str]] = None,
+) -> CheckResult:
+    """Check 13: AI っぽい背景グラデ・多色グラデ・グラデ文字・ネオン発光・過剰ブラー・内部ラベル・小さい文字を警告する（常に WARN どまり）。"""
+    name = "AI っぽさ（背景グラデ・演出・ラベル・文字）"
+    problems: List[str] = []
+    rules = extract_css_rules_outside_print(all_css)
+
+    visible_html = HTML_COMMENT_RE.sub("", SCRIPT_STYLE_RE.sub("", raw_html))
+    if inline_styles is None:
+        inline_styles = [m.group(1) or m.group(2) or "" for m in INLINE_STYLE_ATTR_RE.finditer(visible_html)]
+
+    # 1. スライド／ステージ背景のグラデーション（オーロラ・メッシュ含む。同一セレクタの後ろの上書きを反映）
+    canvas_bg_effective: Dict[str, Dict[str, str]] = {}
+    for selector, body in rules:
+        decls = parse_css_declarations(body)
+        bg_decls = [(p, v) for p, v in decls if p in ("background", "background-image")]
+        if not bg_decls:
+            continue
+        for raw_part in selector.split(","):
+            part = re.sub(r"\s+", " ", raw_part.strip())
+            if not _is_canvas_selector(part):
+                continue
+            slot = canvas_bg_effective.setdefault(part, {})
+            for prop, val in bg_decls:
+                if prop == "background":
+                    slot["background"] = val
+                    slot.pop("background-image", None)
+                else:
+                    slot["background-image"] = val
+
+    canvas_grad_hits: List[str] = []
+    for sel, props in canvas_bg_effective.items():
+        for val in props.values():
+            if _is_ai_canvas_gradient_value(val):
+                canvas_grad_hits.append(sel[:30])
+                break
+    for m in CANVAS_TAG_RE.finditer(visible_html):
+        tag_name = m.group(1).lower()
+        attrs = m.group(2)
+        cls_m = CLASS_ATTR_RE.search(attrs)
+        cls_tokens = set((cls_m.group(1) or cls_m.group(2) or "").split()) if cls_m else set()
+        if tag_name == "body" or (cls_tokens & {"slide", "deck-stage", "deck-viewport"}):
+            st_m = INLINE_STYLE_ATTR_RE.search(attrs)
+            if st_m:
+                st_val = st_m.group(1) or st_m.group(2) or ""
+                for prop, val in parse_css_declarations(st_val):
+                    if prop in ("background", "background-image") and _is_ai_canvas_gradient_value(val):
+                        canvas_grad_hits.append(f"<{tag_name} style>")
+                        break
+    if canvas_grad_hits:
+        sample = ", ".join(canvas_grad_hits[:MAX_REPORTED_SAMPLES])
+        suffix = " ほか" if len(canvas_grad_hits) > MAX_REPORTED_SAMPLES else ""
+        problems.append(f"スライド／ステージ背景にグラデーション（オーロラ・メッシュ含む）がある（{sample}{suffix}）")
+
+    # 2. グラデーション文字・多色グラデーション・紫系グラデーション・色付きネオン発光・過剰グラスモーフィズム
+    has_grad_text = False
+    has_violet_grad = False
+    has_multihue_grad = False
+    neon_hits: List[str] = []
+    glass_hits: List[str] = []
+    small: List[str] = []
+
+    for selector, body in rules:
+        if "[data-backdrop" in selector:
+            continue
+        is_chrome = bool(CHROME_SELECTOR_RE.search(selector))
+        is_optical_beam = bool(OPTICAL_BEAM_SELECTOR_RE.search(selector))
+        short_sel = selector.strip().splitlines()[-1][:28]
+
+        if GRADIENT_TEXT_RE.search(body):
+            has_grad_text = True
+
+        if not is_chrome:
+            for _kind, args in extract_gradients(body):
+                v_hit, m_hit = _classify_gradient(args)
+                if v_hit:
+                    has_violet_grad = True
+                if m_hit:
+                    has_multihue_grad = True
+
+            for prop, val in parse_css_declarations(body):
+                if prop == "box-shadow" and not is_optical_beam:
+                    if any(_has_neon_shadow_layer(layer) for layer in split_top_level_commas(val)):
+                        neon_hits.append(short_sel)
+                elif prop == "filter" and not is_optical_beam:
+                    pos = 0
+                    while True:
+                        dm = DROP_SHADOW_START_RE.search(val, pos)
+                        if not dm:
+                            break
+                        inner, end = _extract_balanced_parens(val, dm.end() - 1)
+                        if _has_neon_shadow_layer(inner):
+                            neon_hits.append(short_sel)
+                            break
+                        pos = end
+                elif prop == "font-size":
+                    fm = re.match(r"(\d+(?:\.\d+)?)px\b", val)
+                    if fm and float(fm.group(1)) < MIN_BODY_FONT_PX:
+                        small.append(f"{short_sel} {fm.group(1)}px")
+
+            for bm in BACKDROP_BLUR_RE.finditer(body):
+                if float(bm.group(1)) >= MAX_GLASS_BLUR_PX:
+                    glass_hits.append(f"{short_sel} blur({bm.group(1)}px)")
+
+    for st in inline_styles:
+        if GRADIENT_TEXT_RE.search(st):
+            has_grad_text = True
+        for _kind, args in extract_gradients(st):
+            v_hit, m_hit = _classify_gradient(args)
+            if v_hit:
+                has_violet_grad = True
+            if m_hit:
+                has_multihue_grad = True
+        for prop, val in parse_css_declarations(st):
+            if prop == "box-shadow":
+                if any(_has_neon_shadow_layer(layer) for layer in split_top_level_commas(val)):
+                    neon_hits.append("inline style")
+            elif prop == "filter":
+                pos = 0
+                while True:
+                    dm = DROP_SHADOW_START_RE.search(val, pos)
+                    if not dm:
+                        break
+                    inner, end = _extract_balanced_parens(val, dm.end() - 1)
+                    if _has_neon_shadow_layer(inner):
+                        neon_hits.append("inline style")
+                        break
+                    pos = end
+            elif prop == "font-size":
+                fm = re.match(r"(\d+(?:\.\d+)?)px\b", val)
+                if fm and float(fm.group(1)) < MIN_BODY_FONT_PX:
+                    small.append(f"inline style {fm.group(1)}px")
+        for bm in BACKDROP_BLUR_RE.finditer(st):
+            if float(bm.group(1)) >= MAX_GLASS_BLUR_PX:
+                glass_hits.append(f"inline style blur({bm.group(1)}px)")
+
+    if has_grad_text:
+        problems.append("グラデーション文字（background-clip: text）がある")
+    if has_violet_grad:
+        problems.append("紫〜マゼンタ系のグラデーションがある")
+    if has_multihue_grad:
+        problems.append("2 色以上の色相遷移グラデーションがある")
+    if neon_hits:
+        uniq_neon = list(dict.fromkeys(neon_hits))
+        problems.append(f"色付きネオン発光（box-shadow / drop-shadow）がある（{', '.join(uniq_neon[:MAX_REPORTED_SAMPLES])}）")
+    if glass_hits:
+        uniq_glass = list(dict.fromkeys(glass_hits))
+        problems.append(f"過剰なグラスモーフィズム（backdrop-filter: blur >= {int(MAX_GLASS_BLUR_PX)}px）がある（{', '.join(uniq_glass[:MAX_REPORTED_SAMPLES])}）")
+
+    # 3. 画面に出る内部ラベル（コメント除外済み HTML）
+    labels: List[str] = []
+    for m in SLASH_TOKEN_LABEL_RE.finditer(visible_html):
+        if _is_internal_slash_label(m.group(1)):
+            labels.append(m.group(1).strip())
+    for m in DOUBLE_SLASH_META_RE.finditer(visible_html):
+        labels.append(m.group(1).strip())
+    for m in NUMBERED_CAPS_LABEL_RE.finditer(visible_html):
+        labels.append(m.group(1).strip())
+    if labels:
+        sample = "、".join(x[:36] for x in labels[:MAX_REPORTED_SAMPLES])
+        problems.append(f"画面にテーマ名・型名・番号付き英語見出しが出ている（{len(labels)} 件: {sample}）")
+
+    if small:
+        problems.append(f"{MIN_BODY_FONT_PX}px 未満の文字がある（{len(small)} 件: {', '.join(small[:MAX_REPORTED_SAMPLES])}）")
+
+    if problems:
+        return CheckResult(
+            13,
+            name,
+            "WARN",
+            "；".join(problems) + "（背景は単色の深暗色・多色グラデやネオン発光を避け・画面に出す文字は実際の資料の言葉だけ。SKILL.md Phase 3）",
+        )
+    return CheckResult(13, name, "PASS", "背景グラデ・多色グラデ・ネオン発光・過剰ブラー・内部ラベル・小さすぎる文字なし")
+
+
 def validate_file(path: Path) -> Tuple[bool, List[CheckResult]]:
-    """Run all 12 checks against a single HTML file."""
+    """Run all 13 checks against a single HTML file."""
     if not path.is_file():
         return False, [
             CheckResult(0, "ファイル読み込み", "FAIL", f"ファイルが見つかりません: {path}")
@@ -657,6 +1164,7 @@ def validate_file(path: Path) -> Tuple[bool, List[CheckResult]]:
         check_hotzone_timer(parser),
         check_active_alias(parser, all_css),
         check_archetype_rhythm(parser),
+        check_ai_look(raw_html, all_css, parser.inline_styles),
     ]
 
     passed = all(r.status != "FAIL" for r in results)

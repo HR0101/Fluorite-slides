@@ -25,9 +25,9 @@
 }
 :is(.arch-linechart, .arch-quadrant, .arch-funnel, .arch-vtimeline, .arch-donut, .arch-tree, .arch-compare-curtain, .arch-devices) .kicker {
   display: block;
-  font-family: var(--font-mono);
-  font-size: 17px;
-  letter-spacing: 0.2em;
+  font-family: var(--font-body);
+  font-size: 20px;
+  letter-spacing: 0.04em;
   color: var(--mute);
   margin-bottom: 12px;
 }
@@ -61,7 +61,6 @@
   <div class="ce-axis" aria-hidden="true"></div>
 
   <div class="ce-left">
-    <p class="ce-kicker r-track" style="--d: 0.2s; --track-end: 0.24em">DESIGN ARCHITECTURE / 2026</p>
     <h1 class="ce-title r-mask" style="--d: 0.35s">
       構造を研ぎ澄まし、<br>意思決定の速度を<br>変える。
     </h1>
@@ -105,9 +104,9 @@
   width: 980px;
 }
 .arch-cover-editorial .ce-kicker {
-  font-family: var(--font-mono);
-  font-size: 18px;
-  letter-spacing: 0.24em;
+  font-family: var(--font-body);
+  font-size: 20px;
+  letter-spacing: 0.04em;
   color: var(--beam-accent);
   margin: 0 0 36px;
 }
@@ -135,9 +134,9 @@
   flex-direction: column;
 }
 .arch-cover-editorial .ce-issue {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 20px;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.04em;
   color: var(--mute);
   margin-bottom: 44px;
 }
@@ -162,9 +161,9 @@
   gap: 16px;
 }
 .arch-cover-editorial .ce-meta dt {
-  font-family: var(--font-mono);
-  font-size: 15px;
-  letter-spacing: 0.16em;
+  font-family: var(--font-body);
+  font-size: 20px;
+  letter-spacing: 0.04em;
   color: var(--mute);
 }
 .arch-cover-editorial .ce-meta dd {
@@ -200,7 +199,7 @@
   <div class="light-noon" style="--d: 0.2s" aria-hidden="true"></div>
 
   <div class="cd-hero">
-    <p class="cd-tag r-track" style="--d: 0.15s; --track-end: 0.2em">Q4 IMPACT SUMMARY</p>
+    <p class="cd-tag r-track" style="--d: 0.15s; --track-end: 0.04em">第 4 四半期の成果</p>
     <div class="cd-big">
       <span class="cd-val" data-count-to="94" data-count-duration="1100" data-count-delay="220">94</span><em class="cd-unit">%</em>
     </div>
@@ -226,8 +225,8 @@
 }
 .arch-cover-data .cd-tag {
   font-family: var(--font-mono);
-  font-size: 18px;
-  letter-spacing: 0.2em;
+  font-size: 20px;
+  letter-spacing: 0.04em;
   color: var(--mute);
   margin: 0 0 36px;
 }
@@ -297,7 +296,7 @@
 
 ### デザイン上のコツ
 - 主役数値は **3〜4 桁以内**（`94%`, `3.4x`, `-82%`）。長い金額や桁数が多い場合は補助ストリップに回します。
-- `data-theme="graphite-mono-bold"` や `slate-instrument` と `data-backdrop="dot-matrix"` を組み合わせると圧倒的な計器感が出ます。
+- `data-theme="graphite-mono-bold"` や `slate-instrument` と組み合わせると計器感のある締まった表紙になります。
 
 ---
 
@@ -325,7 +324,6 @@
   <div class="light-pool" aria-hidden="true"></div>
 
   <header class="slide-head r-mask">
-    <span class="kicker">02 / LATENCY TREND</span>
     <h2>切替後 3 か月で、p95 応答時間は 78% 短縮</h2>
   </header>
 
@@ -333,8 +331,8 @@
     <svg class="lc-svg" viewBox="0 0 1080 540" role="img" aria-label="4月から10月までのp95応答時間推移。820msから180msへ短縮">
       <defs>
         <linearGradient id="lcGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="var(--beam-accent)" stop-opacity="0.28" />
-          <stop offset="100%" stop-color="var(--beam-accent)" stop-opacity="0" />
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.10" />
+          <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
         </linearGradient>
       </defs>
       <!-- 横グリッド線 -->
@@ -420,7 +418,7 @@
 .arch-linechart .lc-xlabels text {
   fill: var(--mute);
   font-family: var(--font-mono);
-  font-size: 16px;
+  font-size: 20px;
   font-variant-numeric: tabular-nums;
 }
 .arch-linechart .lc-ylabels text { text-anchor: end; }
@@ -449,9 +447,9 @@
 }
 .arch-linechart .lc-step {
   display: block;
-  font-family: var(--font-mono);
-  font-size: 15px;
-  letter-spacing: 0.14em;
+  font-family: var(--font-body);
+  font-size: 20px;
+  letter-spacing: 0.04em;
   color: var(--mute);
   margin-bottom: 8px;
 }
@@ -509,12 +507,11 @@
   data-spot-style="reticle">
 
   <header class="slide-head r-mask">
-    <span class="kicker">03 / STRATEGIC MAP</span>
     <h2>高自動化 × 低運用負荷の空白領域を取る</h2>
   </header>
 
   <div class="qd-board">
-    <div class="qd-sweet" aria-hidden="true"><span>TARGET ZONE</span></div>
+    <div class="qd-sweet" aria-hidden="true"><span>狙う領域</span></div>
     <div class="qd-axis-x" aria-hidden="true"></div>
     <div class="qd-axis-y" aria-hidden="true"></div>
 
@@ -578,9 +575,9 @@
   text-align: right;
 }
 .arch-quadrant .qd-sweet span {
-  font-family: var(--font-mono);
-  font-size: 14px;
-  letter-spacing: 0.18em;
+  font-family: var(--font-body);
+  font-size: 20px;
+  letter-spacing: 0.04em;
   color: var(--beam-accent);
   opacity: 0.85;
 }
@@ -602,9 +599,9 @@
 }
 .arch-quadrant .qd-lbl {
   position: absolute;
-  font-family: var(--font-mono);
-  font-size: 16px;
-  letter-spacing: 0.08em;
+  font-family: var(--font-body);
+  font-size: 20px;
+  letter-spacing: 0.04em;
   color: var(--mute);
 }
 .arch-quadrant .qd-top    { left: 50%; top: 18px; transform: translateX(-50%); }
@@ -636,13 +633,13 @@
   color: var(--ink);
 }
 .arch-quadrant .qd-pin.is-hero {
-  box-shadow: 0 0 0 1.5px var(--beam-accent), 0 0 32px color-mix(in srgb, var(--beam-accent) 34%, transparent);
+  box-shadow: 0 0 0 1.5px var(--beam-accent);
 }
 .arch-quadrant .qd-pin.is-hero i {
   width: 14px;
   height: 14px;
   background: var(--beam-accent);
-  box-shadow: 0 0 16px var(--beam-accent);
+  box-shadow: none;
 }
 .arch-quadrant .qd-legend {
   position: absolute;
@@ -657,9 +654,9 @@
   padding: 28px 30px;
 }
 .arch-quadrant .qd-note h4 {
-  font-family: var(--font-mono);
-  font-size: 17px;
-  letter-spacing: 0.1em;
+  font-family: var(--font-body);
+  font-size: 20px;
+  letter-spacing: 0.04em;
   color: var(--beam-accent);
   margin: 0 0 10px;
 }
@@ -700,7 +697,6 @@
   data-spot-style="band">
 
   <header class="slide-head r-mask">
-    <span class="kicker">04 / CONVERSION FUNNEL</span>
     <h2>4 段階の絞り込みで、定着率は 3.2 倍へ改善</h2>
   </header>
 
@@ -786,7 +782,7 @@
   box-shadow: var(--edge-light);
 }
 .arch-funnel .fn-row.is-final .fn-bar {
-  background: linear-gradient(90deg, color-mix(in srgb, var(--beam-accent) 26%, transparent), color-mix(in srgb, var(--beam-accent) 52%, transparent), color-mix(in srgb, var(--beam-accent) 26%, transparent));
+  background: color-mix(in srgb, var(--beam-accent) 40%, transparent);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--beam-accent) 70%, transparent);
 }
 .arch-funnel .fn-bar b {
@@ -843,8 +839,7 @@
   data-spot-style="spotlight-cone">
 
   <header class="slide-head r-mask">
-    <span class="kicker">05 / INCIDENT CHRONICLE</span>
-    <h2>検知から完全復旧まで、わずか 14 分で収束</h2>
+    <h2>検知から正常復旧まで、わずか 14 分で収束</h2>
   </header>
 
   <div class="vt-wrap">
@@ -951,7 +946,7 @@
 }
 .arch-vtimeline .vt-item.is-resolved.is-lit .vt-node {
   background: var(--beam-accent);
-  box-shadow: 0 0 0 5px color-mix(in srgb, var(--beam-accent) 26%, transparent), 0 0 28px var(--beam-accent);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--beam-accent) 26%, transparent);
 }
 .arch-vtimeline .vt-body {
   padding-left: 16px;
@@ -998,7 +993,6 @@
   <div class="light-pool" aria-hidden="true"></div>
 
   <header class="slide-head r-mask">
-    <span class="kicker">06 / SYSTEM HEALTH</span>
     <h2>3 領域すべてで目標カバレッジを突破</h2>
   </header>
 
@@ -1089,7 +1083,7 @@
 }
 .arch-donut .dn-ring .ring-fill.is-accent {
   stroke: var(--beam-accent);
-  filter: drop-shadow(0 0 14px color-mix(in srgb, var(--beam-accent) 45%, transparent));
+  filter: none;
 }
 .arch-donut .dn-card.is-lit .ring-fill,
 .arch-donut .dn-card.is-past .ring-fill,
@@ -1160,7 +1154,6 @@
   data-spot-style="frame">
 
   <header class="slide-head r-mask">
-    <span class="kicker">07 / ROOT CAUSE TREE</span>
     <h2>リードタイム遅延を 3 つの構造要因へ分解する</h2>
   </header>
 
@@ -1177,7 +1170,7 @@
 
     <!-- 根本ノード -->
     <div class="tr-root surface-card spot-item" data-spot-step="1" data-spot-radius="420">
-      <span class="tr-tag">ROOT ISSUE</span>
+      <span class="tr-tag">根本課題</span>
       <h3>承認完了まで<br>平均 5.4 日</h3>
       <p>現場の着手遅れと手戻りが累積</p>
     </div>
@@ -1185,17 +1178,17 @@
     <!-- 中間：原因 3 つ -->
     <div class="tr-col tr-mid">
       <div class="tr-node surface-card spot-item" data-spot-step="2" data-spot-radius="440">
-        <span class="tr-tag">CAUSE 01</span>
+        <span class="tr-tag">要因 1</span>
         <h4>書式の不統一</h4>
         <p>部門ごとに必須項目が異なり差戻し多発</p>
       </div>
       <div class="tr-node surface-card spot-item" data-spot-step="3" data-spot-radius="440">
-        <span class="tr-tag">CAUSE 02</span>
+        <span class="tr-tag">要因 2</span>
         <h4>承認者の滞留</h4>
         <p>確認依頼がメールに埋もれ平均 42 時間待機</p>
       </div>
       <div class="tr-node surface-card spot-item" data-spot-step="4" data-spot-radius="440">
-        <span class="tr-tag">CAUSE 03</span>
+        <span class="tr-tag">要因 3</span>
         <h4>転記の手作業</h4>
         <p>承認後に 3 システムへ手動で再入力</p>
       </div>
@@ -1273,9 +1266,9 @@
 }
 .arch-tree .tr-tag {
   display: block;
-  font-family: var(--font-mono);
-  font-size: 14px;
-  letter-spacing: 0.16em;
+  font-family: var(--font-body);
+  font-size: 20px;
+  letter-spacing: 0.04em;
   color: var(--beam-accent);
   margin-bottom: 10px;
 }
@@ -1359,7 +1352,6 @@ UI 刷新、ワークフロー改善、アーキテクチャ移行の Before / A
   data-spot-style="frame">
 
   <header class="slide-head r-mask">
-    <span class="kicker">08 / EXPERIENCE SHIFT</span>
     <h2>6 画面の往復から、1 画面の完結フローへ</h2>
   </header>
 
@@ -1411,8 +1403,8 @@ UI 刷新、ワークフロー改善、アーキテクチャ移行の Before / A
 }
 .arch-compare-curtain .cc-slit {
   position: relative;
-  background: linear-gradient(180deg, transparent 0%, var(--beam-accent) 22%, var(--ink) 50%, var(--beam-accent) 78%, transparent 100%);
-  box-shadow: 0 0 28px 4px color-mix(in srgb, var(--beam-accent) 45%, transparent);
+  background: linear-gradient(180deg, transparent 0%, var(--ink) 22%, var(--ink) 78%, transparent 100%);
+  box-shadow: none;
   transform: scaleY(0);
   transition: transform 0.9s var(--ease-expo) 0.2s;
 }
@@ -1428,9 +1420,9 @@ UI 刷新、ワークフロー改善、アーキテクチャ移行の Before / A
   border-radius: var(--radius-pill);
   background: var(--slide-bg);
   border: 1px solid var(--beam-accent);
-  font-family: var(--font-mono);
-  font-size: 14px;
-  letter-spacing: 0.14em;
+  font-family: var(--font-body);
+  font-size: 20px;
+  letter-spacing: 0.04em;
   color: var(--beam-accent);
 }
 .arch-compare-curtain .cc-pane {
@@ -1443,9 +1435,9 @@ UI 刷新、ワークフロー改善、アーキテクチャ移行の Before / A
 }
 .arch-compare-curtain .cc-badge {
   align-self: flex-start;
-  font-family: var(--font-mono);
-  font-size: 15px;
-  letter-spacing: 0.18em;
+  font-family: var(--font-body);
+  font-size: 20px;
+  letter-spacing: 0.04em;
   padding: 6px 14px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--hair);
@@ -1543,7 +1535,6 @@ UI 刷新、ワークフロー改善、アーキテクチャ移行の Before / A
   <div class="light-pool" aria-hidden="true"></div>
 
   <header class="slide-head r-mask">
-    <span class="kicker">09 / CROSS-DEVICE</span>
     <h2>デスクの俯瞰と、現場の 1 タップ承認を同期</h2>
   </header>
 
@@ -1636,7 +1627,7 @@ UI 刷新、ワークフロー改善、アーキテクチャ移行の Before / A
 .arch-devices .dv-bar span {
   margin-left: 14px;
   font-family: var(--font-mono);
-  font-size: 14px;
+  font-size: 20px;
   color: var(--mute);
 }
 .arch-devices .dv-screen {
@@ -1659,9 +1650,9 @@ UI 刷新、ワークフロー改善、アーキテクチャ移行の Before / A
 }
 .arch-devices .dv-mock-kpi span {
   display: block;
-  font-family: var(--font-mono);
-  font-size: 13px;
-  letter-spacing: 0.14em;
+  font-family: var(--font-body);
+  font-size: 20px;
+  letter-spacing: 0.04em;
   color: var(--mute);
   margin-bottom: 8px;
 }
@@ -1703,7 +1694,7 @@ UI 刷新、ワークフロー改善、アーキテクチャ移行の Before / A
 .arch-devices .dv-mock-row em {
   font-style: normal;
   font-family: var(--font-mono);
-  font-size: 16px;
+  font-size: 20px;
 }
 .arch-devices .dv-mobile {
   position: absolute;
@@ -1731,9 +1722,9 @@ UI 刷新、ワークフロー改善、アーキテクチャ移行の Before / A
   flex-direction: column;
 }
 .arch-devices .dv-mtag {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  letter-spacing: 0.18em;
+  font-family: var(--font-body);
+  font-size: 20px;
+  letter-spacing: 0.04em;
   color: var(--beam-accent);
   margin-bottom: 14px;
 }
@@ -1743,7 +1734,7 @@ UI 刷新、ワークフロー改善、アーキテクチャ移行の Before / A
   color: var(--ink);
 }
 .arch-devices .dv-mscreen p {
-  font-size: 19px;
+  font-size: 20px;
   line-height: 1.6;
   color: var(--mute);
   margin: 0;
@@ -1753,7 +1744,7 @@ UI 刷新、ワークフロー改善、アーキテクチャ移行の Before / A
   padding: 16px;
   border-radius: var(--radius-sm);
   text-align: center;
-  font-size: 19px;
+  font-size: 20px;
   font-weight: 700;
   color: var(--slide-bg);
   background: var(--beam-accent);
@@ -1772,9 +1763,9 @@ UI 刷新、ワークフロー改善、アーキテクチャ移行の Before / A
 }
 .arch-devices .dv-note span {
   display: block;
-  font-family: var(--font-mono);
-  font-size: 14px;
-  letter-spacing: 0.16em;
+  font-family: var(--font-body);
+  font-size: 20px;
+  letter-spacing: 0.04em;
   color: var(--beam-accent);
   margin-bottom: 8px;
 }

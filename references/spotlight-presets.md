@@ -4,7 +4,7 @@ Fluorite-slides は**深暗ステージに光で視線を導く**という世界
 
 | 軸 | 何を決めるか | どこに定義があるか |
 | :--- | :--- | :--- |
-| ① テーマ（16 種） | 光の色・深暗背景の色味・**書体の声**（ゴシック／明朝／等幅／極太／細字） | `spotlight-themes.md` §3 |
+| ① テーマ（16 種） | 光の色・単色深暗背景・**書体の声**（ゴシック／明朝／等幅／極太／細字） | `spotlight-themes.md` §3 |
 | ② 造形・背景質感 | カード・枠の造形（`data-surface` 5 系統）× ステージ背景（`data-backdrop` 7 種） | `spotlight-themes.md` §3.5 / `viewport-base.css` |
 | ③ 光の文法 & ビーム形状 | 光り方（10 種）× スポットライトビーム形状（`data-spot-style` 6 種） | `motion-choreography.md` §7・§8 / `spotlight-engine.md` |
 | ④ 構図（32 種） | 1 枚ごとの組み立て（言葉 7 / 構造 14 / 物 11）と，その並べ方（リズム） | `slide-archetypes.md`（1〜10），`slide-archetypes-2.md`（11〜22），`slide-archetypes-3.md`（23〜32） |
@@ -20,21 +20,21 @@ Fluorite-slides は**深暗ステージに光で視線を導く**という世界
 | プリセット | テーマ | 造形 / 背景 | ビーム / 切替 | 光の文法 | 構図の流れ（例） | こんなとき |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | 成果報告 | `fluorite-ice` | `optical` / `void` | `circle` / `fade` | 点光＋縁光 | 1 → 2 → 3 → 5 → 7 → 8 → 10 | 迷ったらこれ．成果・四半期報告・プロダクト紹介 |
-| 講演・物語 | `noir-editorial` | `editorial` / `editorial-columns` | `circle` / `focus` | 斜光＋縁光 | 23 → 11 → 12 → 13 → 17 → 10 | 思想・ブランドの話，引用や写真で語る |
-| 技術共有 | `cyan-terminal` | `instrument` / `scanlines` | `reticle` / `wipe` | 走査光＋照準光 | 1 → 2 → 15 → 18 → 25 → 21 → 10 | 開発者向け，障害報告，手順の説明 |
-| ピッチ・実績 | `copper-forge` | `monolith` / `diagonal-hatch` | `frame` / `zoom` | 縁光＋柱光 | 24 → 3 → 20 → 27 → 22 → 10 | 資金調達，採用説明，製造・ハード |
-| 研究・観測 | `moss-observatory` | `optical` / `radial-rings` | `circle` / `focus` | 軌道光＋波紋光 | 1 → 13 → 19 → 25 → 5 → 12 → 10 | 研究発表，自然科学，サステナビリティ |
-| 正式報告 | `silver-fog` | `architect` / `editorial-columns` | `band` / `fade` | 地平光＋縁光 | 23 → 2 → 14 → 20 → 28 → 10 | 取締役会，金融・公的機関，建築レビュー |
+| 講演・物語 | `noir-editorial` | `editorial` / `void` | `circle` / `focus` | 斜光＋縁光 | 23 → 11 → 12 → 13 → 17 → 10 | 思想・ブランドの話，引用や写真で語る |
+| 技術共有 | `cyan-terminal` | `instrument` / `void` | `reticle` / `wipe` | 走査光＋照準光 | 1 → 2 → 15 → 18 → 25 → 21 → 10 | 開発者向け，障害報告，手順の説明 |
+| ピッチ・実績 | `copper-forge` | `monolith` / `void` | `frame` / `zoom` | 縁光＋柱光 | 24 → 3 → 20 → 27 → 22 → 10 | 資金調達，採用説明，製造・ハード |
+| 研究・観測 | `moss-observatory` | `optical` / `void` | `circle` / `focus` | 軌道光＋波紋光 | 1 → 13 → 19 → 25 → 5 → 12 → 10 | 研究発表，自然科学，サステナビリティ |
+| 正式報告 | `silver-fog` | `architect` / `void` | `band` / `fade` | 地平光＋縁光 | 23 → 2 → 14 → 20 → 28 → 10 | 取締役会，金融・公的機関，建築レビュー |
 | 課題提起・ローンチ | `crimson-keynote` | `monolith` / `void` | `frame` / `iris` | 縁光＋柱光 | 24 → 11 → 4 → 31 → 7 → 10 | 課題の提起，製品発表，意思決定の場 |
 | 経営会議 | `amber-stage` | `optical` / `void` | `spotlight-cone` / `glide` | 斜光＋円錐光 | 1 → 2 → 26 → 7 → 8 → 10 | 経営層への報告，空間・クラフト系 |
 | 論文・輪講 | `monochrome-editorial` | `editorial` / `void` | `circle` / `fade` | 点光 | 2 → 3 → 25 → 30 → 18 → 12 | 論文発表，ゼミ，数式・図の解説 |
-| データ・セキュリティ | `emerald-optical` | `instrument` / `scanlines` | `reticle` / `wipe` | 走査光＋枠追従光 | 1 → 6 → 25 → 29 → 15 → 10 | データ分析，インフラ，セキュリティ報告 |
-| 設計図・アーキテクチャ | `cobalt-blueprint` | `architect` / `arch-grid` | `reticle` / `wipe` | 照準光＋走査光 | 23 → 30 → 6 → 26 → 15 → 10 | システム設計，建築，インフラ・ハード仕様 |
-| ビジョン・ブランド | `burgundy-salon` | `editorial` / `editorial-columns` | `spotlight-cone` / `focus` | 円錐光＋斜光 | 23 → 11 → 28 → 12 → 17 → 10 | 経営ビジョン，ブランド発表，記念講演 |
-| 運用・KPI レビュー | `slate-instrument` | `instrument` / `dot-matrix` | `frame` / `glide` | 枠追従光＋縁光 | 24 → 29 → 25 → 20 → 14 → 10 | 定例 KPI，SRE 監視，事業・プロダクト分析 |
-| AI・実験ラボ | `deep-teal-lab` | `optical` / `radial-rings` | `circle` / `iris` | 波紋光＋軌道光 | 1 → 25 → 29 → 26 → 30 → 10 | AI/ML 実験報告，バイオ・医療，環境テック |
+| データ・セキュリティ | `emerald-optical` | `instrument` / `void` | `reticle` / `wipe` | 走査光＋枠追従光 | 1 → 6 → 25 → 29 → 15 → 10 | データ分析，インフラ，セキュリティ報告 |
+| 設計図・アーキテクチャ | `cobalt-blueprint` | `architect` / `void` | `reticle` / `wipe` | 照準光＋走査光 | 23 → 30 → 6 → 26 → 15 → 10 | システム設計，建築，インフラ・ハード仕様 |
+| ビジョン・ブランド | `burgundy-salon` | `editorial` / `void` | `spotlight-cone` / `focus` | 円錐光＋斜光 | 23 → 11 → 28 → 12 → 17 → 10 | 経営ビジョン，ブランド発表，記念講演 |
+| 運用・KPI レビュー | `slate-instrument` | `instrument` / `void` | `frame` / `glide` | 枠追従光＋縁光 | 24 → 29 → 25 → 20 → 14 → 10 | 定例 KPI，SRE 監視，事業・プロダクト分析 |
+| AI・実験ラボ | `deep-teal-lab` | `optical` / `void` | `circle` / `iris` | 波紋光＋軌道光 | 1 → 25 → 29 → 26 → 30 → 10 | AI/ML 実験報告，バイオ・医療，環境テック |
 | 工芸・和モダン | `sumi-gold-craft` | `editorial` / `void` | `band` / `focus` | 地平光＋下線光 | 23 → 11 → 12 → 28 → 17 → 10 | デザイン哲学，日本発ブランド，工芸・文化 |
-| デモデイ・刷新ピッチ | `graphite-mono-bold` | `monolith` / `diagonal-hatch` | `frame` / `zoom` | 枠追従光＋プリズム光 | 24 → 31 → 27 → 32 → 20 → 10 | スタートアップピッチ，大規模リニューアル，ハッカソン |
+| デモデイ・刷新ピッチ | `graphite-mono-bold` | `monolith` / `void` | `frame` / `zoom` | 枠追従光＋プリズム光 | 24 → 31 → 27 → 32 → 20 → 10 | スタートアップピッチ，大規模リニューアル，ハッカソン |
 
 流れは「出発点」です．内容に合わせて入れ替えて構いませんが，§3 のリズム規則は守ります．
 

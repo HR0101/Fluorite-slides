@@ -33,6 +33,74 @@ VC = load_script("_test_visual_check", "scripts/visual-check.py")
 
 
 class TestValidateDeck(unittest.TestCase):
+    def test_ai_look_check_warns_on_ai_backgrounds_effects_and_labels(self) -> None:
+        """13 項目目: AI っぽい背景グラデ・多色/紫グラデ・グラデ文字・ネオン発光・過剰ブラー・内部ラベル・小文字を警告する。"""
+        bad_css = (
+            ".slide { background: linear-gradient(135deg, #0f172a, #1e1b4b); }"
+            ".bar { background: linear-gradient(90deg, #38bdf8, #10b981); }"
+            ".hero { background: linear-gradient(90deg, rgba(168, 85, 247, 0.5), #000); }"
+            ".t { background-clip: text; }"
+            ".card { box-shadow: 0 0 28px rgba(56, 189, 248, 0.6); backdrop-filter: blur(20px); }"
+            ".s { font-size: 13px; }"
+        )
+        bad_html = (
+            "<p>cobalt-blueprint / architect / arch-grid</p>"
+            "<p>25 / LINE TREND TRACE</p>"
+            "<p>FLUORITE ICE // 1920x1080</p>"
+        )
+        result = VD.check_ai_look(bad_html, bad_css)
+        self.assertEqual(result.check_id, 13)
+        self.assertEqual(result.status, "WARN")
+        for keyword in (
+            "スライド／ステージ背景にグラデーション",
+            "グラデーション文字",
+            "紫〜マゼンタ系",
+            "2 色以上の色相遷移",
+            "色付きネオン発光",
+            "過剰なグラスモーフィズム",
+            "テーマ名",
+            "未満の文字",
+        ):
+            self.assertTrue(any(keyword in part for part in result.detail.split("；")), keyword)
+
+    def test_ai_look_check_allows_solid_dark_themes_and_ignores_comments(self) -> None:
+        """単色の深色テーマ（濃紺・深臙脂等）・スポット光・通常技術語・コメント内記述は誤検知しない。"""
+        good_css = (
+            '[data-theme="cobalt-blueprint"] { --slide-bg: #060b14; --surface: #0b1424; --spot-rgb: 150, 200, 255; }'
+            '[data-theme="burgundy-salon"] { --slide-bg: #0d0608; --surface: #170c10; --beam-accent: #e8c488; }'
+            ".slide { background: var(--slide-bg); }"
+            ".spot-beam { background: radial-gradient(circle, rgba(150, 200, 255, 0.24), transparent 70%); }"
+            ".card { box-shadow: 0 0 0 3px var(--beam-accent), 0 24px 48px rgba(0, 0, 0, 0.72); font-size: 24px; }"
+            ".deck-controls { backdrop-filter: blur(18px); font-size: 12px; }"
+            "/* background-clip: text や linear-gradient(#7c3aed, #000) は禁止 */"
+        )
+        good_html = (
+            "<!-- <span class='kicker'>25 / LINE TREND TRACE</span> -->"
+            "<p>第 4 四半期の成果</p><span>ci-cd / review</span>"
+        )
+        self.assertEqual(VD.check_ai_look(good_html, good_css).status, "PASS")
+
+    def test_ai_look_check_respects_canvas_override_and_inline_styles(self) -> None:
+        """同一セレクタの上書きは有効値で判定し，個別スライドのグラデ背景やインライン style は見逃さない。"""
+        overridden_css = (
+            ".slide { background: linear-gradient(135deg, #0a1020, #101030); }"
+            ".slide { background: var(--slide-bg); }"
+        )
+        self.assertEqual(VD.check_ai_look("", overridden_css).status, "PASS")
+
+        per_slide_grad = (
+            ".slide.arch-hero { background: radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.3), transparent), "
+            "radial-gradient(circle at 80% 80%, rgba(168, 85, 247, 0.3), transparent); }"
+            ".slide.arch-closing { background: #08090a; }"
+        )
+        self.assertEqual(VD.check_ai_look("", per_slide_grad).status, "WARN")
+
+        inline_bad = '<section class="slide" style="background: linear-gradient(90deg, #111, #223)"><p style="font-size: 11px">x</p></section>'
+        res_inline = VD.check_ai_look(inline_bad, "")
+        self.assertEqual(res_inline.status, "WARN")
+        self.assertIn("スライド／ステージ背景にグラデーション", res_inline.detail)
+        self.assertIn("未満の文字", res_inline.detail)
+
     def test_archetype_catalog_completeness(self) -> None:
         self.assertEqual(len(VD.ARCH_FAMILY), 38)
         self.assertTrue(set(VD.ARCH_FAMILY.values()).issubset({"words", "structure", "things"}))
